@@ -1,75 +1,238 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* =========================================
+   SKM MPP BAROKAH – STYLE GLOBAL
+   ========================================= */
 
-/* ========== SKM MPP BAROKAH CUSTOM STYLE ========== */
-
+/* Body & global layout */
 body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
         sans-serif;
+    background: #e5f0ff; /* biru muda lembut */
+    min-height: 100vh;
 }
 
-/* Kartu besar abu-abu seperti di wireframe */
+main .container {
+    max-width: 1100px;
+}
+
+/* Navbar sedikit glassy */
+.navbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid #e5e7eb;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* =========================================
+   CARD & LAYOUT
+   ========================================= */
+
 .card-hero {
-    background-color: #f1f1f1;
-    border-radius: 16px;
-    border: none;
-    padding: 32px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #edf0f7;
+    padding: 24px 28px;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
 }
 
-/* Tombol hitam besar bulat */
+/* Lingkaran skor IKM di dashboard */
+.circle-ikm {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 10px solid #e5e7eb;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), inset 0 0 0 6px #ffffff;
+    margin: 0 auto;
+}
+
+/* Bar informasi kecil (kalau butuh) */
+.info-bar {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px 22px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+}
+
+/* Teks kecil */
+.text-hint {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+
+/* Tombol utama */
 .btn-primary-main {
-    background-color: #212529;
-    border-color: #212529;
-    padding: 12px 32px;
+    background: #2563eb;
+    border-color: #2563eb;
+    padding: 11px 32px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    transition: all 0.18s ease;
+    color: #ffffff;
+}
+
+.btn-primary-main:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    color: #ffffff;
+}
+
+/* Tombol kecil khusus di tabel "Pilih Instansi" */
+.btn-survey {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-survey:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
+
+/* Outline secondary (kalau dipakai di modal dsb.) */
+.btn-outline-secondary {
     border-radius: 999px;
     font-weight: 500;
 }
 
-.btn-primary-main:hover {
-    background-color: #000;
-    border-color: #000;
+/* =========================================
+   TABEL PILIH INSTANSI
+   ========================================= */
+
+.table-instansi {
+    margin-bottom: 0;
 }
 
-/* Lingkaran dummy untuk skor IKM */
-.circle-ikm {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    border: 10px solid #d0d0d0;
-    margin: 0 auto;
-}
-
-/* Text kecil di bawah form / tombol */
-.text-hint {
+.table-instansi thead th {
+    border-bottom: 1px solid #e5e7eb;
     font-size: 0.8rem;
-    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    background: #ffffff;
 }
 
-/* Progress container (kalau nanti dipakai) */
+.table-instansi tbody tr td {
+    border-bottom: 1px solid #eef1f7;
+    background: #ffffff;
+    vertical-align: middle;
+}
+
+.table-instansi tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Chip singkatan instansi (Dinkes, Disdukcapil, dst) */
+.badge-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #e0edff;
+    color: #1d4ed8;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* =========================================
+   RATING BINTANG & PROGRESS SURVEI
+   ========================================= */
+
+.star-rating {
+    font-size: 1.6rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.star-rating .star {
+    color: #d1d5db;
+    transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.star-rating .star:hover {
+    transform: translateY(-1px) scale(1.05);
+}
+
+.star-rating .star.active {
+    color: #facc15; /* kuning */
+}
+
+/* Badge keterangan rating di bawah bintang */
+.rating-label {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+/* Progress survei di halaman bintang */
 .progress-container {
     height: 12px;
-    background-color: #e9ecef;
+    background-color: #e5e7eb;
     border-radius: 999px;
     overflow: hidden;
+    position: relative;
 }
 
 .progress-bar-inner {
     height: 100%;
-    width: 20%; /* nanti bisa dinamis */
-    background-color: #212529;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    border-radius: 999px;
+    transition: width 0.25s ease-out;
+}
+/* Icon centang hijau di popup sukses */
+.success-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 999px;
+    background: #22c55e; /* hijau */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 24px rgba(34, 197, 94, 0.4);
 }
 
-/* Rating bintang (kalau nanti dipakai) */
-.star-rating {
-    font-size: 24px;
-    cursor: pointer;
+.success-icon span {
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
-.star-rating .star {
-    color: #ccc;
-}
+/* =========================================
+   RESPONSIVE
+   ========================================= */
 
-.star-rating .star.active {
-    color: #f1c40f;
+@media (max-width: 576px) {
+    .card-hero {
+        padding: 18px 20px;
+        border-radius: 16px;
+    }
+
+    .circle-ikm {
+        width: 130px;
+        height: 130px;
+        border-width: 8px;
+    }
+
+    .star-rating {
+        font-size: 1.4rem;
+    }
 }

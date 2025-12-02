@@ -60,6 +60,12 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4">
             <div class="modal-body text-center p-4">
+
+                {{-- Icon centang hijau --}}
+                <div class="success-icon mb-3 mx-auto">
+                    <span>✔</span>
+                </div>
+
                 <h4 class="fw-bold mb-3" id="successModalLabel">Survei Berhasil Dikirim!</h4>
                 <p class="mb-1">
                     Terima kasih atas partisipasi Anda dalam survei kepuasan masyarakat.
@@ -71,7 +77,6 @@
                     Silakan klik tombol di bawah ini untuk kembali ke halaman utama.
                 </div>
 
-                {{-- Hanya satu tombol, teks "Tutup" tapi langsung ke dashboard --}}
                 <a href="{{ route('public.dashboard') }}" class="btn btn-primary-main w-100">
                     Tutup
                 </a>
