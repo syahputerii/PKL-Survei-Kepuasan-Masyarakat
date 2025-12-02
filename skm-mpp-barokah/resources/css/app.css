@@ -1,11 +1,75 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+/* ========== SKM MPP BAROKAH CUSTOM STYLE ========== */
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+}
+
+/* Kartu besar abu-abu seperti di wireframe */
+.card-hero {
+    background-color: #f1f1f1;
+    border-radius: 16px;
+    border: none;
+    padding: 32px;
+}
+
+/* Tombol hitam besar bulat */
+.btn-primary-main {
+    background-color: #212529;
+    border-color: #212529;
+    padding: 12px 32px;
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.btn-primary-main:hover {
+    background-color: #000;
+    border-color: #000;
+}
+
+/* Lingkaran dummy untuk skor IKM */
+.circle-ikm {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 10px solid #d0d0d0;
+    margin: 0 auto;
+}
+
+/* Text kecil di bawah form / tombol */
+.text-hint {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+/* Progress container (kalau nanti dipakai) */
+.progress-container {
+    height: 12px;
+    background-color: #e9ecef;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-bar-inner {
+    height: 100%;
+    width: 20%; /* nanti bisa dinamis */
+    background-color: #212529;
+}
+
+/* Rating bintang (kalau nanti dipakai) */
+.star-rating {
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.star-rating .star {
+    color: #ccc;
+}
+
+.star-rating .star.active {
+    color: #f1c40f;
 }
