@@ -13,16 +13,16 @@
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+<nav class="navbar navbar-expand-lg">
     <div class="container py-2">
-        <div>
-            <div class="fw-bold">SKM Portal</div>
-            <small class="text-muted">Survei Kepuasan Masyarakat</small>
+        <div class="navbar-brand p-0 m-0">
+            <div class="brand-title">SKM Portal</div>
+            <small class="brand-subtitle">Survei Kepuasan Masyarakat</small>
         </div>
-        <div class="ms-auto text-end small text-muted">
-            {{-- contoh tanggal statis, nanti bisa diganti pakai helper Laravel --}}
+
+        <div class="ms-auto navbar-text">
+            {{-- contoh tanggal, boleh sesuaikan --}}
             Senin, 05 September 2025
-            {{-- atau: {{ now()->translatedFormat('l, d F Y') }} --}}
         </div>
     </div>
 </nav>
