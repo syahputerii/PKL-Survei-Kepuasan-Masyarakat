@@ -6,7 +6,7 @@
     <title>@yield('title') – Super Admin SKM</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    {{-- Bootstrap + app.css dari Vite (samakan dengan layouts.public) --}}
+    {{-- Bootstrap + app.css dari Vite --}}
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -44,27 +44,30 @@
         </div>
     </aside>
 
-    {{-- AREA KONTEN --}}
-    <div class="sa-main flex-grow-1 d-flex flex-column">
-        {{-- TOPBAR --}}
-        <header class="sa-topbar d-flex justify-content-between align-items-center px-4">
-            <div class="fw-semibold">
-                @yield('page-title', 'Dashboard')
-            </div>
-            <div class="d-flex align-items-center gap-3 small text-muted">
-                <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
-                <span class="sa-topbar-divider"></span>
-                <span class="fw-semibold">Super Admin</span>
-            </div>
-        </header>
+    {{-- AREA KANAN (HEADER + KONTEN) --}}
+    <div class="flex-grow-1 d-flex flex-column">
 
+        {{-- TOPBAR --}}
+        <header class="border-bottom bg-white px-4 py-2 d-flex align-items-center justify-content-between">
+    <h1 class="fs-5 fw-semibold mb-0">
+        @yield('page-title')
+    </h1>
+
+    <div class="d-flex align-items-center gap-3 small text-muted">
+        <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+        <span class="fw-semibold">Super Admin</span>
+    </div>
+</header>
+
+        {{-- KONTEN --}}
         <main class="flex-grow-1">
             <div class="container-fluid py-4">
                 @yield('content')
             </div>
         </main>
-    </div>
-</div>
+
+    </div> {{-- end div kanan --}}
+</div> {{-- end sa-wrapper --}}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
