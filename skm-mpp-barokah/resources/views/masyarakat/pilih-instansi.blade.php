@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.masyarakat')
 
 @section('title', 'Pilih Instansi')
 
@@ -84,7 +84,7 @@
                     </td>
                     <td>{{ $instansi['jenis'] }}</td>
                     <td class="text-center">
-                        <a href="{{ route('public.survei') }}" class="btn btn-survey">
+                        <a href="{{ route('masyarakat.survei') }}" class="btn btn-survey">
                             <span class="me-1">📋</span>
                             Survei
                         </a>

@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.masyarakat')
 
 @section('title', 'Data Responden')
 
@@ -17,7 +17,7 @@
         <h5 class="mb-0 fw-semibold">Data Diri Responden</h5>
     </div>
 
-    <form action="{{ route('public.pilih-instansi') }}" method="get">
+    <form action="{{ route('masyarakat.pilih-instansi') }}" method="get">
         @csrf
 
         <div class="row g-3 mb-3">

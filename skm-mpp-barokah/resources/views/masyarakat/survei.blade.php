@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.masyarakat')
 
 @section('title', 'Survei Kepuasan Masyarakat')
 
@@ -136,7 +136,7 @@
 </div>
 
 <div class="text-center mb-5">
-    <a href="{{ route('public.kritik-saran') }}" class="btn btn-primary-main">
+    <a href="{{ route('masyarakat.kritik-saran') }}" class="btn btn-primary-main">
         Lanjut ke kritik &amp; saran
     </a>
 </div>

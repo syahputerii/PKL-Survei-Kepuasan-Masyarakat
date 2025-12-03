@@ -3,24 +3,24 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('public.dashboard');
-})->name('public.dashboard');
+    return view('masyarakat.dashboard');
+})->name('masyarakat.dashboard');
 
 Route::get('/data-responden', function () {
-    return view('public.data-responden');
-})->name('public.data-responden');
+    return view('masyarakat.data-responden');
+})->name('masyarakat.data-responden');
 
 Route::get('/pilih-instansi', function () {
-    return view('public.pilih-instansi');
-})->name('public.pilih-instansi');
+    return view('masyarakat.pilih-instansi');
+})->name('masyarakat.pilih-instansi');
 
 Route::get('/survei', function () {
-    return view('public.survei');
-})->name('public.survei');
+    return view('masyarakat.survei');
+})->name('masyarakat.survei');
 
 Route::get('/kritik-saran', function () {
-    return view('public.kritik-saran');
-})->name('public.kritik-saran');
+    return view('masyarakat.kritik-saran');
+})->name('masyarakat.kritik-saran');
 
 Route::prefix('super-admin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', fn () => view('super-admin.dashboard'))->name('dashboard');

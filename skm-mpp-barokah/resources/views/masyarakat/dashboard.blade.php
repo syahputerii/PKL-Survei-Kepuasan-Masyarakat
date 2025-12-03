@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.masyarakat')
 
 @section('title', 'Dashboard')
 
@@ -51,7 +51,7 @@
         </div>
 
         <div class="mt-4">
-            <a href="{{ route('public.data-responden') }}" class="btn btn-primary-main">
+            <a href="{{ route('masyarakat.data-responden') }}" class="btn btn-primary-main">
                 Mulai Isi Survei
             </a>
             <div class="text-hint mt-2 text-light">

@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.masyarakat')
 
 @section('title', 'Kritik & Saran')
 
@@ -77,7 +77,7 @@
                     Silakan klik tombol di bawah ini untuk kembali ke halaman utama.
                 </div>
 
-                <a href="{{ route('public.dashboard') }}" class="btn btn-primary-main w-100">
+                <a href="{{ route('masyarakat.dashboard') }}" class="btn btn-primary-main w-100">
                     Tutup
                 </a>
             </div>
