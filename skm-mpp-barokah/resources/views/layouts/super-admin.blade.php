@@ -17,7 +17,6 @@
     {{-- SIDEBAR --}}
     <aside class="sa-sidebar d-flex flex-column">
         <div class="sa-sidebar-header px-3 py-3 border-bottom">
-            <div class="small text-muted mb-1">Super Admin</div>
             <div class="fw-semibold">Survei Kepuasan Masyarakat</div>
         </div>
 
