@@ -13,7 +13,7 @@
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg">
+<nav class="navbar navbar-expand-lg public-navbar sticky-top">
     <div class="container py-2">
         <div class="navbar-brand p-0 m-0">
             <div class="brand-title">SKM Portal</div>
@@ -34,5 +34,9 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{{-- tempat script tambahan per-halaman (misalnya validasi data responden) --}}
+@yield('scripts')
+
 </body>
 </html>
