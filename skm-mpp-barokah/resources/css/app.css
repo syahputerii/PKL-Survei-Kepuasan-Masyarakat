@@ -402,9 +402,11 @@ main .container {
 
 /* Topbar */
 .sa-topbar {
-    height: 60px;
-    background: #f9fafb;
-    border-bottom: 1px solid #e5e7eb;
+    height: 72px; /* lebih tinggi dari sebelumnya */
+    background: linear-gradient(90deg, #ffffff, #f3f7ff); /* warna lembut */
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06); /* sedikit shadow */
+    z-index: 1030; /* supaya di atas kartu/card */
 }
 
 .sa-topbar-divider {
@@ -423,6 +425,20 @@ main .container {
     justify-content: center;
 }
 
+/* Sidebar default */
+.sa-sidebar {
+    width: 260px;
+}
+
+/* Wrapper flex agar konten di kanan bisa melebar */
+.sa-wrapper {
+    min-height: 100vh;
+}
+
+/* Saat sidebar ditutup */
+.sa-wrapper.sidebar-collapsed .sa-sidebar {
+    display: none;
+}
 /* =========================================
    RESPONSIVE
    ========================================= */
@@ -441,5 +457,55 @@ main .container {
 
     .star-rating {
         font-size: 1.3rem;
+    }
+}
+/* ============================
+   RESPONSIVE SUPER ADMIN
+   ============================ */
+
+/* DESKTOP (>= 992px) 
+   - Sidebar default TAMPIL
+   - Klik ☰ → .sidebar-collapsed → sidebar HILANG
+*/
+@media (min-width: 992px) {
+    /* default: sidebar tampil seperti biasa */
+
+    /* kalau wrapper punya class .sidebar-collapsed → sembunyikan */
+    .sa-wrapper.sidebar-collapsed .sa-sidebar {
+        display: none !important;
+    }
+}
+
+/* MOBILE / TABLET (< 992px)
+   - Sidebar default TERSEMBUNYI (off-canvas)
+   - Klik ☰ → .sidebar-collapsed → sidebar MUNCUL dari kiri
+*/
+@media (max-width: 991.98px) {
+    .sa-wrapper {
+        min-height: 100vh;
+    }
+
+    /* sidebar jadi panel geser dari kiri */
+    .sa-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 240px;
+        flex-direction: column;
+        background-color: #0d6efd; /* sama seperti bg-primary */
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        z-index: 1040; /* di atas konten */
+    }
+
+    /* saat wrapper dapat class .sidebar-collapsed → sidebar muncul */
+    .sa-wrapper.sidebar-collapsed .sa-sidebar {
+        transform: translateX(0);
+    }
+
+    /* konten kanan full width */
+    .sa-main {
+        width: 100%;
     }
 }

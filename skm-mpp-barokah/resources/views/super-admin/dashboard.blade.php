@@ -5,11 +5,11 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
- @php
+    @php
         $periode = request('periode', 'bulanan');
     @endphp
 
-    {{-- FILTER PERIODE DI TENGAH, DI BAWAH NAVBAR --}}
+    {{-- FILTER PERIODE: kanan, di bawah topbar --}}
     <div class="d-flex justify-content-end mb-3">
         <form method="GET"
               action="{{ route('superadmin.dashboard') }}"
@@ -24,6 +24,8 @@
             </select>
         </form>
     </div>
+
+    {{-- KARTU-KARTU ATAS --}}
     <div class="row g-3 mb-4">
         {{-- Total Survei Dikirim --}}
         <div class="col-md-3">
@@ -48,7 +50,7 @@
                     <div class="small text-muted">Nilai IKM Antar Instansi</div>
                     <a href="#" class="btn btn-sm btn-outline-secondary">Lihat detail</a>
                 </div>
-                <div class="ikm-chart-placeholder d-flex align-items-center justify-content-center">
+                <div class="ikm-chart-placeholder d-flex align-items-center justify-content-center" style="min-height: 140px;">
                     <span class="small text-muted">
                         Area grafik (nantinya bisa pakai chart.js / lain)
                     </span>
@@ -57,10 +59,10 @@
         </div>
     </div>
 
-    {{-- Tabel Detail Kinerja Tiap Instansi --}}
+    {{-- TABEL DETAIL KINERJA TIAP INSTANSI --}}
     <div class="card card-hero">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h6 class="mb-0">Detail Kinerja Tiap Instansi</h6>
+            <h6 class="mb-0 text-uppercase small text-muted">Detail Kinerja Tiap Instansi</h6>
         </div>
 
         <div class="table-responsive">
