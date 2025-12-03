@@ -21,3 +21,10 @@ Route::get('/survei', function () {
 Route::get('/kritik-saran', function () {
     return view('public.kritik-saran');
 })->name('public.kritik-saran');
+
+Route::prefix('super-admin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', fn () => view('super-admin.dashboard'))->name('dashboard');
+    Route::get('/instansi', fn () => view('super-admin.instansi'))->name('instansi');
+    Route::get('/pertanyaan', fn () => view('super-admin.pertanyaan'))->name('pertanyaan');
+    Route::get('/pengguna', fn () => view('super-admin.pengguna'))->name('pengguna');
+});

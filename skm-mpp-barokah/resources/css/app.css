@@ -359,6 +359,69 @@ main .container {
 .ikm-stats-row .info-bar .text-muted {
     color: #e5e7eb !important;
 }
+/* ====== SUPER ADMIN LAYOUT ====== */
+
+.sa-wrapper {
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sa-sidebar {
+    width: 240px;
+    background: #003c82;
+    color: #e5e7eb;
+}
+
+.sa-sidebar-header {
+    background: #003c82;
+}
+
+.sa-sidebar-menu {
+    padding: 0 0.75rem;
+}
+
+.sa-menu-item {
+    display: block;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+    color: #d1d5db;
+    text-decoration: none;
+}
+
+.sa-menu-item:hover {
+    background: #1f2937;
+    color: #f9fafb;
+}
+
+.sa-menu-item.active {
+    background: #0d6efd;
+    color: #ffffff;
+}
+
+/* Topbar */
+.sa-topbar {
+    height: 60px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.sa-topbar-divider {
+    width: 1px;
+    height: 18px;
+    background: #d1d5db;
+}
+
+/* Placeholder grafik di dashboard */
+.ikm-chart-placeholder {
+    height: 180px;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
 /* =========================================
    RESPONSIVE
