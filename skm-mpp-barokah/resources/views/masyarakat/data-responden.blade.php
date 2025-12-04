@@ -4,19 +4,21 @@
 
 @section('content')
 <div class="text-center mb-4">
-    <h4 class="fw-bold">Selamat Datang</h4>
+    <div class="form-step-label mb-1">Langkah 1 dari 3</div>
+    <h4 class="fw-bold mb-1">Data Diri Responden</h4>
     <p class="text-muted mb-0">
         Terima kasih telah meluangkan waktu untuk mengisi Survei Kepuasan Masyarakat.
-        Pendapat Anda sangat berharga bagi peningkatan kualitas pelayanan publik.
+        Data yang Anda berikan bersifat rahasia dan hanya digunakan untuk keperluan analisis.
     </p>
 </div>
 
-<div class="card card-hero mb-4">
-    <div class="d-flex align-items-center mb-3">
-        <span class="me-2 fs-4">👤</span>
-        <h5 class="mb-0 fw-semibold">Data Diri Responden</h5>
+<div class="card card-hero form-card mb-4">
+    <div class="mb-3">
+        <p class="form-intro mb-0">
+            Mohon mengisi seluruh data sesuai kondisi sebenarnya. Data akan diolah secara agregat
+            dan tidak digunakan untuk kepentingan selain Survei Kepuasan Masyarakat.
+        </p>
     </div>
-
     <form id="formDataResponden"
           action="{{ route('masyarakat.pilih-instansi') }}"
           method="get">
@@ -24,29 +26,38 @@
 
         <div class="row g-3 mb-3">
             <div class="col-md-6">
-                <label class="form-label">
+                <label for="nama" class="form-label">
                     Nama Lengkap<span class="text-danger">*</span>
                 </label>
                 <input type="text"
                        class="form-control"
                        name="nama"
-                       id="nama">
+                       id="nama"
+                       placeholder="Contoh: Budi Santoso"
+                       autocomplete="off">
+                <div class="invalid-feedback">
+                    Nama lengkap wajib diisi.
+                </div>
             </div>
             <div class="col-md-6">
-                <label class="form-label">
+                <label for="umur" class="form-label">
                     Umur<span class="text-danger">*</span>
                 </label>
                 <input type="number"
                        class="form-control"
                        name="umur"
                        id="umur"
-                       min="1">
+                       min="1"
+                       placeholder="Contoh: 35">
+                <div class="invalid-feedback">
+                    Umur wajib diisi dengan angka yang valid.
+                </div>
             </div>
         </div>
 
         <div class="row g-3 mb-3">
             <div class="col-md-6">
-                <label class="form-label">
+                <label for="jenis_kelamin" class="form-label">
                     Jenis Kelamin<span class="text-danger">*</span>
                 </label>
                 <select class="form-select"
@@ -56,9 +67,12 @@
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                 </select>
+                <div class="invalid-feedback">
+                    Jenis kelamin wajib dipilih.
+                </div>
             </div>
             <div class="col-md-6">
-                <label class="form-label">
+                <label for="pendidikan" class="form-label">
                     Pendidikan Terakhir<span class="text-danger">*</span>
                 </label>
                 <select class="form-select"
@@ -71,22 +85,29 @@
                     <option value="S2">S2</option>
                     <option value="Lainnya">Lainnya</option>
                 </select>
+                <div class="invalid-feedback">
+                    Pendidikan terakhir wajib dipilih.
+                </div>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label">
+            <label for="pekerjaan" class="form-label">
                 Pekerjaan<span class="text-danger">*</span>
             </label>
             <input type="text"
                    class="form-control"
                    name="pekerjaan"
-                   id="pekerjaan">
+                   id="pekerjaan"
+                   placeholder="Contoh: Pegawai swasta, Pedagang, Ibu rumah tangga">
+            <div class="invalid-feedback">
+                Pekerjaan wajib diisi.
+            </div>
         </div>
 
-        <div class="text-hint">
+        <div class="form-note-required mt-2">
             <span class="text-danger">*</span>
-            Semua data wajib diisi sebelum melanjutkan isi survei
+            Semua data wajib diisi sebelum melanjutkan ke tahap berikutnya.
         </div>
 
         <div class="text-center mt-4">
@@ -106,13 +127,14 @@
         if (!form) return;
 
         form.addEventListener('submit', function (e) {
+            const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan'];
+            let firstInvalid = null;
+
             // reset kelas invalid
-            ['nama','umur','jenis_kelamin','pendidikan','pekerjaan'].forEach(function (id) {
+            fields.forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) el.classList.remove('is-invalid');
             });
-
-            let pesan = '';
 
             const nama         = document.getElementById('nama');
             const umur         = document.getElementById('umur');
@@ -121,33 +143,33 @@
             const pekerjaan    = document.getElementById('pekerjaan');
 
             if (!nama.value.trim()) {
-                pesan += '- Nama lengkap wajib diisi.\n';
                 nama.classList.add('is-invalid');
+                firstInvalid = firstInvalid || nama;
             }
 
             if (!umur.value || Number(umur.value) <= 0) {
-                pesan += '- Umur wajib diisi dengan angka yang valid.\n';
                 umur.classList.add('is-invalid');
+                firstInvalid = firstInvalid || umur;
             }
 
             if (!jenisKelamin.value) {
-                pesan += '- Jenis kelamin wajib dipilih.\n';
                 jenisKelamin.classList.add('is-invalid');
+                firstInvalid = firstInvalid || jenisKelamin;
             }
 
             if (!pendidikan.value) {
-                pesan += '- Pendidikan terakhir wajib dipilih.\n';
                 pendidikan.classList.add('is-invalid');
+                firstInvalid = firstInvalid || pendidikan;
             }
 
             if (!pekerjaan.value.trim()) {
-                pesan += '- Pekerjaan wajib diisi.\n';
                 pekerjaan.classList.add('is-invalid');
+                firstInvalid = firstInvalid || pekerjaan;
             }
 
-            if (pesan !== '') {
-                e.preventDefault(); // cegah ke halaman berikutnya
-                alert('Data responden belum lengkap:\n\n' + pesan);
+            if (firstInvalid) {
+                e.preventDefault(); // jangan lanjut
+                firstInvalid.focus();
             }
         });
     });

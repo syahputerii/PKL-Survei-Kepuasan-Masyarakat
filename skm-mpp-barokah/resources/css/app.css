@@ -288,6 +288,67 @@ main .container {
 }
 
 /* =========================================
+   FORM DATA RESPONDEN – GAYA FORMAL DINAS
+   ========================================= */
+
+/* pembatas teks di atas form */
+.form-step-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+}
+
+/* kartu form agar sedikit berbeda dari card lain */
+.form-card {
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* catatan singkat di bagian atas card */
+.form-intro {
+    font-size: 0.85rem;
+    color: #4b5563;
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+}
+
+/* label form */
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+/* input & select */
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border-color: #d1d5db;
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.12);
+}
+
+/* pesan error di bawah field */
+.invalid-feedback {
+    font-size: 0.8rem;
+}
+
+/* catatan wajib diisi */
+.form-note-required {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* =========================================
    RATING BINTANG & PROGRESS SURVEI
    ========================================= */
 
