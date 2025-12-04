@@ -288,6 +288,62 @@ main .container {
 }
 
 /* =========================================
+   PILIH INSTANSI – FORMAL & UX
+   ========================================= */
+
+.instansi-header-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+}
+
+.instansi-subtitle {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.instansi-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.85rem;
+}
+
+.instansi-count {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.instansi-search {
+    max-width: 260px;
+}
+
+.instansi-search .form-control {
+    height: 32px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+}
+
+/* rapikan padding & hover tabel */
+.table-instansi th,
+.table-instansi td {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+.table-instansi tbody tr:hover td {
+    background: #f3f4ff;
+}
+
+/* kolom aksi rata kanan */
+.table-instansi th:last-child,
+.table-instansi td:last-child {
+    text-align: right;
+}
+/* =========================================
    FORM DATA RESPONDEN – GAYA FORMAL DINAS
    ========================================= */
 
