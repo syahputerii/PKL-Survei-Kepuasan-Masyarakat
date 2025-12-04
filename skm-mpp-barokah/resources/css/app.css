@@ -763,6 +763,23 @@ main .container {
 .sa-wrapper.sidebar-collapsed .sa-sidebar {
     display: none;
 }
+
+/* ==========================
+   KRITIK & SARAN
+   ========================== */
+
+/* label error di bawah kepuasan keseluruhan */
+.feedback-error {
+    font-size: 0.8rem;
+    color: #b91c1c;
+}
+
+/* counter karakter kritik / saran */
+.feedback-counter {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
 /* =========================================
    RESPONSIVE
    ========================================= */
