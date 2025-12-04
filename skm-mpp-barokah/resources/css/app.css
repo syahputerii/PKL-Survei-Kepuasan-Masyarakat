@@ -115,6 +115,29 @@ main .container {
     color: #6b7280;
 }
 
+.card-info {
+    padding: 18px 22px 20px;
+}
+
+.card-info-header {
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.card-info-title {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    color: #4b5563;
+    font-weight: 700;
+}
+
+.card-info-subtitle {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
 /* Lingkaran skor IKM di dashboard */
 .circle-ikm {
     width: 150px;
@@ -131,6 +154,45 @@ main .container {
     border-radius: 10px;
     padding: 14px 16px;
     border: 1px solid #e5e7eb;
+}
+
+/* Grid isi informasi */
+.info-grid-row {
+    margin-top: 0.25rem;
+}
+
+/* Item info di tiap kolom */
+.info-item {
+    text-align: left;
+}
+
+.info-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+}
+
+.info-main {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.info-sub {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: #4b5563;
+}
+/* Garis pemisah vertikal antar kolom */
+.info-divider {
+    width: 1px;
+    background: #e5e7eb;
+    height: 100%;
 }
 
 /* Nomor bulat di pertanyaan survei */
@@ -507,5 +569,30 @@ main .container {
     /* konten kanan full width */
     .sa-main {
         width: 100%;
+    }
+}
+
+/* Border vertikal rapi hanya di desktop */
+@media (min-width: 768px) {
+    .info-grid-row .col-md-4 {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+        border-right: 1px solid #e5e7eb;
+    }
+
+    .info-grid-row .col-md-4:first-child {
+        padding-left: 0;
+    }
+
+    .info-grid-row .col-md-4:last-child {
+        padding-right: 0;
+        border-right: none;
+    }
+}
+
+/* Di mobile: tanpa border, full width */
+@media (max-width: 767.98px) {
+    .card-info {
+        padding: 16px 16px 18px;
     }
 }

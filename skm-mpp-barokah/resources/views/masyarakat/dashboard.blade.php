@@ -64,59 +64,57 @@
     </div>
 
     {{-- INFORMASI PENTING --}}
-    <div class="card card-hero">
-        <h6 class="mb-3">Informasi Penting</h6>
-
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="d-flex">
-                    <div class="me-3 mt-1">⏱️</div>
-                    <div>
-                        <div class="fw-semibold mb-1">Survei tersedia 24/7</div>
-                        <div class="text-muted small">
-                            Masyarakat dapat mengisi survei kapan saja sesuai kenyamanan.
-                        </div>
-                    </div>
-                </div>
+    {{-- INFORMASI LAYANAN SURVEI --}}
+<div class="card card-hero card-info mt-3">
+    <div class="card-info-header">
+        <div>
+            <div class="card-info-title">
+                Informasi Layanan Survei Kepuasan Masyarakat
             </div>
+            <p class="card-info-subtitle mb-0">
+                Portal resmi Survei Kepuasan Masyarakat Mall Pelayanan Publik Barokah Kabupaten Banjar.
+            </p>
+        </div>
+    </div>
 
-            <div class="col-md-4">
-                <div class="d-flex">
-                    <div class="me-3 mt-1">📧</div>
-                    <div>
-                        <div class="fw-semibold mb-1">Email</div>
-                        <div class="text-muted small">
-                            dpmptspkab.banjar@gmail.com
-                        </div>
-                    </div>
-                </div>
+    <div class="row gy-4 info-grid-row">
+        {{-- Kolom 1: Jam layanan --}}
+        <div class="col-md-4">
+            <div class="info-item">
+                <span class="info-label">Jam Layanan Survei</span>
+                <p class="info-main mb-1">Daring 24 jam / 7 hari</p>
+                <p class="info-sub mb-0">
+                    Survei dapat diakses kapan saja melalui portal SKM, termasuk di luar jam operasional Mall Pelayanan Publik.
+                </p>
             </div>
+        </div>
 
-            <div class="col-md-4">
-                <div class="d-flex">
-                    <div class="me-3 mt-1">📞</div>
-                    <div>
-                        <div class="fw-semibold mb-1">Telepon</div>
-                        <div class="text-muted small">
-                            +62 511 4721000
-                        </div>
-                    </div>
-                </div>
+        {{-- Kolom 2: Kontak resmi --}}
+        <div class="col-md-4">
+            <div class="info-item">
+                <span class="info-label">Kontak Resmi</span>
+                <p class="info-main mb-1">+62 511 4721000</p>
+                <p class="info-sub mb-0">
+                    Layanan informasi dan bantuan pengisian survei pada hari dan jam kerja.
+                    Email: dpmptspkab.banjar@gmail.com.
+                </p>
             </div>
+        </div>
 
-            <div class="col-md-12 mt-2">
-                <div class="d-flex">
-                    <div class="me-3 mt-1">📍</div>
-                    <div>
-                        <div class="fw-semibold mb-1">Alamat</div>
-                        <div class="text-muted small">
-                            Jl. Jend. Ahmad Yani KM.40 No.6A, Cindai Alus, Kec. Martapura, Kabupaten Banjar.
-                        </div>
-                    </div>
-                </div>
+        {{-- Kolom 3: Lokasi & penanggung jawab --}}
+        <div class="col-md-4">
+            <div class="info-item">
+                <span class="info-label">Lokasi Mall Pelayanan Publik</span>
+                <p class="info-main mb-1">
+                    Jl. Jend. Ahmad Yani KM.40 No.6A, Cindai Alus, Kec. Martapura, Kabupaten Banjar.
+                </p>
+                <p class="info-sub mb-0">
+                    Pengelola: Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kabupaten Banjar (DPMPTSP).
+                </p>
             </div>
         </div>
     </div>
+</div>
 @endsection
 
 @section('scripts')
