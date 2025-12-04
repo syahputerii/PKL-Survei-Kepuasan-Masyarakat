@@ -403,6 +403,12 @@ main .container {
     font-size: 0.8rem;
     color: #6b7280;
 }
+/* pesan error global di halaman survei / form */
+.form-error-global {
+    font-size: 0.85rem;
+    color: #b91c1c; /* merah tapi masih formal */
+    margin-top: 0.5rem;
+}
 
 /* =========================================
    RATING BINTANG & PROGRESS SURVEI
@@ -432,6 +438,126 @@ main .container {
     padding: 3px 10px;
     border-radius: 999px;
 }
+/* =========================================
+   HALAMAN SURVEI KEPUASAN MASYARAKAT
+   ========================================= */
+
+.survey-subtitle {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.survey-note-required {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* kartu meta: instansi + jenis layanan */
+.survey-meta-card {
+    padding: 16px 20px;
+    margin-bottom: 1rem;
+}
+
+.survey-meta-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    margin-bottom: 0.15rem;
+}
+
+.survey-meta-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+/* teks bantu di bawah select jenis layanan */
+.survey-help-text {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* kartu legend penilaian */
+.survey-legend-card {
+    padding: 14px 18px;
+    margin-bottom: 1rem;
+}
+
+.survey-legend-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    margin-bottom: 0.35rem;
+}
+
+.survey-legend-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: 0.85rem;
+    color: #374151;
+}
+
+.survey-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.survey-legend-stars {
+    font-size: 0.9rem;
+    color: #9ca3af;
+}
+
+/* kartu setiap pertanyaan survei */
+.survey-question-card {
+    padding: 16px 20px;
+    margin-bottom: 0.9rem;
+}
+
+.survey-question-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.survey-question-text {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+/* status di bawah pertanyaan */
+.rating-label {
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+/* ringkasan progress di bagian bawah */
+.survey-progress-summary {
+    padding: 14px 18px;
+}
+
+.survey-progress-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.survey-progress-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.survey-progress-count {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
 
 /* Progress bar survei */
 .progress-container {
@@ -447,6 +573,25 @@ main .container {
     background: #0d6efd;
     border-radius: 999px;
     transition: width 0.25s ease-out;
+}
+/* ====== ERROR STATE FORM SURVEI ====== */
+
+/* pesan error global di bawah progress survei */
+.form-error-global {
+    font-size: 0.85rem;
+    color: #b91c1c; /* merah tapi tetap formal */
+}
+
+/* pesan error kecil di bawah field tertentu (mis. select layanan) */
+.survey-field-error {
+    font-size: 0.8rem;
+    color: #b91c1c;
+}
+
+/* highlight untuk kartu pertanyaan yang belum terisi */
+.survey-question-card.error {
+    border-color: #fecaca; /* merah muda */
+    box-shadow: 0 0 0 1px #fecaca inset;
 }
 
 /* =========================================
@@ -711,5 +856,14 @@ main .container {
 @media (max-width: 767.98px) {
     .card-info {
         padding: 16px 16px 18px;
+    }
+}
+/* mobile: padding kartu survei sedikit diperkecil */
+@media (max-width: 576px) {
+    .survey-meta-card,
+    .survey-legend-card,
+    .survey-question-card,
+    .survey-progress-summary {
+        padding: 12px 14px;
     }
 }

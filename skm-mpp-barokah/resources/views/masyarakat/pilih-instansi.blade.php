@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="mb-4 text-center">
-    <div class="form-step-label mb-1">Langkah 2 dari 3</div>
+    <div class="form-step-label mb-1">Langkah 2 dari 4</div>
     <h4 class="fw-bold mb-1">Pilih Instansi</h4>
     <p class="instansi-subtitle mb-0">
         Silakan memilih instansi yang ingin Anda berikan penilaian pelayanannya.

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="text-center mb-4">
-    <div class="form-step-label mb-1">Langkah 1 dari 3</div>
+    <div class="form-step-label mb-1">Langkah 1 dari 4</div>
     <h4 class="fw-bold mb-1">Data Diri Responden</h4>
     <p class="text-muted mb-0">
         Terima kasih telah meluangkan waktu untuk mengisi Survei Kepuasan Masyarakat.
