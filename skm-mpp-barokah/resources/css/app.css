@@ -1,85 +1,133 @@
-/* =========================================
-   SKM MPP BAROKAH – STYLE FORMAL DINAS
-   ========================================= */
+/* ==========================================================================
+   VARIABLES / TOKENS
+   ========================================================================== */
+:root {
+    /* --- Super Admin (global) --- */
+    --sa-brand: #003c82;
+    --sa-brand-2: #0d6efd;
+    --sa-bg-soft: #f5f7fb;
+    --sa-shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+    --sa-shadow-2: 0 6px 18px rgba(16, 24, 40, 0.1);
+    --sa-radius-xl: 18px;
 
-/* ========= TIPOGRAFI & TEKS UTAMA ========= */
+    /* --- SA2 --- */
+    --sa2-bg: #f6f8fc;
+    --sa2-card: #ffffff;
+    --sa2-text: #0f172a;
+    --sa2-muted: #64748b;
+    --sa2-border: rgba(15, 23, 42, 0.08);
+    --sa2-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    --sa2-shadow2: 0 10px 22px rgba(15, 23, 42, 0.07);
+    --sa2-radius: 18px;
+    --sa2-radius-sm: 14px;
+    --sa2-brand: #0d6efd;
+    --sa2-brand2: #003c82;
 
-body {
-    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
-        sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    /* gradasi tipis dari biru muda ke abu */
-    background: linear-gradient(180deg, #e5f0ff 0, #f3f4f6 260px);
-    min-height: 100vh;
-    color: #111827;
+    /* --- SAQ --- */
+    --saq-bg: #f6f8fc;
+    --saq-card: #ffffff;
+    --saq-text: #0f172a;
+    --saq-muted: #64748b;
+    --saq-border: rgba(15, 23, 42, 0.08);
+    --saq-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    --saq-shadow2: 0 10px 22px rgba(15, 23, 42, 0.07);
+    --saq-radius: 18px;
+    --saq-brand: #0d6efd;
+    --saq-brand2: #003c82;
+
+    /* --- SAU (Formal Gov) --- */
+    --sau-bg: #f6f8fc;
+    --sau-card: #ffffff;
+    --sau-text: #0f172a;
+    --sau-muted: #64748b;
+    --sau-border: rgba(15, 23, 42, 0.08);
+    --sau-shadow2: 0 10px 22px rgba(15, 23, 42, 0.07);
+    --sau-radius: 18px;
+    --sau-brand: #0d6efd;
+    --sau-brand2: #003c82;
+
+    /* --- Gov Palette --- */
+    --gov-navy: #0b2e5f;
+    --gov-navy-2: #083056;
+    --gov-accent: #0d6efd;
+    --gov-text: #0f172a;
+    --gov-muted: #475569;
+    --gov-border: #d7dee8;
+    --gov-bg: #f4f6f9;
+
+    /* --- Sidebar --- */
+    --sa-side-w: 270px;
+    --sa-side-w-mini: 86px;
+
+    --sa-side-bg1: var(--gov-navy, #0b2e5f);
+    --sa-side-bg2: #062a57;
+    --sa-side-line: rgba(255, 255, 255, 0.1);
+
+    --sa-side-text: rgba(255, 255, 255, 0.92);
+    --sa-side-muted: rgba(255, 255, 255, 0.72);
+
+    --sa-side-hover: rgba(255, 255, 255, 0.08);
+    --sa-side-active: rgba(255, 255, 255, 0.14);
+
+    --sa-side-accent: var(--gov-accent, #0d6efd);
 }
 
-/* Judul-judul (dashboard, pilih instansi, dll.) */
+/* ==========================================================================
+   BASE / TYPOGRAPHY
+   ========================================================================== */
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    min-height: 100vh;
+    color: #111827;
+    background: var(--gov-bg) !important;
+}
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-    color: #0f172a; /* navy gelap */
+    color: #0f172a;
     font-weight: 700;
     letter-spacing: 0.03em;
 }
-
-/* Judul utama di halaman (yang pakai fw-bold + text-center) */
 h4.fw-bold,
 h3.fw-bold {
     text-transform: uppercase;
     font-size: 1.05rem;
 }
-
-/* Paragraf deskripsi di bawah judul */
 .text-muted {
-    color: #4b5563 !important; /* abu-biru */
+    color: #4b5563 !important;
     font-size: 0.9rem;
 }
-
-/* Teks kecil */
 .text-hint {
     font-size: 0.8rem;
     color: #6b7280;
 }
 
-/* =========================================
-   NAVBAR & LAYOUT
-   ========================================= */
-
+/* ==========================================================================
+   LAYOUT / NAVBAR
+   ========================================================================== */
 main .container {
     max-width: 1100px;
 }
-
-/* Navbar */
 .navbar {
-    background: #003c82 !important; /* biru tua */
-    border-bottom: 1px solid #002b5c; /* garis sedikit lebih gelap */
+    background: #003c82 !important;
+    border-bottom: 1px solid #002b5c;
 }
-/* Teks kiri (judul portal) */
 .navbar .brand-title {
     text-transform: uppercase;
     font-weight: 600;
     letter-spacing: 0.08em;
     font-size: 0.8rem;
-    color: #f9fafb; /* putih kebiruan */
+    color: #f9fafb;
 }
-
-/* Subjudul kecil di bawahnya */
 .navbar .brand-subtitle {
     font-size: 0.75rem;
     color: #d1d5db;
 }
-
-/* Teks kanan (tanggal) */
-.navbar .navbar-text {
-    color: #e5e7eb !important;
-    font-size: 0.8rem;
-}
-/* Brand & teks navbar */
 .navbar .navbar-brand {
     text-transform: uppercase;
     font-weight: 600;
@@ -87,7 +135,6 @@ main .container {
     font-size: 0.8rem;
     color: #e5e7eb !important;
 }
-
 .navbar .navbar-text,
 .navbar a,
 .navbar span {
@@ -95,10 +142,10 @@ main .container {
     font-size: 0.8rem;
 }
 
-/* =========================================
-   CARD & KOMPONEN UMUM
-   ========================================= */
-
+/* ==========================================================================
+   PUBLIC UI (Card / Info / Table / Buttons / Form / Rating / Survey / Modal)
+   ========================================================================== */
+/* --- Cards (Public) --- */
 .card-hero {
     background: #ffffff;
     border-radius: 12px;
@@ -106,25 +153,20 @@ main .container {
     padding: 20px 22px;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
 }
-
-/* Label kecil di atas card (Instansi, Jenis Layanan, dll.) */
 .card-hero h6 {
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #6b7280;
 }
-
 .card-info {
     padding: 18px 22px 20px;
 }
-
 .card-info-header {
     padding-bottom: 0.75rem;
     margin-bottom: 1.1rem;
     border-bottom: 1px solid #e5e7eb;
 }
-
 .card-info-title {
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -132,40 +174,36 @@ main .container {
     color: #4b5563;
     font-weight: 700;
 }
-
 .card-info-subtitle {
     font-size: 0.85rem;
     color: #6b7280;
 }
 
-/* Lingkaran skor IKM di dashboard */
+/* --- Circle KPI --- */
 .circle-ikm {
     width: 150px;
     height: 150px;
     border-radius: 50%;
     border: 8px solid #e5e7eb;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12), inset 0 0 0 4px #ffffff;
+    box-shadow:
+        0 10px 24px rgba(15, 23, 42, 0.12),
+        inset 0 0 0 4px #ffffff;
     margin: 0 auto;
 }
 
-/* Bar informasi kecil */
+/* --- Info Bar --- */
 .info-bar {
     background: #ffffff;
     border-radius: 10px;
     padding: 14px 16px;
     border: 1px solid #e5e7eb;
 }
-
-/* Grid isi informasi */
 .info-grid-row {
     margin-top: 0.25rem;
 }
-
-/* Item info di tiap kolom */
 .info-item {
     text-align: left;
 }
-
 .info-label {
     display: block;
     font-size: 0.75rem;
@@ -175,61 +213,53 @@ main .container {
     color: #6b7280;
     margin-bottom: 0.25rem;
 }
-
 .info-main {
     margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
     color: #111827;
 }
-
 .info-sub {
     margin-top: 0.25rem;
     font-size: 0.85rem;
     color: #4b5563;
 }
-/* Garis pemisah vertikal antar kolom */
 .info-divider {
     width: 1px;
     background: #e5e7eb;
     height: 100%;
 }
 
-/* Nomor bulat di pertanyaan survei */
+/* --- Badge nomor --- */
 .badge.bg-dark.rounded-pill {
     font-weight: 600;
     letter-spacing: 0.03em;
 }
 
-/* =========================================
-   BUTTONS – gaya formal
-   ========================================= */
-
+/* --- Buttons (Public) --- */
 .btn-primary-main {
-    background: #0d6efd; /* warna primary bootstrap */
+    background: #0d6efd;
     border-color: #0d6efd;
     padding: 8px 24px;
     border-radius: 999px;
     font-weight: 600;
     font-size: 0.9rem;
     letter-spacing: 0.01em;
-    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        box-shadow 0.15s ease;
     color: #ffffff;
 }
-
 .btn-primary-main:hover {
     background: #0b5ed7;
     border-color: #0b5ed7;
     box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
     color: #ffffff;
 }
-
 .btn-outline-secondary {
     border-radius: 999px;
     font-weight: 500;
 }
-
-/* Tombol di tabel Pilih Instansi */
 .btn-survey {
     background: #0d6efd;
     border-color: #0d6efd;
@@ -239,21 +269,16 @@ main .container {
     font-size: 0.85rem;
     font-weight: 600;
 }
-
 .btn-survey:hover {
     background: #0b5ed7;
     border-color: #0b5ed7;
     color: #ffffff;
 }
 
-/* =========================================
-   TABEL PILIH INSTANSI
-   ========================================= */
-
+/* --- Table Instansi (Public) --- */
 .table-instansi {
     margin-bottom: 0;
 }
-
 .table-instansi thead th {
     border-bottom: 1px solid #d1d5db;
     font-size: 0.8rem;
@@ -263,19 +288,27 @@ main .container {
     background: #f9fafb;
     font-weight: 600;
 }
-
 .table-instansi tbody tr td {
     border-bottom: 1px solid #e5e7eb;
     background: #ffffff;
     vertical-align: middle;
     font-size: 0.9rem;
 }
-
 .table-instansi tbody tr:last-child td {
     border-bottom: none;
 }
-
-/* Chip singkatan instansi – simple & formal */
+.table-instansi th,
+.table-instansi td {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+.table-instansi tbody tr:hover td {
+    background: #f3f4ff;
+}
+.table-instansi th:last-child,
+.table-instansi td:last-child {
+    text-align: right;
+}
 .badge-chip {
     display: inline-flex;
     align-items: center;
@@ -286,23 +319,16 @@ main .container {
     font-size: 0.75rem;
     font-weight: 600;
 }
-
-/* =========================================
-   PILIH INSTANSI – FORMAL & UX
-   ========================================= */
-
 .instansi-header-label {
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #6b7280;
 }
-
 .instansi-subtitle {
     font-size: 0.9rem;
     color: #4b5563;
 }
-
 .instansi-topbar {
     display: flex;
     flex-wrap: wrap;
@@ -311,58 +337,31 @@ main .container {
     align-items: center;
     margin-bottom: 0.85rem;
 }
-
 .instansi-count {
     font-size: 0.8rem;
     color: #6b7280;
 }
-
 .instansi-search {
     max-width: 260px;
 }
-
 .instansi-search .form-control {
     height: 32px;
     padding: 4px 10px;
     font-size: 0.85rem;
 }
 
-/* rapikan padding & hover tabel */
-.table-instansi th,
-.table-instansi td {
-    padding-top: 0.7rem;
-    padding-bottom: 0.7rem;
-}
-
-.table-instansi tbody tr:hover td {
-    background: #f3f4ff;
-}
-
-/* kolom aksi rata kanan */
-.table-instansi th:last-child,
-.table-instansi td:last-child {
-    text-align: right;
-}
-/* =========================================
-   FORM DATA RESPONDEN – GAYA FORMAL DINAS
-   ========================================= */
-
-/* pembatas teks di atas form */
+/* --- Form Responden --- */
 .form-step-label {
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #6b7280;
 }
-
-/* kartu form agar sedikit berbeda dari card lain */
 .form-card {
     border-radius: 12px;
     border: 1px solid #e5e7eb;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
-
-/* catatan singkat di bagian atas card */
 .form-intro {
     font-size: 0.85rem;
     color: #4b5563;
@@ -371,93 +370,72 @@ main .container {
     padding: 10px 12px;
     border: 1px solid #e5e7eb;
 }
-
-/* label form */
 .form-label {
     font-size: 0.9rem;
     font-weight: 600;
     color: #111827;
 }
-
-/* input & select */
 .form-control,
 .form-select {
     border-radius: 8px;
     border-color: #d1d5db;
     font-size: 0.9rem;
 }
-
 .form-control:focus,
 .form-select:focus {
     border-color: #2563eb;
     box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.12);
 }
-
-/* pesan error di bawah field */
 .invalid-feedback {
     font-size: 0.8rem;
 }
-
-/* catatan wajib diisi */
 .form-note-required {
     font-size: 0.8rem;
     color: #6b7280;
 }
-/* pesan error global di halaman survei / form */
 .form-error-global {
     font-size: 0.85rem;
-    color: #b91c1c; /* merah tapi masih formal */
+    color: #b91c1c;
     margin-top: 0.5rem;
 }
 
-/* =========================================
-   RATING BINTANG & PROGRESS SURVEI
-   ========================================= */
-
+/* --- Star Rating --- */
 .star-rating {
     font-size: 1.5rem;
     cursor: pointer;
     user-select: none;
 }
-
 .star-rating .star {
     color: #d1d5db;
-    transition: transform 0.12s ease, color 0.12s ease;
+    transition:
+        transform 0.12s ease,
+        color 0.12s ease;
 }
-
 .star-rating .star:hover {
     transform: translateY(-1px);
 }
-
 .star-rating .star.active {
-    color: #f59e0b; /* kuning hangat */
+    color: #f59e0b;
 }
-
 .rating-label {
     font-size: 0.8rem;
     padding: 3px 10px;
     border-radius: 999px;
 }
-/* =========================================
-   HALAMAN SURVEI KEPUASAN MASYARAKAT
-   ========================================= */
 
+/* --- Halaman Survei --- */
 .survey-subtitle {
     font-size: 0.9rem;
     color: #4b5563;
 }
-
 .survey-note-required {
     font-size: 0.8rem;
     color: #6b7280;
 }
-
-/* kartu meta: instansi + jenis layanan */
 .survey-meta-card {
     padding: 16px 20px;
     margin-bottom: 1rem;
 }
-
 .survey-meta-label {
     font-size: 0.8rem;
     text-transform: uppercase;
@@ -465,25 +443,19 @@ main .container {
     color: #6b7280;
     margin-bottom: 0.15rem;
 }
-
 .survey-meta-value {
     font-size: 1rem;
     font-weight: 600;
     color: #111827;
 }
-
-/* teks bantu di bawah select jenis layanan */
 .survey-help-text {
     font-size: 0.8rem;
     color: #6b7280;
 }
-
-/* kartu legend penilaian */
 .survey-legend-card {
     padding: 14px 18px;
     margin-bottom: 1rem;
 }
-
 .survey-legend-label {
     font-size: 0.8rem;
     font-weight: 600;
@@ -492,7 +464,6 @@ main .container {
     color: #6b7280;
     margin-bottom: 0.35rem;
 }
-
 .survey-legend-list {
     display: flex;
     flex-wrap: wrap;
@@ -500,73 +471,52 @@ main .container {
     font-size: 0.85rem;
     color: #374151;
 }
-
 .survey-legend-item {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
 }
-
 .survey-legend-stars {
     font-size: 0.9rem;
     color: #9ca3af;
 }
-
-/* kartu setiap pertanyaan survei */
 .survey-question-card {
     padding: 16px 20px;
     margin-bottom: 0.9rem;
 }
-
 .survey-question-title {
     font-size: 0.95rem;
     font-weight: 600;
     color: #111827;
 }
-
 .survey-question-text {
     font-size: 0.9rem;
     color: #4b5563;
 }
-
-/* status di bawah pertanyaan */
-.rating-label {
-    font-size: 0.8rem;
-    padding: 3px 10px;
-    border-radius: 999px;
-}
-
-/* ringkasan progress di bagian bawah */
 .survey-progress-summary {
     padding: 14px 18px;
 }
-
 .survey-progress-header {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     margin-bottom: 0.25rem;
 }
-
 .survey-progress-label {
     font-size: 0.9rem;
     font-weight: 600;
     color: #111827;
 }
-
 .survey-progress-count {
     font-size: 0.8rem;
     color: #6b7280;
 }
-
-/* Progress bar survei */
 .progress-container {
     height: 10px;
     background-color: #e5e7eb;
     border-radius: 999px;
     overflow: hidden;
 }
-
 .progress-bar-inner {
     height: 100%;
     width: 0%;
@@ -574,63 +524,45 @@ main .container {
     border-radius: 999px;
     transition: width 0.25s ease-out;
 }
-/* ====== ERROR STATE FORM SURVEI ====== */
-
-/* pesan error global di bawah progress survei */
-.form-error-global {
-    font-size: 0.85rem;
-    color: #b91c1c; /* merah tapi tetap formal */
-}
-
-/* pesan error kecil di bawah field tertentu (mis. select layanan) */
 .survey-field-error {
     font-size: 0.8rem;
     color: #b91c1c;
 }
-
-/* highlight untuk kartu pertanyaan yang belum terisi */
 .survey-question-card.error {
-    border-color: #fecaca; /* merah muda */
+    border-color: #fecaca;
     box-shadow: 0 0 0 1px #fecaca inset;
 }
 
-/* =========================================
-   POPUP / MODAL SUKSES
-   ========================================= */
-
+/* --- Modal Sukses --- */
 .success-icon {
     width: 60px;
     height: 60px;
     border-radius: 999px;
-    background: #198754; /* hijau bootstrap */
+    background: #198754;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 12px;
 }
-
 .success-icon span {
     color: #ffffff;
     font-size: 1.8rem;
     font-weight: 700;
 }
 
-/* ===== IKM HERO DENGAN BACKGROUND FOTO ===== */
+/* ==========================================================================
+   IKM HERO (PUBLIC)
+   ========================================================================== */
 .ikm-hero {
     position: relative;
     border-radius: 24px;
     overflow: hidden;
-
-    /* warna base kalau gambar belum kebaca */
     background-color: #111827;
-
     background-size: cover;
     background-position: center;
     min-height: 260px;
-
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
 }
-
 .ikm-hero-overlay {
     position: absolute;
     inset: 0;
@@ -640,13 +572,11 @@ main .container {
         rgba(37, 99, 235, 0.2)
     );
 }
-
 .ikm-hero-content {
     position: relative;
     padding: 32px 32px 28px;
     color: #f9fafb;
 }
-
 .ikm-title {
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -654,92 +584,921 @@ main .container {
     color: #f9fafb;
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.6);
 }
-
 .ikm-subtitle {
     color: #e5e7eb;
     font-size: 0.9rem;
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.5);
 }
-
 .ikm-circle {
     background: #ffffff;
     border-radius: 50%;
 }
-
 .ikm-circle .fs-2 {
     color: #111827;
 }
-
 .ikm-circle-label {
     color: #6b7280;
 }
-
 .ikm-stats-row .info-bar {
     background: rgba(15, 23, 42, 0.75);
     border-color: rgba(249, 250, 251, 0.18);
     color: #f9fafb;
 }
-
 .ikm-stats-row .info-bar .text-muted {
     color: #e5e7eb !important;
 }
-/* ====== SUPER ADMIN LAYOUT ====== */
 
+/* ==========================================================================
+   SUPER ADMIN - DASHBOARD MODERN (SA)
+   ========================================================================== */
+.sa-dashboard-wrap {
+    background: var(--sa-bg-soft);
+    border-radius: var(--sa-radius-xl);
+    padding: 18px;
+}
+.sa-hero {
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+    min-height: 360px;
+}
+.sa-hero.no-img {
+    background-image:
+        radial-gradient(
+            1200px 400px at 70% 10%,
+            rgba(255, 255, 255, 0.18),
+            transparent 60%
+        ),
+        radial-gradient(
+            900px 380px at 20% 50%,
+            rgba(255, 255, 255, 0.1),
+            transparent 55%
+        ),
+        linear-gradient(135deg, #0b3b82, #0a58ca);
+}
+.sa-hero .ikm-hero-overlay {
+    background: linear-gradient(
+        180deg,
+        rgba(3, 10, 24, 0.35),
+        rgba(3, 10, 24, 0.68)
+    );
+}
+.sa-hero-kicker {
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+}
+.sa-hero-title {
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    margin: 6px 0 4px;
+    color: #fff;
+}
+.sa-hero-sub {
+    color: rgba(255, 255, 255, 0.82);
+    max-width: 760px;
+}
+.sa-filter-chip {
+    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 8px 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+.sa-filter-chip select {
+    background: rgba(255, 255, 255, 0.92);
+    border: 0;
+    border-radius: 999px;
+    padding-right: 34px;
+}
+.sa-score-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 6px;
+    position: relative;
+}
+.sa-score-ring {
+    --p: 82.5;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #ffffff 0 calc(var(--p) * 1%),
+        rgba(255, 255, 255, 0.22) 0
+    );
+    display: grid;
+    place-items: center;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+}
+.sa-score-ring::after {
+    content: "";
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: inset 0 0 0 1px rgba(11, 59, 130, 0.08);
+}
+.sa-score-center {
+    position: absolute;
+    text-align: center;
+    color: #0b3b82;
+    font-weight: 800;
+    line-height: 1.05;
+}
+.sa-score-center .score {
+    font-size: 2.1rem;
+    letter-spacing: -0.5px;
+}
+.sa-score-center .label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: rgba(11, 59, 130, 0.75);
+}
+.sa-btn-brand {
+    background: #ffffff;
+    color: var(--sa-brand);
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 10px 16px;
+    border: 0;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+.sa-btn-brand:hover {
+    filter: brightness(0.98);
+}
+.sa-glass-row {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (max-width: 992px) {
+    .sa-glass-row {
+        grid-template-columns: 1fr;
+    }
+}
+.sa-glass {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 12px 14px;
+    backdrop-filter: blur(10px);
+}
+.sa-glass .t {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+.sa-glass .v {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+    margin-top: 2px;
+}
+.sa-card-clean {
+    border: 0;
+    border-radius: var(--sa-radius-xl);
+    box-shadow: var(--sa-shadow-2);
+    overflow: hidden;
+    background: #fff;
+}
+.sa-kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: rgba(11, 59, 130, 0.08);
+    color: var(--sa-brand);
+}
+.sa-table thead th {
+    background: #f7f9fc;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #667085;
+    border-bottom: 1px solid #eef2f7;
+}
+.sa-table tbody tr:hover {
+    background: #f8fbff;
+}
+.sa-badge-soft-success {
+    background: rgba(18, 183, 106, 0.12);
+    color: #027a48;
+    border: 1px solid rgba(18, 183, 106, 0.18);
+}
+
+/* ==========================================================================
+   SUPER ADMIN - BASE LAYER (SA2 / SAQ / SAU)
+   ========================================================================== */
+/* Wrapper base */
+:is(.sa2-wrap, .saq-wrap) {
+    background: #f6f8fc;
+    border-radius: 18px;
+    padding: 18px;
+}
+
+/* Header base */
+:is(.sa2-pagehead, .saq-head, .sau-head) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+/* Title base */
+:is(.sa2-title, .saq-title, .sau-title) {
+    margin: 0;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+    color: #0f172a;
+}
+
+/* Subtitle base */
+:is(.sa2-breadcrumb, .saq-subtitle, .sau-subtitle) {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-top: 3px;
+}
+
+/* Actions base */
+:is(.sa2-actions, .saq-actions, .sau-actions) {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* Pill button base */
+:is(.sa2-btn-pill, .saq-btn-pill) {
+    border-radius: 999px !important;
+    padding: 8px 14px;
+    font-weight: 800;
+}
+
+/* Soft button base */
+:is(.sa2-btn-soft, .saq-btn-soft) {
+    background: rgba(13, 110, 253, 0.1);
+    color: #0b5ed7;
+    border: 1px solid rgba(13, 110, 253, 0.18);
+}
+:is(.sa2-btn-soft, .saq-btn-soft):hover {
+    filter: brightness(0.98);
+}
+
+/* Card base */
+:is(.sa2-card, .saq-card) {
+    position: relative;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+}
+:is(.sa2-card, .saq-card)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #003c82, #0d6efd);
+    opacity: 0.9;
+}
+:is(.sa2-card-body, .saq-card-body) {
+    padding: 14px;
+}
+
+/* Toolbar base */
+:is(.sa2-toolbar, .saq-toolbar, .sau-toolbar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Search width base */
+:is(.sa2-search, .saq-search, .sau-search) {
+    max-width: 100%;
+}
+
+/* Searchbox base (sa2/saq) */
+:is(.sa2-searchbox, .saq-searchbox) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 999px;
+    padding: 8px 12px;
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.05);
+}
+:is(.sa2-searchbox, .saq-searchbox):focus-within {
+    border-color: rgba(13, 110, 253, 0.35);
+    box-shadow: 0 0 0 0.18rem rgba(13, 110, 253, 0.1);
+}
+:is(.sa2-searchbox, .saq-searchbox) svg {
+    color: #64748b;
+}
+:is(.sa2-searchbox, .saq-searchbox) input {
+    border: 0;
+    outline: none;
+    width: 100%;
+    font-size: 0.92rem;
+    color: #0f172a;
+}
+:is(.sa2-searchbox, .saq-searchbox) .btn {
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+/* Table wrapper base */
+:is(.sa2-table-wrap, .saq-table-wrap) {
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* Table base */
+:is(.sa2-table, .saq-table) {
+    margin: 0;
+}
+:is(.sa2-table, .saq-table) thead th {
+    background: #f8fafc;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 12px 14px;
+}
+:is(.sa2-table, .saq-table) tbody td {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 14px;
+    vertical-align: middle;
+    font-size: 0.93rem;
+}
+:is(.sa2-table, .saq-table) tbody tr:hover {
+    background: #f8fbff;
+}
+
+/* Icon button base */
+:is(.sa2-iconbtn, .saq-iconbtn) {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: #fff;
+}
+:is(.sa2-iconbtn, .saq-iconbtn):hover {
+    background: #f8fafc;
+}
+
+/* Dropdown base */
+:is(.sa2-dropdown, .saq-dropdown, .sau-dropdown) .dropdown-menu {
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+}
+:is(.sa2-dropdown, .saq-dropdown, .sau-dropdown) .dropdown-item {
+    font-weight: 700;
+    padding: 10px 14px;
+}
+:is(.sa2-dropdown, .saq-dropdown, .sau-dropdown) .dropdown-item:active {
+    background: rgba(13, 110, 253, 0.12);
+    color: #0b5ed7;
+}
+
+/* Modal base */
+:is(.sa2-modal, .saq-modal) .modal-content {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.18);
+}
+:is(.sa2-modal, .saq-modal) .modal-header {
+    border: 0;
+    padding: 16px 18px 8px;
+}
+:is(.sa2-modal, .saq-modal) .modal-title {
+    font-weight: 900;
+    color: #0f172a;
+}
+:is(.sa2-modal, .saq-modal) .modal-body {
+    padding: 14px 18px 6px;
+}
+:is(.sa2-modal, .saq-modal) .modal-footer {
+    border: 0;
+    padding: 12px 18px 16px;
+}
+:is(.sa2-modal, .saq-modal) .form-label {
+    font-weight: 800;
+}
+:is(.sa2-modal, .saq-modal) .form-control,
+:is(.sa2-modal, .saq-modal) textarea,
+:is(.sa2-modal, .saq-modal) .form-select {
+    border-radius: 12px;
+}
+
+/* ==========================================================================
+   SA2 - DETAIL SPESIFIK
+   ========================================================================== */
+.sa2-wrap {
+    background: var(--sa2-bg);
+    border-radius: var(--sa2-radius);
+    padding: 18px;
+}
+.sa2-pagehead {
+    margin-bottom: 14px;
+}
+.sa2-breadcrumb {
+    margin-top: 3px;
+}
+.sa2-actions {
+    justify-content: flex-end;
+}
+.sa2-search {
+    width: 460px;
+}
+.sa2-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.sa2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: #334155;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+.sa2-chip .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #94a3b8;
+}
+.sa2-chip.is-active .dot {
+    background: #22c55e;
+}
+.sa2-chip.is-total .dot {
+    background: #3b82f6;
+}
+.sa2-namecell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 240px;
+}
+.sa2-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    color: #0b5ed7;
+    background: rgba(13, 110, 253, 0.12);
+    border: 1px solid rgba(13, 110, 253, 0.18);
+}
+.sa2-name {
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+}
+.sa2-sub {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+.sa2-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    border: 1px solid rgba(34, 197, 94, 0.18);
+    background: rgba(34, 197, 94, 0.1);
+    color: #15803d;
+}
+.sa2-status .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #22c55e;
+}
+.sa2-actions-cell {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ==========================================================================
+   SAQ - DETAIL SPESIFIK
+   ========================================================================== */
+.saq-wrap {
+    background: var(--saq-bg);
+    border-radius: var(--saq-radius);
+    padding: 18px;
+}
+.saq-subtitle {
+    max-width: 760px;
+    margin-top: 4px;
+}
+.saq-search {
+    width: 520px;
+}
+.saq-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.saq-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: #334155;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+.saq-chip .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #94a3b8;
+}
+.saq-chip.is-total .dot {
+    background: #3b82f6;
+}
+.saq-chip.is-scale .dot {
+    background: #f59e0b;
+}
+.saq-chip.is-text .dot {
+    background: #22c55e;
+}
+.saq-qcell {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 340px;
+}
+.saq-qbadge {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    color: #0b5ed7;
+    background: rgba(13, 110, 253, 0.1);
+    border: 1px solid rgba(13, 110, 253, 0.16);
+    flex: 0 0 auto;
+}
+.saq-qtitle {
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+}
+.saq-qmeta {
+    margin-top: 4px;
+    font-size: 0.82rem;
+    color: #64748b;
+}
+.saq-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: #fff;
+    color: #334155;
+}
+.saq-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #94a3b8;
+}
+.saq-pill.is-kat .dot {
+    background: #0d6efd;
+}
+.saq-pill.is-scale .dot {
+    background: #f59e0b;
+}
+.saq-pill.is-text .dot {
+    background: #22c55e;
+}
+.saq-actions-cell {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* ==========================================================================
+   SAU - FORMAL GOV OVERRIDE
+   ========================================================================== */
+.sau-wrap {
+    background: transparent !important;
+    padding: 0 !important;
+}
+.sau-title {
+    font-weight: 700 !important;
+}
+.sau-subtitle {
+    color: var(--gov-muted) !important;
+    font-size: 0.92rem;
+}
+.sau-btn-rect {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 8px 12px;
+}
+.sau-card {
+    border-radius: 10px !important;
+    border: 1px solid var(--gov-border) !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    overflow: hidden;
+}
+.sau-card::before {
+    display: none !important;
+}
+.sau-card-body {
+    padding: 14px;
+}
+.sau-search {
+    width: 520px;
+}
+.sau-searchbox-formal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--gov-border) !important;
+    border-radius: 8px !important;
+    padding: 8px 12px;
+    background: #fff;
+    box-shadow: none !important;
+}
+.sau-searchbox-formal:focus-within {
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.12) !important;
+}
+.sau-searchbox-formal input {
+    border: 0;
+    outline: none;
+    width: 100%;
+    font-size: 0.92rem;
+}
+.sau-table {
+    margin: 0;
+}
+.sau-table thead th {
+    background: #f6f7f9 !important;
+    color: #334155 !important;
+    border-bottom: 1px solid var(--gov-border) !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 12px 14px;
+}
+.sau-table tbody td {
+    border-bottom: 1px solid #edf1f5 !important;
+    padding: 14px;
+    font-size: 0.93rem;
+    vertical-align: middle;
+}
+.sau-table tbody tr:hover {
+    background: #fbfcfe !important;
+}
+.sau-usercell {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 320px;
+}
+.sau-avatar-formal {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid var(--gov-border) !important;
+    color: var(--gov-navy) !important;
+    font-weight: 700 !important;
+    display: grid;
+    place-items: center;
+}
+.sau-name {
+    font-weight: 600 !important;
+    color: var(--gov-text);
+}
+.sau-email {
+    color: var(--gov-muted) !important;
+    font-size: 0.85rem;
+}
+.sau-status-formal {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    border: 1px solid #b7e2c3 !important;
+    background: #fff !important;
+    color: #166534 !important;
+}
+.sau-iconbtn-formal {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px !important;
+    border: 1px solid var(--gov-border) !important;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.sau-iconbtn-formal:hover {
+    background: #f8fafc;
+}
+.sau-modal-formal {
+    border-radius: 12px !important;
+    box-shadow: 0 18px 60px rgba(15, 23, 42, 0.18);
+}
+.sau-modal .modal-header {
+    border-bottom: 1px solid #eef2f6;
+}
+.sau-modal .modal-footer {
+    border-top: 1px solid #eef2f6;
+}
+
+/* ==========================================================================
+   SUPER ADMIN - SIDEBAR / TOPBAR / LAYOUT FIX
+   ========================================================================== */
 .sa-wrapper {
     min-height: 100vh;
 }
-
-/* Sidebar */
-.sa-sidebar {
-    width: 240px;
-    background: #003c82;
-    color: #e5e7eb;
+.sa-wrapper .sa-sidebar {
+    width: var(--sa-side-w);
+    background: linear-gradient(
+        180deg,
+        var(--sa-side-bg1),
+        var(--sa-side-bg2)
+    ) !important;
+    color: var(--sa-side-text) !important;
+    border-right: 1px solid var(--sa-side-line) !important;
+    position: relative;
+    overflow: hidden;
+    box-shadow: none !important;
 }
-
-.sa-sidebar-header {
-    background: #003c82;
+.sa-sidebar::before,
+.sa-sidebar::after {
+    display: none !important;
 }
-
-.sa-sidebar-menu {
-    padding: 0 0.75rem;
+.sa-wrapper .sa-sidebar-header {
+    position: relative;
+    z-index: 2;
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--sa-side-line) !important;
+    background: transparent !important;
 }
-
-.sa-menu-item {
-    display: block;
-    padding: 0.6rem 0.9rem;
-    border-radius: 0.5rem;
-    margin-bottom: 0.25rem;
-    font-size: 0.9rem;
-    color: #d1d5db;
+.sa-wrapper .sa-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.sa-wrapper .sa-brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px !important;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+.sa-wrapper .sa-brand-title {
+    margin: 0;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.2px;
+}
+.sa-wrapper .sa-brand-subtitle {
+    margin-top: 2px;
+    font-size: 0.82rem;
+    color: var(--sa-side-muted) !important;
+}
+.sa-wrapper .sa-sidebar-menu {
+    position: relative;
+    z-index: 2;
+    padding: 10px 8px 14px !important;
+}
+.sa-wrapper .sa-menu-label {
+    padding: 10px 12px 6px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--sa-side-muted);
+}
+.sa-wrapper .sa-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 6px;
+    padding: 10px 12px;
+    border-radius: 10px !important;
+    font-size: 0.92rem;
+    font-weight: 650;
     text-decoration: none;
+    color: rgba(255, 255, 255, 0.86) !important;
+    background: transparent;
+    border: 1px solid transparent;
+    transition:
+        background 0.14s ease,
+        border-color 0.14s ease,
+        transform 0.12s ease;
 }
-
+.sa-wrapper .sa-menu-item:hover {
+    background: var(--sa-side-hover) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+}
 .sa-menu-item:hover {
-    background: #1f2937;
-    color: #f9fafb;
+    transform: none !important;
 }
-
-.sa-menu-item.active {
-    background: #0d6efd;
-    color: #ffffff;
+.sa-wrapper .sa-menu-item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.18rem rgba(13, 110, 253, 0.25);
+    border-color: rgba(13, 110, 253, 0.35) !important;
+}
+.sa-wrapper .sa-menu-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px !important;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.sa-wrapper .sa-menu-ic i {
+    font-size: 1rem;
+}
+.sa-wrapper .sa-menu-item.active {
+    background: var(--sa-side-active) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #fff !important;
+    position: relative;
+    box-shadow: none !important;
+}
+.sa-wrapper .sa-menu-item.active::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 999px;
+    background: #fff;
+}
+.sa-wrapper .sa-sidebar-footer {
+    position: relative;
+    z-index: 2;
+    padding: 12px 14px;
+    border-top: 1px solid var(--sa-side-line) !important;
+    color: var(--sa-side-muted) !important;
+    font-size: 0.82rem;
 }
 
 /* Topbar */
 .sa-topbar {
-    height: 72px; /* lebih tinggi dari sebelumnya */
-    background: linear-gradient(90deg, #ffffff, #f3f7ff); /* warna lembut */
+    height: 72px;
+    background: linear-gradient(90deg, #ffffff, #f3f7ff);
     border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06); /* sedikit shadow */
-    z-index: 1030; /* supaya di atas kartu/card */
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    z-index: 1030;
 }
-
 .sa-topbar-divider {
     width: 1px;
     height: 18px;
     background: #d1d5db;
 }
-
-/* Placeholder grafik di dashboard */
 .ikm-chart-placeholder {
     height: 180px;
     border-radius: 12px;
@@ -749,138 +1508,341 @@ main .container {
     justify-content: center;
 }
 
-/* Sidebar default */
-.sa-sidebar {
-    width: 260px;
-}
-
-/* Wrapper flex agar konten di kanan bisa melebar */
-.sa-wrapper {
-    min-height: 100vh;
-}
-
-/* Saat sidebar ditutup */
-.sa-wrapper.sidebar-collapsed .sa-sidebar {
-    display: none;
-}
-
-/* ==========================
-   KRITIK & SARAN
-   ========================== */
-
-/* label error di bawah kepuasan keseluruhan */
-.feedback-error {
-    font-size: 0.8rem;
-    color: #b91c1c;
-}
-
-/* counter karakter kritik / saran */
-.feedback-counter {
-    font-size: 0.8rem;
-    color: #6b7280;
-}
-
-/* =========================================
-   RESPONSIVE
-   ========================================= */
-
-@media (max-width: 576px) {
-    .card-hero {
-        padding: 16px 18px;
-        border-radius: 10px;
-    }
-
-    .circle-ikm {
-        width: 130px;
-        height: 130px;
-        border-width: 6px;
-    }
-
-    .star-rating {
-        font-size: 1.3rem;
-    }
-}
-/* ============================
-   RESPONSIVE SUPER ADMIN
-   ============================ */
-
-/* DESKTOP (>= 992px) 
-   - Sidebar default TAMPIL
-   - Klik ☰ → .sidebar-collapsed → sidebar HILANG
-*/
+/* FULL WIDTH FIX */
 @media (min-width: 992px) {
-    /* default: sidebar tampil seperti biasa */
-
-    /* kalau wrapper punya class .sidebar-collapsed → sembunyikan */
     .sa-wrapper.sidebar-collapsed .sa-sidebar {
         display: none !important;
     }
+    .sa-wrapper.sidebar-collapsed .sa-main {
+        width: 100% !important;
+    }
+}
+.sa-main .container,
+.sa-main .container-sm,
+.sa-main .container-md,
+.sa-main .container-lg,
+.sa-main .container-xl,
+.sa-main .container-xxl {
+    max-width: 100% !important;
+}
+.sa-main main .container,
+.sa-main main .container-fluid {
+    padding-left: 24px;
+    padding-right: 24px;
 }
 
-/* MOBILE / TABLET (< 992px)
-   - Sidebar default TERSEMBUNYI (off-canvas)
-   - Klik ☰ → .sidebar-collapsed → sidebar MUNCUL dari kiri
-*/
+/* MOBILE OFFCANVAS */
 @media (max-width: 991.98px) {
     .sa-wrapper {
         min-height: 100vh;
     }
-
-    /* sidebar jadi panel geser dari kiri */
-    .sa-sidebar {
+    .sa-wrapper .sa-sidebar {
         position: fixed;
         top: 0;
         left: 0;
         height: 100vh;
-        width: 240px;
+        width: min(var(--sa-side-w), 86vw);
         flex-direction: column;
-        background-color: #0d6efd; /* sama seperti bg-primary */
-        transform: translateX(-100%);
-        transition: transform 0.25s ease;
-        z-index: 1040; /* di atas konten */
+        background: linear-gradient(
+            180deg,
+            var(--sa-side-bg1),
+            var(--sa-side-bg2)
+        ) !important;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        z-index: 1040;
     }
-
-    /* saat wrapper dapat class .sidebar-collapsed → sidebar muncul */
+    .sa-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 1035;
+        display: none;
+    }
+    .sa-wrapper.sidebar-open .sa-backdrop,
+    .sa-wrapper.sidebar-collapsed .sa-backdrop {
+        display: block;
+    }
+    .sa-wrapper.sidebar-open .sa-sidebar,
     .sa-wrapper.sidebar-collapsed .sa-sidebar {
         transform: translateX(0);
     }
-
-    /* konten kanan full width */
     .sa-main {
         width: 100%;
     }
 }
 
-/* Border vertikal rapi hanya di desktop */
+/* ==========================================================================
+   FEEDBACK (Kritik & Saran)
+   ========================================================================== */
+.feedback-error {
+    font-size: 0.8rem;
+    color: #b91c1c;
+}
+.feedback-counter {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* ==========================================================================
+   SUPER ADMIN MODERN UI HELPERS
+   ========================================================================== */
+/* Header helpers */
+.page-header .badge-soft {
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: #0f172a;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.75rem;
+}
+
+/* Elevation / Buttons */
+.card-elev {
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+.btn-elev {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+.btn-icon {
+    width: 36px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+/* Inputs */
+.input-group-modern .input-group-text,
+.form-control-modern,
+.form-select.form-control-modern {
+    border-radius: 12px;
+}
+.input-group-modern .input-group-text {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+.input-group-modern .form-control {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+.form-control-modern:focus,
+.form-select.form-control-modern:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+    border-color: rgba(13, 110, 253, 0.35);
+}
+
+/* Table Modern */
+.table-modern {
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+.table-modern thead th {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(15, 23, 42, 0.75);
+    background: rgba(15, 23, 42, 0.03);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    padding-top: 12px;
+    padding-bottom: 12px;
+    vertical-align: middle;
+}
+.table-modern tbody td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-color: rgba(15, 23, 42, 0.06);
+    vertical-align: middle;
+}
+.table-modern tbody tr:hover {
+    background: rgba(2, 132, 199, 0.04);
+}
+
+/* Column sizing */
+.col-no {
+    width: 56px;
+}
+.col-meta {
+    width: 160px;
+}
+.col-action {
+    width: 80px;
+}
+
+/* Badges */
+.badge-pill {
+    background: rgba(2, 132, 199, 0.08);
+    border: 1px solid rgba(2, 132, 199, 0.18);
+    color: #075985;
+    font-weight: 600;
+    padding: 0.45rem 0.6rem;
+    border-radius: 999px;
+}
+.badge-outline {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    color: rgba(15, 23, 42, 0.85);
+    font-weight: 600;
+    padding: 0.45rem 0.6rem;
+    border-radius: 999px;
+}
+.badge-stat {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: rgba(15, 23, 42, 0.75);
+    padding: 0.5rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* Dot helper */
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+}
+.dot-info {
+    background: rgba(2, 132, 199, 0.9);
+}
+.dot-success {
+    background: rgba(22, 163, 74, 0.9);
+}
+.dot-warning {
+    background: rgba(245, 158, 11, 0.95);
+}
+.dot-danger {
+    background: rgba(220, 38, 38, 0.95);
+}
+
+/* Avatar circle */
+.avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #075985;
+    background: rgba(2, 132, 199, 0.1);
+    border: 1px solid rgba(2, 132, 199, 0.18);
+}
+
+/* Status badge */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+.badge-status--active {
+    background: rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(22, 163, 74, 0.2);
+    color: #166534;
+}
+.badge-status--inactive {
+    background: rgba(148, 163, 184, 0.18);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: rgba(15, 23, 42, 0.75);
+}
+
+/* Dropdown polish */
+.dropdown-menu {
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 0.4rem;
+}
+.dropdown-item {
+    border-radius: 10px;
+    padding: 0.55rem 0.65rem;
+}
+.dropdown-item:active {
+    background: rgba(13, 110, 253, 0.12);
+    color: inherit;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 576px) {
+    .card-hero {
+        padding: 16px 18px;
+        border-radius: 10px;
+    }
+    .circle-ikm {
+        width: 130px;
+        height: 130px;
+        border-width: 6px;
+    }
+    .star-rating {
+        font-size: 1.3rem;
+    }
+
+    .sau-wrap {
+        padding: 14px;
+    }
+    .sau-card-body {
+        padding: 12px;
+    }
+    .sau-table thead th,
+    .sau-table tbody td {
+        padding: 12px;
+    }
+
+    .saq-wrap {
+        padding: 14px;
+    }
+    .saq-card-body {
+        padding: 12px;
+    }
+    .saq-table thead th,
+    .saq-table tbody td {
+        padding: 12px;
+    }
+
+    .sa2-wrap {
+        padding: 14px;
+    }
+    .sa2-card-body {
+        padding: 12px;
+    }
+    .sa2-table thead th,
+    .sa2-table tbody td {
+        padding: 12px;
+    }
+
+    .survey-meta-card,
+    .survey-legend-card,
+    .survey-question-card,
+    .survey-progress-summary {
+        padding: 12px 14px;
+    }
+}
 @media (min-width: 768px) {
     .info-grid-row .col-md-4 {
         padding-left: 1.25rem;
         padding-right: 1.25rem;
         border-right: 1px solid #e5e7eb;
     }
-
     .info-grid-row .col-md-4:first-child {
         padding-left: 0;
     }
-
     .info-grid-row .col-md-4:last-child {
         padding-right: 0;
         border-right: none;
     }
 }
-
-/* Di mobile: tanpa border, full width */
 @media (max-width: 767.98px) {
     .card-info {
         padding: 16px 16px 18px;
-    }
-}
-/* mobile: padding kartu survei sedikit diperkecil */
-@media (max-width: 576px) {
-    .survey-meta-card,
-    .survey-legend-card,
-    .survey-question-card,
-    .survey-progress-summary {
-        padding: 12px 14px;
     }
 }
