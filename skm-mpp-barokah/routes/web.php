@@ -2,6 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\AdminInstansi\DashboardController;
+use App\Http\Controllers\AdminInstansi\PenerimaController;
+use App\Http\Controllers\AdminInstansi\LaporanController;
+
 Route::get('/', function () {
     return view('masyarakat.dashboard');
 })->name('masyarakat.dashboard');
@@ -30,9 +34,12 @@ Route::prefix('super-admin')->name('superadmin.')->group(function () {
 });
 
 Route::prefix('admin-instansi')->name('admin-instansi.')->group(function () {
-    Route::get('/dashboard', fn () => view('admin-instansi.dashboard'))->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // ganti nama route-nya biar cocok dengan Blade
-    Route::get('/penerima', fn () => view('admin-instansi.penerima'))->name('recipients.index');
-    Route::get('/laporan', fn () => view('admin-instansi.laporan'))->name('reports.index');
+    Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
+    Route::post('/penerima', [PenerimaController::class, 'store'])->name('penerima.store');
+
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+
+    Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
 });
