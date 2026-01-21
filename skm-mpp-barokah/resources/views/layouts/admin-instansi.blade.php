@@ -8,8 +8,11 @@
     {{-- Bootstrap Icons (karena sidebar/topbar pakai bi bi-...) --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    {{-- Karena CSS sudah di-import dari app.js, cukup panggil app.js saja --}}
+    {{-- Load asset via Vite --}}
     @vite('resources/js/app.js')
+
+    {{-- ✅ supaya @push('styles') dari halaman bisa masuk --}}
+    @stack('styles')
 </head>
 <body>
 
@@ -32,6 +35,12 @@
         </main>
     </div>
 </div>
+
+{{-- ✅ WAJIB: supaya modal dari @push('modals') di penerima.blade.php ter-render --}}
+@stack('modals')
+
+{{-- ✅ opsional tapi disarankan: supaya script dari halaman bisa masuk --}}
+@stack('scripts')
 
 </body>
 </html>
