@@ -1,13 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Masyarakat\MasyarakatDashboardController;
 use App\Http\Controllers\Masyarakat\DataRespondenController;
 use App\Http\Controllers\Masyarakat\PilihInstansiController;
 use App\Http\Controllers\Masyarakat\SurveiController;
-use App\Http\Controllers\Masyarakat\KritikSaranController;use App\Http\Controllers\Api\Masyarakat\RespondenController;
+use App\Http\Controllers\Masyarakat\KritikSaranController;
 
 use App\Http\Controllers\AdminInstansi\AdminDashboardController;
 use App\Http\Controllers\AdminInstansi\PenerimaController;
@@ -76,12 +75,3 @@ Route::prefix('admin-instansi')
         // kalau ini memang view khusus, biarkan; kalau tidak dipakai boleh hapus
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
-
-/*
-|--------------------------------------------------------------------------
-| API
-|--------------------------------------------------------------------------
-*/
-Route::get('/api/dashboard', [DashboardController::class, 'index']);
-
-Route::post('/api/responden', [RespondenController::class, 'store']);
