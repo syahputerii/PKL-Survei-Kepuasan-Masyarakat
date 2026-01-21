@@ -1,31 +1,23 @@
 import "./bootstrap";
-
-// ✅ Bootstrap global (dipakai publik + admin)
-import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
-
-// ✅ CSS utama project
-import "../css/app.css";
-
-// ✅ Chart.js (dipakai untuk dashboard & laporan)
 import Chart from "chart.js/auto";
 
 /* =========================================================
-   (A) ADMIN-INSTANSI.JS (DIPINDAHKAN KE SINI)
-   - Chart Dashboard & Laporan
-   - Preview WA
-   - Modal Lihat Jawaban
+   HELPERS
    ========================================================= */
 function safeParseJSON(elId) {
     const el = document.getElementById(elId);
     if (!el) return null;
     try {
-        return JSON.parse(el.textContent);
+        return JSON.parse(el.textContent || "{}");
     } catch {
         return null;
     }
 }
 
+/* =========================================================
+   (A) CHARTS
+   ========================================================= */
 function initBarChart(canvasId, dataId, title = "") {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -36,11 +28,11 @@ function initBarChart(canvasId, dataId, title = "") {
     new Chart(canvas, {
         type: "bar",
         data: {
-            labels: data.labels,
+            labels: data.labels || [],
             datasets: [
                 {
                     label: title || "Nilai",
-                    data: data.values,
+                    data: data.values || [],
                 },
             ],
         },
@@ -63,8 +55,8 @@ function initDoughnutChart(canvasId, dataId) {
     new Chart(canvas, {
         type: "doughnut",
         data: {
-            labels: data.labels,
-            datasets: [{ data: data.values }],
+            labels: data.labels || [],
+            datasets: [{ data: data.values || [] }],
         },
         options: {
             responsive: true,
@@ -73,80 +65,16 @@ function initDoughnutChart(canvasId, dataId) {
     });
 }
 
-function initWAPreview() {
-    const layananSelect = document.getElementById("layananSelect");
-    const waPreview = document.getElementById("waPreview");
-    if (!layananSelect || !waPreview) return;
-
-    layananSelect.addEventListener("change", () => {
-        const layanan = layananSelect.value || "[Layanan]";
-
-        // ambil link dari teks preview yang sudah ada (atau ganti sesuai kebutuhan)
-        const link =
-            waPreview.querySelector(".text-primary")?.textContent ||
-            "https://skm.kabupaten.go.id/survey/123";
-
-        waPreview.innerHTML = `
-            Halo! Kami mengundang Anda untuk mengisi survei kepuasan layanan <b>${layanan}</b>.
-            Klik link berikut: <span class="text-primary">${link}</span>
-            Terima kasih!
-        `;
-    });
-}
-
-function initModalJawaban() {
-    const tbody = document.getElementById("jawabanTbody");
-    if (!tbody) return;
-
-    document.querySelectorAll(".btn-lihat-jawaban").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            let jawaban = [];
-            try {
-                jawaban = JSON.parse(btn.dataset.jawaban || "[]");
-            } catch {
-                jawaban = [];
-            }
-
-            if (!jawaban.length) {
-                tbody.innerHTML = `
-                    <tr>
-                      <td colspan="4" class="text-center text-muted py-3">
-                        Tidak ada data jawaban
-                      </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = jawaban
-                .map((row, i) => {
-                    return `
-                        <tr>
-                            <td>${i + 1}</td>
-                            <td>${row.pertanyaan ?? "-"}</td>
-                            <td>${row.nilai ?? "-"}</td>
-                            <td>${row.umpan_balik ?? "-"}</td>
-                        </tr>
-                    `;
-                })
-                .join("");
-        });
-    });
-}
-
 /* =========================================================
    (B) SIDEBAR TOGGLE (Admin Instansi)
-   - Desktop: toggle sidebar-collapsed
-   - Mobile : toggle sidebar-open (dengan backdrop)
    ========================================================= */
 function initSidebarToggle() {
     const wrapper = document.querySelector(".sa-wrapper");
+    if (!wrapper) return;
+
     const btnToggle = document.querySelector("[data-sidebar-toggle]");
     const btnClose = document.querySelector("[data-sidebar-close]");
     const overlay = document.querySelector("[data-sidebar-overlay]");
-
-    // kalau tidak ada wrapper berarti bukan halaman admin-instansi
-    if (!wrapper) return;
 
     const isMobile = () => window.matchMedia("(max-width: 991.98px)").matches;
 
@@ -174,7 +102,6 @@ function initSidebarToggle() {
         }
     };
 
-    // tombol hamburger
     if (btnToggle) {
         btnToggle.addEventListener("click", (e) => {
             e.preventDefault();
@@ -182,7 +109,6 @@ function initSidebarToggle() {
         });
     }
 
-    // tombol close (X) di sidebar (mobile)
     if (btnClose) {
         btnClose.addEventListener("click", (e) => {
             e.preventDefault();
@@ -190,7 +116,6 @@ function initSidebarToggle() {
         });
     }
 
-    // klik backdrop untuk menutup (mobile)
     if (overlay) {
         overlay.addEventListener("click", (e) => {
             e.preventDefault();
@@ -198,41 +123,128 @@ function initSidebarToggle() {
         });
     }
 
-    // tekan ESC untuk menutup sidebar di mobile
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") closeMobile();
     });
 
-    // rapikan state kalau user resize
     window.addEventListener("resize", () => {
         if (!isMobile()) {
             wrapper.classList.remove("sidebar-open");
+        } else {
+            wrapper.classList.remove("sidebar-collapsed");
         }
     });
 }
 
 /* =========================================================
-   (C) Interaksi rating bintang & progress survei (punya kamu)
+   (C) WA PREVIEW (PENERIMA)
+   - SESUAI blade kamu: id="serviceSelect", "waPreview", "surveyUrlHidden"
    ========================================================= */
-document.addEventListener("DOMContentLoaded", () => {
-    // init sidebar
-    initSidebarToggle();
+function initWAPreview() {
+    const serviceSelect = document.getElementById("serviceSelect");
+    const waPreview = document.getElementById("waPreview");
+    const surveyUrl = document.getElementById("surveyUrlHidden")?.value || "";
 
-    // init charts (dashboard & laporan)
-    initBarChart("chartMonthly", "monthlyChartData", "Kinerja");
-    initBarChart("chartService", "serviceChartData", "Nilai");
-    initDoughnutChart("chartSatisfaction", "satisfactionChartData");
+    if (!serviceSelect || !waPreview) return;
 
-    // penerima: preview pesan WA
-    initWAPreview();
+    function buildPreview(service) {
+        const layanan = service ? ` layanan "${service}"` : " layanan";
+        return (
+            `"Halo! Kami mengundang Anda untuk mengisi survei kepuasan${layanan} yang baru saja Anda terima.\n` +
+            `Klik link berikut: ${surveyUrl}\n` +
+            `Terima kasih! 🙏"`
+        );
+    }
 
-    // laporan: modal detail jawaban
-    initModalJawaban();
+    function renderPreview() {
+        const service = serviceSelect.value || "";
+        waPreview.value = buildPreview(service);
+    }
 
-    // ===== rating bintang & progress =====
+    // update saat layanan berubah
+    serviceSelect.addEventListener("change", renderPreview);
+
+    // update saat modal dibuka
+    const modalEl = document.getElementById("modalAddRecipient");
+    modalEl?.addEventListener("shown.bs.modal", renderPreview);
+
+    // initial
+    renderPreview();
+}
+
+/* =========================================================
+   (D) MODAL JAWABAN (LAPORAN)
+   - Ini versi yang cocok dengan laporan.blade.php kamu
+   ========================================================= */
+function initModalJawabanLaporan() {
+    const modalEl = document.getElementById("modalJawaban");
+    const metaEl = document.getElementById("jawabanMeta");
+    const bodyEl = document.getElementById("jawabanBody");
+
+    if (!modalEl || !metaEl || !bodyEl) return;
+
+    modalEl.addEventListener("show.bs.modal", (event) => {
+        const btn = event.relatedTarget;
+        if (!btn) return;
+
+        let data = {};
+        try {
+            data = JSON.parse(btn.getAttribute("data-responden") || "{}");
+        } catch {
+            data = {};
+        }
+
+        const filledAt = data.filled_at ? ` • Diisi: ${data.filled_at}` : "";
+        metaEl.textContent = `${data.name || "-"} • ${data.service || "-"}${filledAt}`;
+
+        const answers = Array.isArray(data.answers) ? data.answers : [];
+        if (!answers.length) {
+            bodyEl.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada jawaban.</td></tr>`;
+            return;
+        }
+
+        bodyEl.innerHTML = answers
+            .map(
+                (a, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td class="fw-semibold">${a.q ?? "-"}</td>
+          <td>${a.value ?? "-"}</td>
+          <td>${a.feedback ?? "-"}</td>
+        </tr>
+      `,
+            )
+            .join("");
+    });
+}
+
+/* =========================================================
+   (E) SEARCH RESPONDEN (LAPORAN)
+   ========================================================= */
+function initRespondentSearch() {
+    const searchInput = document.getElementById("respondentSearch");
+    const table = document.getElementById("respondentTable");
+    if (!searchInput || !table) return;
+
+    searchInput.addEventListener("input", function () {
+        const q = (this.value || "").toLowerCase().trim();
+        const rows = table.querySelectorAll("tbody tr");
+        rows.forEach((tr) => {
+            const text = tr.innerText.toLowerCase();
+            tr.style.display = text.includes(q) ? "" : "none";
+        });
+    });
+}
+
+/* =========================================================
+   (F) RATING BINTANG + PROGRESS (SURVEY PAGE)
+   ========================================================= */
+function initRatingAndProgress() {
     const ratingGroups = document.querySelectorAll(".star-rating");
     const progressLabel = document.querySelector("[data-progress-label]");
     const progressBar = document.querySelector("[data-progress-bar]");
+
+    if (!ratingGroups.length) return;
 
     function updateProgress() {
         const inputs = document.querySelectorAll(".rating-input");
@@ -245,24 +257,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const total = inputs.length || 0;
 
-        if (progressLabel) {
-            progressLabel.textContent = `${answered}/${total}`;
-        }
-
+        if (progressLabel) progressLabel.textContent = `${answered}/${total}`;
         if (progressBar) {
             const percent = total ? (answered / total) * 100 : 0;
             progressBar.style.width = `${percent}%`;
         }
     }
 
-    // Kalau halaman ini tidak punya rating, cukup berhenti bagian rating saja
-    if (!ratingGroups.length) {
-        return;
-    }
-
     ratingGroups.forEach((group) => {
         const stars = group.querySelectorAll(".star");
-
         const container =
             group.closest(".survey-question-card") || group.parentElement;
         const hiddenInput = container?.querySelector(".rating-input");
@@ -272,19 +275,15 @@ document.addEventListener("DOMContentLoaded", () => {
             star.addEventListener("click", () => {
                 const value = parseInt(star.dataset.value || "0", 10);
 
-                // aktifkan bintang sampai nilai yang dipilih
                 stars.forEach((s) => {
                     const starValue = parseInt(s.dataset.value || "0", 10);
                     s.classList.toggle("active", starValue <= value);
                 });
 
-                if (hiddenInput) {
-                    hiddenInput.value = value;
-                }
+                if (hiddenInput) hiddenInput.value = value;
 
                 if (label) {
                     let text = "Belum dinilai";
-
                     switch (value) {
                         case 1:
                             text = "Sangat Tidak Puas";
@@ -304,7 +303,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
 
                     label.textContent = text;
-
                     label.classList.remove(
                         "text-secondary",
                         "border-secondary",
@@ -322,6 +320,25 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // set progress awal
     updateProgress();
+}
+
+/* =========================================================
+   DOM READY
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+    initSidebarToggle();
+    initWAPreview();
+
+    // Charts (pastikan ID JSON di blade sesuai ini)
+    initBarChart("chartMonthly", "monthlyChartData", "Kinerja");
+    initBarChart("chartService", "serviceChartData", "Nilai");
+    initDoughnutChart("chartSatisfaction", "satisfactionChartData");
+
+    // Laporan
+    initModalJawabanLaporan();
+    initRespondentSearch();
+
+    // Survey
+    initRatingAndProgress();
 });

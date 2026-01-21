@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Admin Instansi')</title>
 
-    {{-- Bootstrap Icons (karena sidebar/topbar pakai bi bi-...) --}}
+    {{-- Bootstrap Icons --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    {{-- Load asset via Vite --}}
-    @vite('resources/js/app.js')
+    {{-- Vite --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    {{-- ✅ supaya @push('styles') dari halaman bisa masuk --}}
+    {{-- Page styles --}}
     @stack('styles')
 </head>
 <body>
 
 <div class="sa-wrapper d-flex">
 
-    {{-- Backdrop untuk mobile --}}
-    <div class="sa-backdrop d-lg-none"></div>
+    {{-- Backdrop untuk mobile (WAJIB ada data-sidebar-overlay) --}}
+    <div class="sa-backdrop d-lg-none" data-sidebar-overlay></div>
 
     {{-- Sidebar --}}
     @include('partials.admin-instansi.sidebar')
@@ -36,10 +36,10 @@
     </div>
 </div>
 
-{{-- ✅ WAJIB: supaya modal dari @push('modals') di penerima.blade.php ter-render --}}
+{{-- Modal stack --}}
 @stack('modals')
 
-{{-- ✅ opsional tapi disarankan: supaya script dari halaman bisa masuk --}}
+{{-- Page scripts stack --}}
 @stack('scripts')
 
 </body>
