@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\DashboardController;
 
 use App\Http\Controllers\AdminInstansi\AdminDashboardController;
 use App\Http\Controllers\AdminInstansi\PenerimaController;
@@ -50,3 +51,6 @@ Route::prefix('admin-instansi')
 
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
+    
+Route::get('/api/dashboard', [DashboardController::class, 'index']);
+
