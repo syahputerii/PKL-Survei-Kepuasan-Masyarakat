@@ -1846,3 +1846,65 @@ main .container {
         padding: 16px 16px 18px;
     }
 }
+/* ==========================================================================
+   ADMIN INSTANSI (SKM) - merged from admin-instansi.css
+   ========================================================================== */
+
+.skm-sidebar {
+    width: 260px;
+    background: #0f172a;
+    color: #e5e7eb;
+}
+
+.skm-sidebar a {
+    color: #e5e7eb;
+    text-decoration: none;
+}
+
+.skm-sidebar .brand {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.skm-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+}
+
+.skm-nav a.active,
+.skm-nav a:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.skm-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+}
+
+.skm-muted {
+    color: #64748b;
+}
+
+.badge-soft {
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: #0f172a;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.75rem;
+}
+
+/* Optional polish: align with your gov palette */
+.skm-sidebar {
+    background: linear-gradient(
+        180deg,
+        var(--gov-navy, #0b2e5f),
+        var(--gov-navy-2, #083056)
+    ) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}

@@ -1,63 +1,71 @@
 @extends('layouts.admin-instansi')
-
-@section('title', 'Dashboard')
-
-@section('page-title', 'Dashboard')
+@section('title', 'Dashboard - Admin Instansi')
+@section('page_title', 'Dashboard')
 
 @section('content')
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        {{-- Total Survei Dikirim --}}
-        <div class="bg-white rounded-md shadow-sm p-5">
-            <div class="text-sm font-semibold text-gray-700 mb-2">
-                Total Survei Dikirim
-            </div>
-            <div class="text-3xl font-bold text-gray-900">
-                {{ $totalSurvei ?? 0 }}
-            </div>
-        </div>
+<div class="row g-3">
 
-        {{-- Rata-rata IKM --}}
-        <div class="bg-white rounded-md shadow-sm p-5">
-            <div class="text-sm font-semibold text-gray-700 mb-2">
-                Rata-rata IKM
-            </div>
-            <div class="text-3xl font-bold text-gray-900">
-                {{ $rataIkm ?? '-' }}
-            </div>
-        </div>
+  {{-- KPI: Total Survei Dikirim --}}
+  <div class="col-12 col-lg-6">
+    <div class="skm-card p-4 h-100">
+      <div class="skm-muted small">Total Survei Dikirim</div>
+      <div class="d-flex align-items-end justify-content-between mt-2">
+        <div class="display-6 fw-bold">{{ $totalSent ?? 0 }}</div>
+        <span class="badge badge-soft">+{{ $sentDelta ?? 0 }} minggu ini</span>
+      </div>
+      <div class="skm-muted small mt-2">Jumlah link survei yang sudah dikirim ke penerima.</div>
     </div>
+  </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {{-- Pemberitahuan --}}
-        <div class="bg-white rounded-md shadow-sm p-5 flex flex-col">
-            <div class="flex items-center justify-between mb-2">
-                <div class="text-sm font-semibold text-gray-700">
-                    Pemberitahuan
-                </div>
-                <span class="text-xs text-gray-400" title="Informasi singkat tentang kinerja instansi">
-                    i
-                </span>
-            </div>
-            <div class="flex-1 text-sm text-gray-700 leading-relaxed">
-                {{ $pesanKinerja ?? 'Belum ada pemberitahuan kinerja instansi.' }}
-            </div>
-        </div>
-
-        {{-- Kinerja instansi per bulan --}}
-        <div class="bg-white rounded-md shadow-sm p-5">
-            <div class="flex items-center justify-between mb-2">
-                <div class="text-sm font-semibold text-gray-700">
-                    Kinerja instansi per bulan
-                </div>
-                <div class="text-xs text-gray-500">
-                    5 bulan terakhir
-                </div>
-            </div>
-            {{-- placeholder chart, isi dengan Chart.js / Library lain --}}
-            <div class="h-56 flex items-center justify-center border border-dashed border-gray-300 rounded-md"
-                 id="chart-kinerja">
-                <span class="text-xs text-gray-400">[Grafik kinerja akan ditampilkan di sini]</span>
-            </div>
-        </div>
+  {{-- KPI: Total Respon Masuk --}}
+  <div class="col-12 col-lg-6">
+    <div class="skm-card p-4 h-100">
+      <div class="skm-muted small">Total Respon Masuk</div>
+      <div class="d-flex align-items-end justify-content-between mt-2">
+        <div class="display-6 fw-bold">{{ $totalResponses ?? 0 }}</div>
+        <span class="badge badge-soft">+{{ $responsesDelta ?? 0 }} minggu ini</span>
+      </div>
+      <div class="skm-muted small mt-2">Jumlah respon yang masuk dari masyarakat.</div>
     </div>
+  </div>
+
+  {{-- Info/Notifikasi --}}
+  <div class="col-12 col-lg-4">
+    <div class="skm-card p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="fw-bold">Pemberitahuan</div>
+        <span class="badge badge-soft">Info</span>
+      </div>
+      <div class="mt-3">
+        <div class="skm-muted">
+          {{-- kalau controller belum kirim notifikasi, tampilkan pesan default --}}
+          {{ $notification ?? 'Belum ada pemberitahuan.' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{-- Chart --}}
+  <div class="col-12 col-lg-8">
+    <div class="skm-card p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="fw-bold">Kinerja instansi per bulan</div>
+        <div class="skm-muted small">5 bulan terakhir</div>
+      </div>
+
+      <div style="height: 320px;">
+        <canvas id="chartMonthly"></canvas>
+      </div>
+
+      {{-- kirim data ke JS lewat JSON --}}
+      <script type="application/json" id="monthlyData">
+        {!! json_encode([
+          'labels' => $chartLabels ?? [],
+          'values' => $chartValues ?? [],
+        ], JSON_UNESCAPED_UNICODE) !!}
+      </script>
+    </div>
+  </div>
+
+</div>
 @endsection

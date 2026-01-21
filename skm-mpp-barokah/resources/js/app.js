@@ -1,11 +1,18 @@
 import "./bootstrap";
 
-// ==== Interaksi rating bintang & progress survei ====
+// ✅ Bootstrap global (dipakai publik + admin)
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
+// ✅ CSS utama project
+import "../css/app.css";
+
+// ✅ JS khusus admin-instansi (chart, modal, preview WA, dll)
+import "./admin-instansi";
+
+// ==== Interaksi rating bintang & progress survei ====
 document.addEventListener("DOMContentLoaded", () => {
     const ratingGroups = document.querySelectorAll(".star-rating");
-    if (!ratingGroups.length) return;
-
     const progressLabel = document.querySelector("[data-progress-label]");
     const progressBar = document.querySelector("[data-progress-bar]");
 
@@ -30,10 +37,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Kalau halaman ini tidak punya rating, cukup berhenti bagian rating saja
+    if (!ratingGroups.length) {
+        return;
+    }
+
     ratingGroups.forEach((group) => {
         const stars = group.querySelectorAll(".star");
-        const hiddenInput = group.parentElement.querySelector(".rating-input");
-        const label = group.parentElement.querySelector(".rating-label");
+
+        // Lebih aman: cari input/label di container yang sama
+        // (tidak selalu parentElement, tergantung markup)
+        const container =
+            group.closest(".survey-question-card") || group.parentElement;
+        const hiddenInput = container?.querySelector(".rating-input");
+        const label = container?.querySelector(".rating-label");
 
         stars.forEach((star) => {
             star.addEventListener("click", () => {
@@ -71,15 +88,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
 
                     label.textContent = text;
+
                     label.classList.remove(
                         "text-secondary",
                         "border-secondary",
-                        "bg-secondary-subtle"
+                        "bg-secondary-subtle",
                     );
                     label.classList.add(
                         "text-success",
                         "border-success",
-                        "bg-success-subtle"
+                        "bg-success-subtle",
                     );
                 }
 
