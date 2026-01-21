@@ -1,3 +1,4 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
 /* ==========================================================================
    VARIABLES / TOKENS
    ========================================================================== */
@@ -1935,4 +1936,150 @@ main .container {
 }
 .sa-menu-item.active {
     transform: translateX(2px);
+}
+/* =========================================================
+   FIX BACKDROP (IMPORTANT)
+   - Jangan pernah menutup konten di desktop
+   - Backdrop hanya aktif saat sidebar-open di mobile
+   ========================================================= */
+
+/* default: backdrop tidak menangkap klik */
+.sa-backdrop {
+    pointer-events: none;
+}
+
+/* MOBILE: aktif hanya saat sidebar-open */
+@media (max-width: 991.98px) {
+    .sa-wrapper .sa-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 1035;
+        display: none;
+    }
+
+    .sa-wrapper.sidebar-open .sa-backdrop {
+        display: block;
+        pointer-events: auto;
+    }
+
+    /* PENTING: jangan nyalakan backdrop saat sidebar-collapsed */
+    .sa-wrapper.sidebar-collapsed .sa-backdrop {
+        display: none;
+        pointer-events: none;
+    }
+}
+
+/* DESKTOP: backdrop selalu mati */
+@media (min-width: 992px) {
+    .sa-backdrop {
+        display: none !important;
+        pointer-events: none !important;
+    }
+}
+/* =========================================================
+   ADMIN INSTANSI - LAPORAN (Pisah dari Blade)
+   Bungkus halaman dengan .admin-laporan agar scoped
+   ========================================================= */
+
+.admin-laporan .skm-card {
+    border-radius: 14px;
+}
+
+.admin-laporan .wf-title {
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.admin-laporan .wf-subtitle {
+    font-size: 0.85rem;
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.admin-laporan .wf-soft {
+    background: #f3f4f6 !important;
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.admin-laporan .wf-kpi .kpi-label {
+    font-size: 0.85rem;
+    color: rgba(0, 0, 0, 0.6);
+    margin-bottom: 0.2rem;
+}
+
+.admin-laporan .wf-kpi .kpi-value {
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.admin-laporan .wf-kpi .kpi-foot {
+    font-size: 0.85rem;
+    color: rgba(0, 0, 0, 0.55);
+    margin-top: 0.3rem;
+}
+
+.admin-laporan .wf-table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+
+.admin-laporan .wf-table-toolbar .left-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.admin-laporan .wf-table-toolbar .right-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.admin-laporan .wf-pill {
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background: #f3f4f6;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.65);
+}
+
+/* tombol "Lihat Jawaban" biar kecil & rapi */
+.admin-laporan .btn-lihat-jawaban {
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    line-height: 1.15;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+/* kolom aksi biar ga melebar */
+.admin-laporan .col-aksi {
+    width: 160px;
+    white-space: nowrap;
+}
+
+/* modal */
+.admin-laporan .wf-modal .modal-content {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+.admin-laporan .wf-modal .modal-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.admin-laporan .wf-modal .modal-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
