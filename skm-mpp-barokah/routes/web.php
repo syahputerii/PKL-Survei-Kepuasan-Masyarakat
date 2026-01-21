@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Masyarakat\DashboardController;
+use App\Http\Controllers\Api\Masyarakat\RespondenController;
 
 use App\Http\Controllers\AdminInstansi\AdminDashboardController;
 use App\Http\Controllers\AdminInstansi\PenerimaController;
@@ -53,4 +54,6 @@ Route::prefix('admin-instansi')
     });
     
 Route::get('/api/dashboard', [DashboardController::class, 'index']);
+
+Route::post('/api/responden', [RespondenController::class, 'store']);
 
