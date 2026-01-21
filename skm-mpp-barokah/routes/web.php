@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\Masyarakat\DashboardController;
 
 use App\Http\Controllers\AdminInstansi\AdminDashboardController;
 use App\Http\Controllers\AdminInstansi\PenerimaController;
