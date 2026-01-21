@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\DashboardController;
 
 Route::get('/', function () {
     return view('masyarakat.dashboard');
@@ -36,3 +37,6 @@ Route::prefix('admin-instansi')->name('admin-instansi.')->group(function () {
     Route::get('/penerima', fn () => view('admin-instansi.penerima'))->name('recipients.index');
     Route::get('/laporan', fn () => view('admin-instansi.laporan'))->name('reports.index');
 });
+
+Route::get('/api/dashboard', [DashboardController::class, 'index']);
+
