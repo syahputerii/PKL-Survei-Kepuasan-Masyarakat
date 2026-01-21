@@ -1921,3 +1921,18 @@ main .container {
 .sa-main main {
     padding-top: 12px;
 }
+.sa-sidebar {
+    width: 260px; /* sesuaikan */
+    flex: 0 0 260px; /* penting: jangan shrink */
+    min-width: 260px; /* biar nggak mengecil */
+}
+
+.sa-menu-item {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+.sa-menu-item.active {
+    transform: translateX(2px);
+}

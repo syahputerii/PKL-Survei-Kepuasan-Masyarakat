@@ -10,15 +10,10 @@
                 <i class="bi bi-clipboard-check"></i>
             </div>
             <div>
-                <p class="sa-brand-title mb-0">Survei Kepuasan</p>
+                <p class="sa-brand-title mb-0">Survei Kepuasan Masyarakat</p>
                 <div class="sa-brand-subtitle">Admin Instansi</div>
             </div>
         </div>
-
-        {{-- tombol close hanya tampil di mobile --}}
-        <button class="sa-close d-lg-none" type="button" data-sidebar-close aria-label="Close sidebar">
-            <i class="bi bi-x-lg"></i>
-        </button>
     </div>
 
     <nav class="sa-sidebar-menu">
