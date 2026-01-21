@@ -10,7 +10,7 @@
                 </div>
                 <div>
                     <p class="sa-brand-title mb-0">Survei Kepuasan Masyarakat</p>
-                    <div class="sa-brand-subtitle">Super Admin Portal</div>
+                    <div class="sa-brand-subtitle">Super Admin</div>
                 </div>
             </div>
 
