@@ -1908,3 +1908,31 @@ main .container {
     ) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+/* ===== TOPBAR STICKY (tetap di atas saat scroll) ===== */
+.sa-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1050; /* di atas konten + tabel */
+    background: linear-gradient(90deg, #ffffff, #f3f7ff);
+}
+
+/* supaya konten tidak "nempel" ke topbar saat sticky */
+.sa-main main {
+    padding-top: 12px;
+}
+.sa-sidebar {
+    width: 260px; /* sesuaikan */
+    flex: 0 0 260px; /* penting: jangan shrink */
+    min-width: 260px; /* biar nggak mengecil */
+}
+
+.sa-menu-item {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+.sa-menu-item.active {
+    transform: translateX(2px);
+}

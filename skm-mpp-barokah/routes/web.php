@@ -62,7 +62,7 @@ Route::prefix('super-admin')
 | Jika middleware role belum siap, sementara pakai: ->middleware(['auth'])
 */
 Route::prefix('admin-instansi')
-    ->as('admininstansi.')
+    ->as('admin-instansi.')
     ->middleware(['auth', 'role:admin_instansi'])
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
