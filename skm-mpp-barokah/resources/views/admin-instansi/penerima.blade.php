@@ -2,10 +2,67 @@
 @section('title', 'Daftar Penerima - Admin Instansi')
 @section('page_title', 'Daftar Penerima')
 
+@push('styles')
+<style>
+  /* --- Page cosmetics (optional) --- */
+  .skm-section-title { font-weight: 700; }
+
+  .badge-soft{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:.45rem .7rem;
+    border-radius:999px;
+    background:#f3f4f6;
+    color:#374151;
+    font-weight:600;
+    font-size:.85rem;
+  }
+
+  /* --- Modal styling to look cleaner --- */
+  .skm-modal .modal-content{
+    border:0;
+    border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);
+  }
+  .skm-modal .modal-header{
+    border-bottom:1px solid rgba(0,0,0,.06);
+    padding:16px 18px;
+  }
+  .skm-modal .modal-title{
+    font-weight:800;
+    letter-spacing:.2px;
+  }
+  .skm-modal .modal-body{
+    padding:18px;
+  }
+  .skm-modal .modal-footer{
+    border-top:1px solid rgba(0,0,0,.06);
+    padding:14px 18px;
+    gap:10px;
+  }
+  .skm-modal textarea[readonly]{
+    background:#f7f7f7;
+  }
+</style>
+@endpush
+
 @section('content')
 <div class="skm-card p-4">
 
-  <form method="GET" action="{{ route('admin-instansi.penerima') }}" class="row g-3 align-items-end">
+  {{-- FILTER + ACTIONS --}}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <div class="skm-section-title">Daftar Penerima</div>
+      <div class="text-muted small">Kelola penerima survei dan kirim undangan melalui WhatsApp.</div>
+    </div>
+    <button type="button" class="btn btn-outline-primary"
+            data-bs-toggle="modal" data-bs-target="#modalAddRecipient">
+      <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
+    </button>
+  </div>
+
+  <form method="GET" action="{{ route('admin-instansi.penerima') }}" class="row g-3">
     <div class="col-12 col-md-3">
       <label class="form-label fw-semibold">Status</label>
       <select class="form-select" name="status">
@@ -26,36 +83,47 @@
       <input type="date" class="form-control" name="end_date" value="{{ request('end_date') }}">
     </div>
 
-    <div class="col-12 col-md-3 d-flex gap-2">
-      <button class="btn btn-primary w-100" type="submit">Filter Data</button>
-      <button type="button" class="btn btn-outline-primary w-100"
-              data-bs-toggle="modal" data-bs-target="#modalAddRecipient">
-        Tambah Penerima Baru
+    <div class="col-12 col-md-3 d-flex align-items-end gap-2">
+      <button class="btn btn-primary w-100" type="submit">
+        <i class="bi bi-funnel me-1"></i> Filter Data
       </button>
+      <a class="btn btn-outline-secondary w-100" href="{{ route('admin-instansi.penerima') }}">
+        Reset
+      </a>
     </div>
   </form>
 
   <hr class="my-4">
 
+  {{-- SUMMARY --}}
   <div class="d-flex flex-wrap gap-2 mb-3">
-    <span class="badge badge-soft">Sudah dikirim: {{ $summary['sent'] }}</span>
-    <span class="badge badge-soft">Belum diisi: {{ $summary['not_filled'] }}</span>
-    <span class="badge badge-soft">Sudah isi: {{ $summary['filled'] }}</span>
+    <span class="badge-soft"><i class="bi bi-send"></i> Sudah dikirim: {{ $summary['sent'] }}</span>
+    <span class="badge-soft"><i class="bi bi-clock-history"></i> Belum diisi: {{ $summary['not_filled'] }}</span>
+    <span class="badge-soft"><i class="bi bi-check2-circle"></i> Sudah isi: {{ $summary['filled'] }}</span>
   </div>
 
+  {{-- TABLE --}}
   <div class="table-responsive">
     <table class="table align-middle">
-      <thead>
+      <thead class="table-light">
         <tr>
-          <th>Nama</th>
-          <th>No. WhatsApp</th>
-          <th>Jenis Layanan</th>
-          <th>Tanggal Kirim</th>
-          <th>Status</th>
-          <th>Tanggal Isi</th>
+          <th style="min-width:180px;">Nama</th>
+          <th style="min-width:150px;">No. WhatsApp</th>
+          <th style="min-width:160px;">Jenis Layanan</th>
+          <th style="min-width:140px;">Tanggal Kirim</th>
+          <th style="min-width:130px;">Status</th>
+          <th style="min-width:140px;">Tanggal Isi</th>
         </tr>
       </thead>
       <tbody>
+        @php
+          $map = [
+            'sent' => 'Sudah dikirim',
+            'not_filled' => 'Belum diisi',
+            'filled' => 'Sudah isi',
+          ];
+        @endphp
+
         @forelse ($recipients as $r)
           <tr>
             <td class="fw-semibold">{{ $r['name'] }}</td>
@@ -63,51 +131,53 @@
             <td>{{ $r['service'] }}</td>
             <td>{{ $r['sent_at'] ?? '-' }}</td>
             <td>
-              @php
-                $map = [
-                  'sent' => 'Sudah dikirim',
-                  'not_filled' => 'Belum diisi',
-                  'filled' => 'Sudah isi',
-                ];
-              @endphp
-              <span class="badge badge-soft">{{ $map[$r['status']] ?? $r['status'] }}</span>
+              <span class="badge-soft">
+                {{ $map[$r['status']] ?? $r['status'] }}
+              </span>
             </td>
             <td>{{ $r['filled_at'] ?? '-' }}</td>
           </tr>
         @empty
-          <tr><td colspan="6" class="text-center skm-muted py-4">Tidak ada data.</td></tr>
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <div class="fw-semibold mb-1">Tidak ada data penerima</div>
+              <div class="small">Klik tombol “Tambah Penerima Baru” untuk menambahkan penerima survei.</div>
+            </td>
+          </tr>
         @endforelse
       </tbody>
     </table>
   </div>
 </div>
 
+{{-- MODAL --}}
 @push('modals')
-<div class="modal fade" id="modalAddRecipient" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content" style="border-radius: 16px;">
+<div class="modal fade skm-modal" id="modalAddRecipient" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title fw-bold">Tambah Penerima Survei</h5>
+        <h5 class="modal-title">Tambah Penerima Survei</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
 
       <form method="POST" action="{{ route('admin-instansi.penerima.store') }}" id="formAddRecipient">
         @csrf
+
         <div class="modal-body">
           <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold">Nama</label>
+            <div class="col-12">
+              <label class="form-label">Nama</label>
               <input type="text" class="form-control" name="name" placeholder="Nama penerima" required>
             </div>
 
-            <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold">Nomor WhatsApp*</label>
+            <div class="col-12">
+              <label class="form-label">Nomor WhatsApp*</label>
               <input type="text" class="form-control" name="wa" placeholder="contoh: 62812xxxxxxx" required>
               <div class="form-text">Gunakan format 62xxxxxxxxxx.</div>
             </div>
 
             <div class="col-12">
-              <label class="form-label fw-semibold">Jenis Layanan*</label>
+              <label class="form-label">Jenis Layanan*</label>
               <select class="form-select" name="service" id="serviceSelect" required>
                 <option value="">Pilih layanan...</option>
                 @foreach ($services as $s)
@@ -117,18 +187,16 @@
             </div>
 
             <div class="col-12">
-              <label class="form-label fw-semibold">Preview Pesan WhatsApp</label>
+              <label class="form-label">Preview Pesan WhatsApp</label>
               <textarea class="form-control" rows="4" id="waPreview" readonly></textarea>
-              <div class="form-text">
-                Template mengikuti wireframe (undangan isi survei + link). :contentReference[oaicite:9]{index=9}
-              </div>
+              <div class="form-text">Preview akan menyesuaikan layanan dan link survei.</div>
             </div>
 
             <div class="col-12">
-              <div class="skm-card p-3">
+              <div class="p-3 rounded" style="background:#f8fafc; border:1px solid rgba(0,0,0,.06);">
                 <div class="fw-semibold mb-1">Informasi Penting</div>
-                <ul class="mb-0 skm-muted">
-                  <li>Link survei akan dibuat otomatis oleh backend (token unik).</li>
+                <ul class="mb-0 text-muted small">
+                  <li>Link survei dibuat otomatis oleh backend (token unik).</li>
                   <li>Pengiriman WhatsApp membutuhkan integrasi API (mis. WA Gateway).</li>
                 </ul>
               </div>
@@ -139,11 +207,42 @@
         </div>
 
         <div class="modal-footer">
-          <button type="submit" class="btn btn-primary w-100">Simpan & Kirim</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan & Kirim</button>
         </div>
       </form>
     </div>
   </div>
 </div>
 @endpush
+
+@push('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const serviceSelect = document.getElementById('serviceSelect');
+    const waPreview = document.getElementById('waPreview');
+    const surveyUrl = document.getElementById('surveyUrlHidden')?.value || '';
+
+    function buildPreview(service) {
+      const layanan = service ? ` layanan "${service}"` : ' layanan';
+      return `"Halo! Kami mengundang Anda untuk mengisi survei kepuasan${layanan} yang baru saja Anda terima.\n` +
+             `Klik link berikut: ${surveyUrl}\n` +
+             `Terima kasih! 🙏"`;
+    }
+
+    function renderPreview() {
+      const service = serviceSelect?.value || '';
+      if (waPreview) waPreview.value = buildPreview(service);
+    }
+
+    // update saat layanan berubah
+    serviceSelect?.addEventListener('change', renderPreview);
+
+    // update saat modal dibuka
+    const modalEl = document.getElementById('modalAddRecipient');
+    modalEl?.addEventListener('shown.bs.modal', renderPreview);
+  });
+</script>
+@endpush
+
 @endsection
