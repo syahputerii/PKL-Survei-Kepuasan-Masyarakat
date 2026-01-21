@@ -19,9 +19,7 @@
             dan tidak digunakan untuk kepentingan selain Survei Kepuasan Masyarakat.
         </p>
     </div>
-    <form id="formDataResponden"
-          action="{{ route('masyarakat.pilih-instansi') }}"
-          method="get">
+    <form id="formDataResponden">
         @csrf
 
         <div class="row g-3 mb-3">
@@ -122,56 +120,68 @@
 {{-- SCRIPT VALIDASI KHUSUS HALAMAN INI --}}
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('formDataResponden');
-        if (!form) return;
+document.addEventListener('DOMContentLoaded', function () {
 
-        form.addEventListener('submit', function (e) {
-            const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan'];
-            let firstInvalid = null;
+    const form = document.getElementById('formDataResponden');
 
-            // reset kelas invalid
-            fields.forEach(function (id) {
-                const el = document.getElementById(id);
-                if (el) el.classList.remove('is-invalid');
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan'];
+        let firstInvalid = null;
+
+        // reset invalid
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('is-invalid');
+        });
+
+        const data = {
+            nama: document.getElementById('nama').value.trim(),
+            umur: document.getElementById('umur').value,
+            jenis_kelamin: document.getElementById('jenis_kelamin').value,
+            pendidikan: document.getElementById('pendidikan').value,
+            pekerjaan: document.getElementById('pekerjaan').value.trim()
+        };
+
+        // VALIDASI FRONTEND
+        if (!data.nama) firstInvalid = document.getElementById('nama');
+        else if (!data.umur || Number(data.umur) <= 0) firstInvalid = document.getElementById('umur');
+        else if (!data.jenis_kelamin) firstInvalid = document.getElementById('jenis_kelamin');
+        else if (!data.pendidikan) firstInvalid = document.getElementById('pendidikan');
+        else if (!data.pekerjaan) firstInvalid = document.getElementById('pekerjaan');
+
+        if (firstInvalid) {
+            firstInvalid.classList.add('is-invalid');
+            firstInvalid.focus();
+            return;
+        }
+
+        // KIRIM KE API
+        try {
+            const res = await fetch('/api/responden', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value
+                },
+                body: JSON.stringify(data)
             });
 
-            const nama         = document.getElementById('nama');
-            const umur         = document.getElementById('umur');
-            const jenisKelamin = document.getElementById('jenis_kelamin');
-            const pendidikan   = document.getElementById('pendidikan');
-            const pekerjaan    = document.getElementById('pekerjaan');
+            const json = await res.json();
 
-            if (!nama.value.trim()) {
-                nama.classList.add('is-invalid');
-                firstInvalid = firstInvalid || nama;
+            if (json.success) {
+                sessionStorage.setItem('id_responden', json.id_responden);
+                window.location.href = "{{ route('masyarakat.pilih-instansi') }}";
+            } else {
+                alert('Gagal menyimpan data responden');
             }
 
-            if (!umur.value || Number(umur.value) <= 0) {
-                umur.classList.add('is-invalid');
-                firstInvalid = firstInvalid || umur;
-            }
-
-            if (!jenisKelamin.value) {
-                jenisKelamin.classList.add('is-invalid');
-                firstInvalid = firstInvalid || jenisKelamin;
-            }
-
-            if (!pendidikan.value) {
-                pendidikan.classList.add('is-invalid');
-                firstInvalid = firstInvalid || pendidikan;
-            }
-
-            if (!pekerjaan.value.trim()) {
-                pekerjaan.classList.add('is-invalid');
-                firstInvalid = firstInvalid || pekerjaan;
-            }
-
-            if (firstInvalid) {
-                e.preventDefault(); // jangan lanjut
-                firstInvalid.focus();
-            }
-        });
+        } catch (err) {
+            console.error(err);
+            alert('Terjadi kesalahan server');
+        }
     });
+});
 </script>
 @endsection
