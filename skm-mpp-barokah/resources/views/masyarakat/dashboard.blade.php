@@ -5,7 +5,7 @@
 @section('content')
     {{-- TEKS SELAMAT DATANG --}}
     <div class="mb-4 text-center">
-        <h4 class="fw-bold mb-1">Selamat Datang di Portal SKM</h4>
+        <h4 class="fw-bold mb-1">Selamat Datang di Survei Kepuasan Masyarakat Mal Pelayanan Publik Barokah</h4>
         <p class="text-muted mb-0">
             Sistem Survei Kepuasan Masyarakat untuk menilai kualitas pelayanan publik.
             Partisipasi Anda sangat berharga dalam meningkatkan kualitas pelayanan instansi pemerintah.
