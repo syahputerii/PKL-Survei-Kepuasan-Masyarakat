@@ -147,6 +147,7 @@
                 firstInvalid = firstInvalid || nama;
             }
 
+<<<<<<< Updated upstream
             if (!umur.value || Number(umur.value) <= 0) {
                 umur.classList.add('is-invalid');
                 firstInvalid = firstInvalid || umur;
@@ -155,6 +156,18 @@
             if (!jenisKelamin.value) {
                 jenisKelamin.classList.add('is-invalid');
                 firstInvalid = firstInvalid || jenisKelamin;
+=======
+            if (!res.ok) {
+                alert(json.message || 'Terjadi kesalahan. Silakan coba lagi.');
+                return;
+            }
+
+            if (json.success) {
+                sessionStorage.setItem('id_responden', json.id_responden);
+                window.location.href = "{{ route('masyarakat.pilih-instansi') }}";
+            } else {
+                alert(json.message || 'Gagal menyimpan data responden');
+>>>>>>> Stashed changes
             }
 
             if (!pendidikan.value) {
