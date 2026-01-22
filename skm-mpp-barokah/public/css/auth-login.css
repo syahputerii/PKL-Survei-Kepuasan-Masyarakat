@@ -1,0 +1,224 @@
+/* ==============================
+   ROOT / THEME
+============================== */
+:root{
+  --primary:#0A254E;
+  --primary-2:#0F2F60;
+  --primary-3:#193D73;
+  --secondary:#2B4C7A;
+  --accent:#3B82F6;
+  --accent-soft:#93C5FD;
+
+  --ink:#0F172A;
+  --muted:#475569;
+
+  --surface:#ffffff;
+  --surface-2:rgba(255,255,255,.94);
+
+  --border:#E2E8F0;
+  --radius:18px;
+  --shadow:0 22px 55px rgba(2,6,23,.25);
+}
+
+/* ==============================
+   BODY / BACKGROUND
+============================== */
+body{
+  min-height:100vh;
+  margin:0;
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--ink);
+
+  background:
+    radial-gradient(900px 520px at 18% 12%, rgba(147,197,253,.30) 0%, transparent 62%),
+    radial-gradient(900px 520px at 88% 18%, rgba(59,130,246,.22) 0%, transparent 60%),
+    linear-gradient(135deg,var(--primary),var(--primary-2),var(--primary-3));
+}
+
+/* ==============================
+   NAVBAR
+============================== */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:1030;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,.16);
+  border-bottom:1px solid rgba(255,255,255,.30);
+}
+
+.brand-badge{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  letter-spacing:.3px;
+  color:var(--primary);
+  background:#fff;
+}
+
+/* ==============================
+   LOGIN LAYOUT
+============================== */
+.wrap{
+  min-height: calc(100vh - 76px);
+  display:grid;
+  place-items:center;
+  padding:28px 18px 40px;
+}
+
+.shell{
+  width:min(1080px,96vw);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  background:rgba(255,255,255,.12);
+  backdrop-filter: blur(12px);
+  border:1px solid rgba(255,255,255,.28);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  min-height:520px;
+}
+
+/* ==============================
+   LEFT PANEL / FORM
+============================== */
+.panel{
+  background:var(--surface-2);
+  padding:44px 46px;
+}
+
+.title{
+  margin:0;
+  font-weight:900;
+  font-size:26px;
+  text-transform:uppercase;
+  letter-spacing:.3px;
+}
+
+.subtitle{
+  margin:8px 0 18px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.45;
+}
+
+.line{
+  width:120px;
+  height:3px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-soft));
+  margin:14px 0 22px;
+}
+
+/* ==============================
+   FORM
+============================== */
+.form-label{
+  font-weight:800;
+  font-size:13px;
+  color:#334155;
+  margin-bottom:6px;
+}
+
+.form-control,
+.form-select{
+  border-radius:12px;
+  border:1px solid var(--border);
+  padding:11px 12px;
+  font-size:14px;
+}
+
+.form-control:focus,
+.form-select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(59,130,246,.18);
+}
+
+.btn-login{
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:12px 14px;
+  font-weight:900;
+  letter-spacing:.2px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--secondary));
+  box-shadow:0 12px 26px rgba(59,130,246,.35);
+}
+
+/* ==============================
+   ERROR BOX
+============================== */
+.errorbox{
+  background:#FEF2F2;
+  border:1px solid #FECACA;
+  color:#991B1B;
+  border-radius:14px;
+  padding:12px 14px;
+  font-size:13.5px;
+  margin-bottom:16px;
+}
+
+/* ==============================
+   RIGHT PANEL / INFO (FINAL RAPI)
+============================== */
+.side{
+  padding:34px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:16px;
+
+  background:
+    radial-gradient(520px 300px at 50% 10%, rgba(255,255,255,.22) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08));
+
+  border-left:1px solid rgba(255,255,255,.25);
+}
+
+.info{
+  background: rgba(255,255,255,.32);
+  border:1px solid rgba(255,255,255,.45);
+  border-radius:18px;
+  padding:18px 18px;
+  backdrop-filter: blur(10px);
+  box-shadow:0 10px 24px rgba(2,6,23,.12);
+}
+
+.info h5{
+  margin:0 0 8px;
+  font-weight:900;
+  font-size:16px;
+  color:#0F172A;
+  letter-spacing:.2px;
+}
+
+.info p{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.55;
+  color:rgba(15,23,42,.90);
+}
+
+.footer-note{
+  margin-top:6px;
+  font-size:12.5px;
+  line-height:1.35;
+  color:rgba(15,23,42,.75);
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+@media (max-width:900px){
+  .grid{ grid-template-columns:1fr; }
+  .side{ display:none; }
+  .panel{ padding:34px 24px; }
+  .title{ font-size:22px; }
+}

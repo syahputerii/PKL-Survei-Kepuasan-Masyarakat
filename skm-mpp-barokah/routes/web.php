@@ -16,14 +16,25 @@ use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
 
+use App\Http\Controllers\DummyLoginController;
+
 /*
 |--------------------------------------------------------------------------
-| AUTH ROUTES
+| AUTH ROUTES (DUMMY LOGIN)
 |--------------------------------------------------------------------------
+| Login masih menggunakan data dummy
+| Auth & role middleware BELUM AKTIF
 */
-Route::get('/login', [LoginController::class, 'show'])->name('login');
-Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login');
+
+Route::post('/login', [DummyLoginController::class, 'login'])
+    ->name('login.perform');
+
+Route::get('/logout', function () {
+    return redirect()->route('login');
+})->name('logout');
 
 /*
 |--------------------------------------------------------------------------
@@ -41,13 +52,13 @@ Route::name('masyarakat.')
 
 /*
 |--------------------------------------------------------------------------
-| SUPER ADMIN (PROTECTED)
+| SUPER ADMIN (DUMMY MODE)
 |--------------------------------------------------------------------------
-| Jika middleware role belum siap, sementara pakai: ->middleware(['auth'])
+| middleware auth & role DINONAKTIFKAN sementara
 */
 Route::prefix('super-admin')
     ->as('superadmin.')
-    ->middleware(['auth', 'role:super_admin'])
+    // ->middleware(['auth', 'role:super_admin']) // AKTIFKAN SAAT LOGIN ASLI
     ->group(function () {
         Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
         Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
@@ -57,13 +68,13 @@ Route::prefix('super-admin')
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN INSTANSI (PROTECTED)
+| ADMIN INSTANSI (DUMMY MODE)
 |--------------------------------------------------------------------------
-| Jika middleware role belum siap, sementara pakai: ->middleware(['auth'])
+| middleware auth & role DINONAKTIFKAN sementara
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    ->middleware(['auth', 'role:admin_instansi'])
+    // ->middleware(['auth', 'role:admin_instansi']) // AKTIFKAN SAAT LOGIN ASLI
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -72,6 +83,5 @@ Route::prefix('admin-instansi')
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
 
-        // kalau ini memang view khusus, biarkan; kalau tidak dipakai boleh hapus
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
