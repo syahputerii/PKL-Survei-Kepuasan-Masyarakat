@@ -24,7 +24,7 @@
             </p>
 
             <div class="circle-ikm ikm-circle d-flex flex-column justify-content-center align-items-center mb-4">
-                <div class="fs-2 fw-bold">82,5</div>
+                <div class="fs-2 fw-bold" id="ikmValue">-</div>
                 <div class="ikm-circle-label small">Skor IKM</div>
             </div>
 
@@ -32,19 +32,19 @@
                 <div class="col-md-4">
                     <div class="info-bar h-100 d-flex flex-column justify-content-center">
                         <div class="text-muted small mb-1">Skor IKM</div>
-                        <div class="fw-semibold">82,5</div>
+                        <div class="fw-semibold" id="ikmSmall">-</div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="info-bar h-100 d-flex flex-column justify-content-center">
                         <div class="text-muted small mb-1">Total Responden</div>
-                        <div class="fw-semibold">1.234</div>
+                        <div class="fw-semibold" id="totalResponden">-</div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="info-bar h-100 d-flex flex-column justify-content-center">
                         <div class="text-muted small mb-1">Update Terakhir</div>
-                        <div class="fw-semibold">05 September 2025</div>
+                        <div class="fw-semibold" id="lastUpdate">-</div>
                     </div>
                 </div>
             </div>
@@ -119,15 +119,36 @@
 
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const btn = document.getElementById('btnMulaiSurvei');
+document.addEventListener('DOMContentLoaded', async function () {
 
-        if (btn) {
-            btn.addEventListener('click', function () {
-                // tandai bahwa user benar-benar mulai survei dari dashboard
-                sessionStorage.setItem('startedSurvey', '1');
-            });
+    // tombol mulai survei
+    const btn = document.getElementById('btnMulaiSurvei');
+    if (btn) {
+        btn.addEventListener('click', function () {
+            sessionStorage.setItem('startedSurvey', '1');
+        });
+    }
+
+    // ambil data dashboard dari API
+    try {
+        const res = await fetch('/api/dashboard');
+        const data = await res.json();
+
+        document.getElementById('ikmValue').innerText = data.ikm ?? '-';
+        document.getElementById('ikmSmall').innerText = data.ikm ?? '-';
+        document.getElementById('totalResponden').innerText = data.total_responden ?? '-';
+
+        if (data.last_update) {
+            const date = new Date(data.last_update);
+            document.getElementById('lastUpdate').innerText =
+                date.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+        } else {
+            document.getElementById('lastUpdate').innerText = '-';
         }
-    });
+
+    } catch (err) {
+        console.error('Gagal memuat data dashboard:', err);
+    }
+});
 </script>
 @endsection
