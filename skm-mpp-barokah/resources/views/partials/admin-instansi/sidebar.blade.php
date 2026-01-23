@@ -36,6 +36,15 @@
             <span class="sa-menu-ic"><i class="bi bi-file-earmark-text"></i></span>
             Laporan
         </a>
+
+        {{-- Logout (urutan di bawah Laporan) --}}
+        <form method="POST" action="{{ route('logout') }}" class="m-0 p-0">
+            @csrf
+            <button type="submit" class="sa-menu-item w-100 text-start border-0 bg-transparent">
+                <span class="sa-menu-ic"><i class="bi bi-box-arrow-right"></i></span>
+                Logout
+            </button>
+        </form>
     </nav>
 
     <div class="sa-sidebar-footer mt-auto">

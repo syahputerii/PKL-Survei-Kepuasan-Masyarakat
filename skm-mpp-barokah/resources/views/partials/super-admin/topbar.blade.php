@@ -21,8 +21,13 @@
         <span class="small text-muted">
             {{ now()->translatedFormat('l, d F Y') }}
         </span>
-        <span class="fw-semibold">
-            Super Admin
-        </span>
+
+        {{-- Divider seperti di Admin Instansi --}}
+        <div class="sa-topbar-divider"></div>
+
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-person-circle"></i>
+            <span class="fw-semibold">Super Admin</span>
+        </div>
     </div>
 </header>
