@@ -13,59 +13,9 @@
 </div>
 
 <div class="card card-hero">
-    @php
-        $instansiList = [
-            [
-                'nama'      => 'Dinas Kependudukan dan Pencatatan Sipil',
-                'singkatan' => 'Disdukcapil',
-                'jenis'     => 'Pelayanan Administrasi',
-            ],
-            [
-                'nama'      => 'Dinas Kesehatan',
-                'singkatan' => 'Dinkes',
-                'jenis'     => 'Pelayanan Kesehatan',
-            ],
-            [
-                'nama'      => 'Dinas Pendidikan',
-                'singkatan' => 'Disdik',
-                'jenis'     => 'Pelayanan Pendidikan',
-            ],
-            [
-                'nama'      => 'Dinas Sosial',
-                'singkatan' => 'Dinsos',
-                'jenis'     => 'Pelayanan Sosial',
-            ],
-            [
-                'nama'      => 'Dinas Perhubungan',
-                'singkatan' => 'Dishub',
-                'jenis'     => 'Pelayanan Transportasi',
-            ],
-            [
-                'nama'      => 'Dinas Pekerjaan Umum dan Perumahan Rakyat',
-                'singkatan' => 'DPUPR',
-                'jenis'     => 'Pelayanan Infrastruktur',
-            ],
-            [
-                'nama'      => 'Badan Pelayanan Perizinan Terpadu',
-                'singkatan' => 'BPPT',
-                'jenis'     => 'Pelayanan Perizinan',
-            ],
-            [
-                'nama'      => 'Kantor Pajak Daerah',
-                'singkatan' => 'KPD',
-                'jenis'     => 'Pelayanan Pajak',
-            ],
-            [
-                'nama'      => 'Dinas Tenaga Kerja dan Transmigrasi',
-                'singkatan' => 'Disnakertrans',
-                'jenis'     => 'Pelayanan Ketenagakerjaan',
-            ],
-        ];
-    @endphp
-
     <div class="instansi-topbar">
         <div class="instansi-count">
-            Menampilkan {{ count($instansiList) }} instansi terdaftar.
+            Menampilkan <span id="totalInstansi">0</span> instansi terdaftar.
         </div>
 
         <div class="instansi-search">
@@ -87,25 +37,7 @@
                 <th style="width: 140px;">Aksi</th>
             </tr>
             </thead>
-            <tbody>
-            @foreach ($instansiList as $index => $instansi)
-                <tr>
-                    <td class="text-center">{{ $index + 1 }}</td>
-                    <td>{{ $instansi['nama'] }}</td>
-                    <td>
-                        <span class="badge-chip">
-                            {{ $instansi['singkatan'] }}
-                        </span>
-                    </td>
-                    <td>{{ $instansi['jenis'] }}</td>
-                    <td>
-                        {{-- nanti route ini bisa diarahkan ke halaman pilih jenis pelayanan --}}
-                        <a href="{{ route('masyarakat.survei') }}" class="btn btn-survey">
-                            Isi Survei
-                        </a>
-                    </td>
-                </tr>
-            @endforeach
+            <tbody id="instansiBody">
             </tbody>
         </table>
     </div>
@@ -118,21 +50,74 @@
 
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const inputSearch = document.getElementById('searchInstansi');
-        const table = document.getElementById('tableInstansi');
-        if (!inputSearch || !table) return;
+document.addEventListener('DOMContentLoaded', function () {
 
-        const rows = table.querySelectorAll('tbody tr');
+    const tbody = document.getElementById('instansiBody');
+    const totalEl = document.getElementById('totalInstansi');
+    const searchInput = document.getElementById('searchInstansi');
 
-        inputSearch.addEventListener('keyup', function () {
-            const keyword = this.value.toLowerCase();
+    let instansiData = [];
 
-            rows.forEach(function (row) {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(keyword) ? '' : 'none';
-            });
+    async function loadInstansi() {
+        try {
+            const res = await fetch('/api/instansi');
+            const json = await res.json();
+
+            if (!json.success) {
+                alert('Gagal memuat data instansi');
+                return;
+            }
+
+            instansiData = json.data;
+            totalEl.textContent = json.total;
+
+            renderTable(instansiData);
+
+        } catch (err) {
+            console.error(err);
+            alert('Error memuat instansi');
+        }
+    }
+
+    function renderTable(data) {
+        tbody.innerHTML = '';
+
+        data.forEach((item, index) => {
+            const tr = document.createElement('tr');
+
+            tr.innerHTML = `
+                <td class="text-center">${index + 1}</td>
+                <td>${item.nama_instansi}</td>
+                <td>
+                    <span class="badge-chip">
+                        ${item.nama_instansi.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+                    </span>
+                </td>
+                <td>${item.jenis_pelayanan}</td>
+                <td>
+                    <a href="/survei?id_instansi=${item.id_instansi}"
+                       class="btn btn-survey">
+                        Isi Survei
+                    </a>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
         });
+    }
+
+    // search
+    searchInput.addEventListener('keyup', function () {
+        const keyword = this.value.toLowerCase();
+
+        const filtered = instansiData.filter(item =>
+            item.nama_instansi.toLowerCase().includes(keyword)
+        );
+
+        renderTable(filtered);
     });
+
+    loadInstansi();
+});
 </script>
 @endsection
