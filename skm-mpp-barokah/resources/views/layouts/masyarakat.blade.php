@@ -20,9 +20,8 @@
         </div>
 
         <div class="ms-auto navbar-text">
-            {{-- contoh tanggal, boleh sesuaikan --}}
-            Senin, 05 September 2025
-        </div>
+    {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
+</div>
     </div>
 </nav>
 

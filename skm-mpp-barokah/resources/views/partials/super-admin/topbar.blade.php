@@ -18,9 +18,9 @@
     </div>
 
     <div class="d-flex align-items-center gap-3">
-        <span class="small text-muted">
-            {{ now()->translatedFormat('l, d F Y') }}
-        </span>
+        <div class="ms-auto navbar-text">
+    {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
+</div>
 
         {{-- Divider seperti di Admin Instansi --}}
         <div class="sa-topbar-divider"></div>
