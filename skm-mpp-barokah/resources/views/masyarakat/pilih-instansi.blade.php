@@ -95,8 +95,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 </td>
                 <td>${item.jenis_pelayanan}</td>
                 <td>
-                    <a href="/survei?id_instansi=${item.id_instansi}"
-                       class="btn btn-survey">
+                    <a href="/survei"
+                    class="btn btn-survey"
+                    onclick="
+                        sessionStorage.setItem('id_instansi', '${item.id_instansi}');
+                        sessionStorage.setItem('nama_instansi', '${item.nama_instansi}');
+                    ">
                         Isi Survei
                     </a>
                 </td>
@@ -105,6 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
             tbody.appendChild(tr);
         });
     }
+
 
     // search
     searchInput.addEventListener('keyup', function () {
