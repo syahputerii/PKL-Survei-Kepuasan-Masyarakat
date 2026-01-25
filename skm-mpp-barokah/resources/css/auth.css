@@ -1,6 +1,3 @@
-/* ==============================
-   ROOT / THEME
-============================== */
 :root{
   --primary:#0A254E;
   --primary-2:#0F2F60;
@@ -20,24 +17,17 @@
   --shadow:0 22px 55px rgba(2,6,23,.25);
 }
 
-/* ==============================
-   BODY / BACKGROUND
-============================== */
 body{
   min-height:100vh;
   margin:0;
   font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
   color:var(--ink);
-
   background:
     radial-gradient(900px 520px at 18% 12%, rgba(147,197,253,.30) 0%, transparent 62%),
     radial-gradient(900px 520px at 88% 18%, rgba(59,130,246,.22) 0%, transparent 60%),
     linear-gradient(135deg,var(--primary),var(--primary-2),var(--primary-3));
 }
 
-/* ==============================
-   NAVBAR
-============================== */
 .topbar{
   position:sticky;
   top:0;
@@ -48,8 +38,7 @@ body{
 }
 
 .brand-badge{
-  width:38px;
-  height:38px;
+  width:38px;height:38px;
   border-radius:12px;
   display:grid;
   place-items:center;
@@ -59,9 +48,13 @@ body{
   background:#fff;
 }
 
-/* ==============================
-   LOGIN LAYOUT
-============================== */
+.topbar-date{
+  font-size:13px;
+  font-weight:700;
+  color:rgba(15,23,42,.85);
+  letter-spacing:.2px;
+}
+
 .wrap{
   min-height: calc(100vh - 76px);
   display:grid;
@@ -85,9 +78,6 @@ body{
   min-height:520px;
 }
 
-/* ==============================
-   LEFT PANEL / FORM
-============================== */
 .panel{
   background:var(--surface-2);
   padding:44px 46px;
@@ -109,16 +99,12 @@ body{
 }
 
 .line{
-  width:120px;
-  height:3px;
+  width:120px;height:3px;
   border-radius:999px;
   background:linear-gradient(90deg,var(--accent),var(--accent-soft));
   margin:14px 0 22px;
 }
 
-/* ==============================
-   FORM
-============================== */
 .form-label{
   font-weight:800;
   font-size:13px;
@@ -126,16 +112,14 @@ body{
   margin-bottom:6px;
 }
 
-.form-control,
-.form-select{
+.form-control{
   border-radius:12px;
   border:1px solid var(--border);
   padding:11px 12px;
   font-size:14px;
 }
 
-.form-control:focus,
-.form-select:focus{
+.form-control:focus{
   border-color:var(--accent);
   box-shadow:0 0 0 4px rgba(59,130,246,.18);
 }
@@ -152,9 +136,17 @@ body{
   box-shadow:0 12px 26px rgba(59,130,246,.35);
 }
 
-/* ==============================
-   ERROR BOX
-============================== */
+.btn-eye{
+  border:1px solid var(--border);
+  background:#fff;
+  border-left:0;
+  border-radius:0 12px 12px 0;
+  padding:0 14px;
+  font-size:18px;
+  cursor:pointer;
+}
+.btn-eye:hover{ background:#F8FAFC; }
+
 .errorbox{
   background:#FEF2F2;
   border:1px solid #FECACA;
@@ -165,20 +157,15 @@ body{
   margin-bottom:16px;
 }
 
-/* ==============================
-   RIGHT PANEL / INFO (FINAL RAPI)
-============================== */
 .side{
   padding:34px;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
   gap:16px;
-
   background:
     radial-gradient(520px 300px at 50% 10%, rgba(255,255,255,.22) 0%, transparent 60%),
     linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08));
-
   border-left:1px solid rgba(255,255,255,.25);
 }
 
@@ -186,7 +173,7 @@ body{
   background: rgba(255,255,255,.32);
   border:1px solid rgba(255,255,255,.45);
   border-radius:18px;
-  padding:18px 18px;
+  padding:18px;
   backdrop-filter: blur(10px);
   box-shadow:0 10px 24px rgba(2,6,23,.12);
 }
@@ -196,7 +183,6 @@ body{
   font-weight:900;
   font-size:16px;
   color:#0F172A;
-  letter-spacing:.2px;
 }
 
 .info p{
@@ -213,9 +199,6 @@ body{
   color:rgba(15,23,42,.75);
 }
 
-/* ==============================
-   RESPONSIVE
-============================== */
 @media (max-width:900px){
   .grid{ grid-template-columns:1fr; }
   .side{ display:none; }
