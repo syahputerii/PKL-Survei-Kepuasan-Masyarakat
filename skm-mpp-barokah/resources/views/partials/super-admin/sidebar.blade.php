@@ -51,6 +51,15 @@
             <span class="sa-menu-ic" aria-hidden="true"><i class="bi bi-people"></i></span>
             <span class="sa-menu-text">Manajemen Pengguna</span>
         </a>
+
+        {{-- Logout (urutan di bawah Manajemen Pengguna) --}}
+        <form method="POST" action="{{ route('logout') }}" class="m-0 p-0">
+            @csrf
+            <button type="submit" class="sa-menu-item w-100 text-start border-0 bg-transparent">
+                <span class="sa-menu-ic" aria-hidden="true"><i class="bi bi-box-arrow-right"></i></span>
+                <span class="sa-menu-text">Logout</span>
+            </button>
+        </form>
     </nav>
 
     {{-- Footer --}}

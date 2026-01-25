@@ -16,7 +16,6 @@
 <nav class="navbar navbar-expand-lg public-navbar sticky-top">
     <div class="container py-2">
         <div class="navbar-brand p-0 m-0">
-            <div class="brand-title">SKM Portal</div>
             <small class="brand-subtitle">Survei Kepuasan Masyarakat</small>
         </div>
 

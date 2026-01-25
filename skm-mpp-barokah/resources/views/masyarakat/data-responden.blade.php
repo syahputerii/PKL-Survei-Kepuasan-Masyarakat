@@ -13,12 +13,7 @@
 </div>
 
 <div class="card card-hero form-card mb-4">
-    <div class="mb-3">
-        <p class="form-intro mb-0">
-            Mohon mengisi seluruh data sesuai kondisi sebenarnya. Data akan diolah secara agregat
-            dan tidak digunakan untuk kepentingan selain Survei Kepuasan Masyarakat.
-        </p>
-    </div>
+
     <form id="formDataResponden">
         @csrf
 
@@ -33,10 +28,11 @@
                        id="nama"
                        placeholder="Contoh: Budi Santoso"
                        autocomplete="off">
-                <div class="invalid-feedback">
+                <div class="invalid-feedback" data-default="Nama lengkap wajib diisi.">
                     Nama lengkap wajib diisi.
                 </div>
             </div>
+
             <div class="col-md-6">
                 <label for="umur" class="form-label">
                     Umur<span class="text-danger">*</span>
@@ -47,7 +43,7 @@
                        id="umur"
                        min="1"
                        placeholder="Contoh: 35">
-                <div class="invalid-feedback">
+                <div class="invalid-feedback" data-default="Umur wajib diisi dengan angka yang valid.">
                     Umur wajib diisi dengan angka yang valid.
                 </div>
             </div>
@@ -65,10 +61,11 @@
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                 </select>
-                <div class="invalid-feedback">
+                <div class="invalid-feedback" data-default="Jenis kelamin wajib dipilih.">
                     Jenis kelamin wajib dipilih.
                 </div>
             </div>
+
             <div class="col-md-6">
                 <label for="pendidikan" class="form-label">
                     Pendidikan Terakhir<span class="text-danger">*</span>
@@ -83,7 +80,7 @@
                     <option value="S2">S2</option>
                     <option value="Lainnya">Lainnya</option>
                 </select>
-                <div class="invalid-feedback">
+                <div class="invalid-feedback" data-default="Pendidikan terakhir wajib dipilih.">
                     Pendidikan terakhir wajib dipilih.
                 </div>
             </div>
@@ -98,8 +95,22 @@
                    name="pekerjaan"
                    id="pekerjaan"
                    placeholder="Contoh: Pegawai swasta, Pedagang, Ibu rumah tangga">
-            <div class="invalid-feedback">
+            <div class="invalid-feedback" data-default="Pekerjaan wajib diisi.">
                 Pekerjaan wajib diisi.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="alamat" class="form-label">
+                Alamat<span class="text-danger">*</span>
+            </label>
+            <textarea class="form-control"
+                      name="alamat"
+                      id="alamat"
+                      rows="3"
+                      placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Kel. X, Kec. Y, Kota Z"></textarea>
+            <div class="invalid-feedback" data-default="Alamat wajib diisi.">
+                Alamat wajib diisi.
             </div>
         </div>
 
@@ -117,69 +128,106 @@
 </div>
 @endsection
 
-{{-- SCRIPT VALIDASI KHUSUS HALAMAN INI --}}
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const form = document.getElementById('formDataResponden');
+    const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan','alamat'];
+
+    function resetErrors() {
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+
+            el.classList.remove('is-invalid');
+
+            const wrapper = el.closest('.col-md-6') || el.closest('.mb-3');
+            const fb = wrapper ? wrapper.querySelector('.invalid-feedback') : null;
+
+            if (fb && fb.dataset.default) fb.textContent = fb.dataset.default;
+        });
+    }
+
+    function setError(fieldId, message) {
+        const el = document.getElementById(fieldId);
+        if (!el) return;
+
+        el.classList.add('is-invalid');
+
+        const wrapper = el.closest('.col-md-6') || el.closest('.mb-3');
+        const fb = wrapper ? wrapper.querySelector('.invalid-feedback') : null;
+
+        if (fb && message) fb.textContent = message;
+    }
 
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
-
-        const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan'];
-        let firstInvalid = null;
-
-        // reset invalid
-        fields.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove('is-invalid');
-        });
+        resetErrors();
 
         const data = {
             nama: document.getElementById('nama').value.trim(),
             umur: document.getElementById('umur').value,
             jenis_kelamin: document.getElementById('jenis_kelamin').value,
             pendidikan: document.getElementById('pendidikan').value,
-            pekerjaan: document.getElementById('pekerjaan').value.trim()
+            pekerjaan: document.getElementById('pekerjaan').value.trim(),
+            alamat: document.getElementById('alamat').value.trim()
         };
 
-        // VALIDASI FRONTEND
-        if (!data.nama) firstInvalid = document.getElementById('nama');
-        else if (!data.umur || Number(data.umur) <= 0) firstInvalid = document.getElementById('umur');
-        else if (!data.jenis_kelamin) firstInvalid = document.getElementById('jenis_kelamin');
-        else if (!data.pendidikan) firstInvalid = document.getElementById('pendidikan');
-        else if (!data.pekerjaan) firstInvalid = document.getElementById('pekerjaan');
+        // validasi frontend cepat
+        if (!data.nama) { setError('nama', 'Nama lengkap wajib diisi.'); return; }
+        if (!data.umur || Number(data.umur) <= 0) { setError('umur', 'Umur wajib diisi dengan angka yang valid.'); return; }
+        if (!data.jenis_kelamin) { setError('jenis_kelamin', 'Jenis kelamin wajib dipilih.'); return; }
+        if (!data.pendidikan) { setError('pendidikan', 'Pendidikan terakhir wajib dipilih.'); return; }
+        if (!data.pekerjaan) { setError('pekerjaan', 'Pekerjaan wajib diisi.'); return; }
+        if (!data.alamat) { setError('alamat', 'Alamat wajib diisi.'); return; }
 
-        if (firstInvalid) {
-            firstInvalid.classList.add('is-invalid');
-            firstInvalid.focus();
-            return;
-        }
-
-        // KIRIM KE API
         try {
             const res = await fetch('/api/responden', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json', // ✅ penting
                     'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value
                 },
                 body: JSON.stringify(data)
             });
 
-            const json = await res.json();
+            let json = {};
+            try { json = await res.json(); } catch (_) { json = {}; }
 
+            // validasi backend 422 → tampilkan di field (merah + alasan)
+            if (res.status === 422) {
+                const errors = json.errors || {};
+                const order = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan','alamat'];
+
+                order.forEach(key => {
+                    if (errors[key] && errors[key].length) {
+                        setError(key, errors[key][0]);
+                    }
+                });
+
+                const firstKey = order.find(k => errors[k] && errors[k].length);
+                if (firstKey) document.getElementById(firstKey)?.focus();
+                return;
+            }
+
+            // error lain
+            if (!res.ok) {
+                alert(json.message || 'Terjadi kesalahan. Silakan coba lagi.');
+                return;
+            }
+
+            // sukses
             if (json.success) {
                 sessionStorage.setItem('id_responden', json.id_responden);
                 window.location.href = "{{ route('masyarakat.pilih-instansi') }}";
             } else {
-                alert('Gagal menyimpan data responden');
+                alert(json.message || 'Gagal menyimpan data responden');
             }
 
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan server');
+            alert('Terjadi kesalahan koneksi/server. Silakan coba lagi.');
         }
     });
 });
