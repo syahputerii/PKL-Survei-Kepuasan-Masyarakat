@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\Auth\DummyLoginController;
 use App\Http\Controllers\Auth\LoginController;
+
 use App\Http\Controllers\Masyarakat\MasyarakatDashboardController;
 use App\Http\Controllers\Masyarakat\DataRespondenController;
 use App\Http\Controllers\Masyarakat\PilihInstansiController;
@@ -11,29 +14,22 @@ use App\Http\Controllers\Masyarakat\KritikSaranController;
 use App\Http\Controllers\AdminInstansi\AdminDashboardController;
 use App\Http\Controllers\AdminInstansi\PenerimaController;
 use App\Http\Controllers\AdminInstansi\LaporanController;
+
 use App\Http\Controllers\SuperAdmin\SuperDashboardController;
 use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
 
-use App\Http\Controllers\DummyLoginController;
-
 /*
 |--------------------------------------------------------------------------
 | AUTH ROUTES (DUMMY LOGIN)
 |--------------------------------------------------------------------------
-| Login masih menggunakan data dummy
-| Auth & role middleware BELUM AKTIF
+| Login masih menggunakan data dummy (session)
+| Auth & role middleware ASLI belum aktif
 */
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
-
-Route::post('/login', [DummyLoginController::class, 'login'])
-    ->name('login.perform');
-
-Route::post('/logout', [DummyLoginController::class, 'logout'])
-    ->name('logout');
+Route::get('/login', [DummyLoginController::class, 'show'])->name('login');
+Route::post('/login', [DummyLoginController::class, 'login'])->name('login.perform');
+Route::post('/logout', [DummyLoginController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------
@@ -53,11 +49,10 @@ Route::name('masyarakat.')
 |--------------------------------------------------------------------------
 | SUPER ADMIN (DUMMY MODE)
 |--------------------------------------------------------------------------
-| middleware auth & role DINONAKTIFKAN sementara
+|
 */
 Route::prefix('super-admin')
     ->as('superadmin.')
-    // ->middleware(['auth', 'role:super_admin']) // AKTIFKAN SAAT LOGIN ASLI
     ->group(function () {
         Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
         Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
@@ -69,11 +64,10 @@ Route::prefix('super-admin')
 |--------------------------------------------------------------------------
 | ADMIN INSTANSI (DUMMY MODE)
 |--------------------------------------------------------------------------
-| middleware auth & role DINONAKTIFKAN sementara
+|
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    // ->middleware(['auth', 'role:admin_instansi']) // AKTIFKAN SAAT LOGIN ASLI
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
