@@ -4,33 +4,6 @@
 
 @section('content')
 
-@php
-    $questions = [
-        ['judul' => 'Waktu Pelayanan',
-         'deskripsi' => 'Bagaimana pendapat Anda tentang kecepatan waktu dalam memberikan pelayanan?'],
-        ['judul' => 'Prosedur Pelayanan',
-         'deskripsi' => 'Bagaimana kemudahan prosedur yang harus Anda ikuti untuk mendapatkan pelayanan?'],
-        ['judul' => 'Persyaratan Pelayanan',
-         'deskripsi' => 'Apakah persyaratan pelayanan jelas dan mudah dipenuhi?'],
-        ['judul' => 'Kejelasan Informasi',
-         'deskripsi' => 'Sejauh mana informasi pelayanan disampaikan dengan jelas oleh petugas?'],
-        ['judul' => 'Kedisiplinan Petugas',
-         'deskripsi' => 'Bagaimana kedisiplinan petugas dalam memberikan pelayanan?'],
-        ['judul' => 'Sikap & Keramahan Petugas',
-         'deskripsi' => 'Bagaimana sikap, keramahan, dan kesopanan petugas dalam melayani Anda?'],
-        ['judul' => 'Kemampuan Petugas',
-         'deskripsi' => 'Bagaimana kemampuan petugas dalam menjawab pertanyaan dan membantu menyelesaikan keperluan Anda?'],
-        ['judul' => 'Kenyamanan Fasilitas',
-         'deskripsi' => 'Bagaimana kenyamanan ruang pelayanan, fasilitas, dan sarana prasarana yang tersedia?'],
-        ['judul' => 'Keadilan Pelayanan',
-         'deskripsi' => 'Apakah pelayanan sudah adil tanpa membeda-bedakan pengguna layanan?'],
-        ['judul' => 'Kepastian Biaya',
-         'deskripsi' => 'Apakah biaya pelayanan jelas, wajar, dan sesuai informasi?'],
-    ];
-
-    $totalQuestions = count($questions);
-@endphp
-
 {{-- HEADER --}}
 <div class="mb-4 text-center">
     <div class="form-step-label mb-1">Langkah 3 dari 4</div>
@@ -49,23 +22,14 @@
 <div class="card card-hero survey-meta-card mb-4">
     <div class="mb-3">
         <div class="survey-meta-label">Instansi</div>
-        <div class="survey-meta-value">
-            [Nama Instansi]
-        </div>
+        <div class="survey-meta-value" id="namaInstansi">-</div>
     </div>
 
     <div>
         <label class="form-label mb-1" for="layananSelect">
             Jenis Layanan yang Anda Terima <span class="text-danger">*</span>
         </label>
-        <select class="form-select" name="layanan" id="layananSelect">
-            <option value="" selected disabled>
-                Pilih layanan yang baru saja Anda terima atau sedang diproses
-            </option>
-            <option value="ktp">Pengurusan KTP</option>
-            <option value="izin_usaha">Pengurusan Izin Usaha</option>
-            <option value="konsultasi">Layanan Konsultasi</option>
-        </select>
+        <select class="form-select" name="layanan" id="layananSelect"></select>
 
         {{-- teks bantuan normal --}}
         <div class="survey-help-text mt-1" id="layananHelp">
@@ -106,49 +70,15 @@
     </div>
 </div>
 
-{{-- 10 PERTANYAAN --}}
-@foreach ($questions as $index => $q)
-    <div class="card card-hero survey-question-card">
-        <div class="d-flex align-items-start mb-3">
-            <span class="badge bg-dark rounded-pill me-2">{{ $index + 1 }}</span>
-            <div>
-                <div class="survey-question-title">
-                    {{ $q['judul'] }} <span class="text-danger">*</span>
-                </div>
-                <div class="survey-question-text">
-                    {{ $q['deskripsi'] }}
-                </div>
-            </div>
-        </div>
-
-        {{-- rating bintang interaktif --}}
-        <div class="star-rating mb-2" data-question-index="{{ $index }}">
-            <span class="star" data-value="1">★</span>
-            <span class="star" data-value="2">★</span>
-            <span class="star" data-value="3">★</span>
-            <span class="star" data-value="4">★</span>
-            <span class="star" data-value="5">★</span>
-        </div>
-
-        {{-- nilai tersimpan (buat backend nanti) --}}
-        <input type="hidden"
-               name="rating[{{ $index }}]"
-               class="rating-input"
-               value="0">
-
-        <span class="badge bg-secondary-subtle border border-secondary text-secondary rating-label"
-              data-rating-label="{{ $index }}">
-            Belum dinilai
-        </span>
-    </div>
-@endforeach
+{{-- PERTANYAAN SURVEI --}}
+<div id="questionContainer"></div>
 
 {{-- PROGRESS SURVEI --}}
 <div class="card card-hero survey-progress-summary mb-3">
     <div class="survey-progress-header">
         <span class="survey-progress-label">Progress Survei</span>
         <span class="survey-progress-count" data-progress-label>
-            0/{{ $totalQuestions }} pertanyaan
+            0/0 pertanyaan
         </span>
     </div>
     <div class="progress-container">
@@ -173,153 +103,130 @@
 {{-- SCRIPT FRONT-END --}}
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const btnNext       = document.getElementById('btnNextSurvey');
-        const layanan       = document.getElementById('layananSelect');
-        const layananError  = document.getElementById('layananError');
-        const ratingEls     = document.querySelectorAll('.rating-input');
-        const questionCards = document.querySelectorAll('.survey-question-card');
-        const errorBox      = document.getElementById('surveyError');
+document.addEventListener('DOMContentLoaded', async function(){
 
-        const total         = {{ $totalQuestions }};
-        const progressLabel = document.querySelector('[data-progress-label]');
-        const progressBar   = document.querySelector('[data-progress-bar]');
+    const instansiId = sessionStorage.getItem('id_instansi');
+    const instansiNama = sessionStorage.getItem('nama_instansi');
 
-        // === HANDLE KLIK BINTANG ===
-        document.querySelectorAll('.star-rating').forEach(function (container) {
-            const qIndex = container.getAttribute('data-question-index');
+    const container = document.getElementById('questionContainer');
+    const layananSelect = document.getElementById('layananSelect');
 
-            container.querySelectorAll('.star').forEach(function (star) {
-                star.addEventListener('click', function () {
-                    const value = Number(this.getAttribute('data-value'));
+    document.getElementById('namaInstansi').innerText = instansiNama ?? '-';
 
-                    // aktifkan bintang sampai nilai yang dipilih
-                    container.querySelectorAll('.star').forEach(function (s) {
-                        const v = Number(s.getAttribute('data-value'));
-                        s.classList.toggle('active', v <= value);
+    let totalQuestions = 0;
+
+    // =====================
+    // LOAD LAYANAN
+    // =====================
+    async function loadLayanan(){
+        const res = await fetch(`/api/layanan/${instansiId}`);
+        const json = await res.json();
+
+        layananSelect.innerHTML = `<option value="">Pilih layanan</option>`;
+
+        json.data.forEach(l=>{
+            layananSelect.innerHTML += `<option value="${l.id_layanan}">${l.nama_layanan}</option>`;
+        });
+    }
+
+    // =====================
+    // LOAD PERTANYAAN
+    // =====================
+    async function loadQuestions(){
+        const res = await fetch('/api/pertanyaan');
+        const json = await res.json();
+
+        totalQuestions = json.total;
+        container.innerHTML = '';
+
+        json.data.forEach((q, index)=>{
+            container.insertAdjacentHTML('beforeend', `
+                <div class="card card-hero survey-question-card">
+                    <div class="mb-2 fw-semibold">${index+1}. ${q.teks_pertanyaan}</div>
+
+                    <div class="star-rating" data-id="${q.id_pertanyaan}">
+                        ${[1,2,3,4,5].map(v=>`<span class="star" data-value="${v}">★</span>`).join('')}
+                    </div>
+
+                    <input type="hidden" class="rating-input" data-id="${q.id_pertanyaan}" value="0">
+                </div>
+            `);
+        });
+
+        initStars();
+        updateProgress();
+    }
+
+    // =====================
+    // STAR HANDLER
+    // =====================
+    function initStars(){
+        document.querySelectorAll('.star-rating').forEach(box=>{
+            const qid = box.dataset.id;
+
+            box.querySelectorAll('.star').forEach(star=>{
+                star.addEventListener('click', ()=>{
+                    const val = Number(star.dataset.value);
+
+                    box.querySelectorAll('.star').forEach(s=>{
+                        s.classList.toggle('active', Number(s.dataset.value)<=val);
                     });
 
-                    // simpan di input hidden
-                    const hidden = document.querySelectorAll('.rating-input')[qIndex];
-                    if (hidden) hidden.value = value;
-
-                    // update label di bawah pertanyaan
-                    const label = document.querySelector('[data-rating-label="' + qIndex + '"]');
-                    if (label) {
-                        label.textContent = 'Terisi: ' + value + ' / 5';
-                        label.classList.remove('text-secondary');
-                    }
-
-                    // kalau di-card ini sebelumnya error, hilangkan highlight
-                    const card = questionCards[qIndex];
-                    if (card) {
-                        card.classList.remove('error');
-                    }
+                    document.querySelector(`.rating-input[data-id="${qid}"]`).value = val;
 
                     updateProgress();
-                    clearGlobalErrorIfComplete();
                 });
             });
         });
+    }
 
-        // === UPDATE PROGRESS GLOBAL ===
-        function updateProgress() {
-            const filled = Array.from(ratingEls).filter(function (el) {
-                return Number(el.value) > 0;
-            }).length;
+    // =====================
+    // PROGRESS
+    // =====================
+    function updateProgress(){
+        const filled = [...document.querySelectorAll('.rating-input')]
+            .filter(i=>Number(i.value)>0).length;
 
-            if (progressLabel) {
-                progressLabel.textContent = filled + '/' + total + ' pertanyaan';
-            }
-            if (progressBar) {
-                const percent = total > 0 ? (filled / total) * 100 : 0;
-                progressBar.style.width = percent + '%';
-            }
+        document.querySelector('[data-progress-label]').innerText =
+            `${filled}/${totalQuestions}`;
+
+        document.querySelector('[data-progress-bar]').style.width =
+            totalQuestions ? `${(filled/totalQuestions)*100}%` : '0%';
+    }
+
+    // =====================
+    // VALIDASI NEXT
+    // =====================
+    document.getElementById('btnNextSurvey').addEventListener('click', function(e){
+
+        if(!layananSelect.value){
+            alert('Pilih layanan terlebih dahulu');
+            e.preventDefault();
+            return;
         }
 
-        // hilangkan pesan error global kalau semua sudah lengkap
-        function clearGlobalErrorIfComplete() {
-            const adaBelumDinilai = Array.from(ratingEls).some(function (el) {
-                return Number(el.value) === 0;
-            });
+        const incomplete = [...document.querySelectorAll('.rating-input')]
+            .some(r=>Number(r.value)==0);
 
-            if (layanan && layanan.value && !adaBelumDinilai && errorBox) {
-                errorBox.classList.add('d-none');
-                errorBox.textContent = '';
-            }
+        if(incomplete){
+            alert('Masih ada pertanyaan belum diisi');
+            e.preventDefault();
+            return;
         }
 
-        if (!btnNext) return;
+        const jawaban = [...document.querySelectorAll('.rating-input')].map(r=>({
+            id_pertanyaan: r.dataset.id,
+            nilai: r.value
+        }));
 
-        // === VALIDASI TANPA POP-UP ===
-        btnNext.addEventListener('click', function (e) {
-            // reset state error dulu
-            if (layananError) {
-                layananError.classList.add('d-none');
-            }
-            if (errorBox) {
-                errorBox.classList.add('d-none');
-                errorBox.textContent = '';
-            }
-            questionCards.forEach(function (card) {
-                card.classList.remove('error');
-            });
+        sessionStorage.setItem('jawaban', JSON.stringify(jawaban));
+        sessionStorage.setItem('id_layanan', layananSelect.value);
 
-            // 1. cek jenis layanan
-            if (!layanan || !layanan.value) {
-                e.preventDefault();
-
-                if (layananError) {
-                    layananError.classList.remove('d-none');
-                }
-                if (errorBox) {
-                    errorBox.textContent = 'Form survei belum lengkap. Silakan pilih jenis layanan yang Anda terima.';
-                    errorBox.classList.remove('d-none');
-                }
-
-                layanan.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                layanan.focus();
-                return; // stop di sini
-            }
-
-            // 2. cek pertanyaan yang belum dinilai
-            const ratingArray = Array.from(ratingEls);
-            const unansweredIndexes = [];
-
-            ratingArray.forEach(function (el, idx) {
-                if (Number(el.value) === 0) {
-                    unansweredIndexes.push(idx);
-                }
-            });
-
-            if (unansweredIndexes.length > 0) {
-                e.preventDefault();
-
-                // tandai kartu-kartu yang belum diisi
-                unansweredIndexes.forEach(function (idx) {
-                    const card = questionCards[idx];
-                    if (card) {
-                        card.classList.add('error');
-                    }
-                });
-
-                if (errorBox) {
-                    errorBox.textContent =
-                        'Form survei belum lengkap. Silakan beri penilaian bintang pada semua pertanyaan. ' +
-                        'Kartu yang diberi garis merah menandakan pertanyaan yang belum dinilai.';
-                    errorBox.classList.remove('d-none');
-                }
-
-                // scroll ke pertanyaan pertama yang belum diisi
-                const targetQuestion = document.querySelector(
-                    '.star-rating[data-question-index="' + unansweredIndexes[0] + '"]'
-                );
-                if (targetQuestion) {
-                    targetQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }
-            // kalau semua lengkap → tidak di preventDefault, link jalan normal
-        });
     });
+
+    await loadLayanan();
+    await loadQuestions();
+
+});
 </script>
 @endsection
