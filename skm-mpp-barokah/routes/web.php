@@ -32,9 +32,8 @@ Route::get('/login', function () {
 Route::post('/login', [DummyLoginController::class, 'login'])
     ->name('login.perform');
 
-Route::get('/logout', function () {
-    return redirect()->route('login');
-})->name('logout');
+Route::post('/logout', [DummyLoginController::class, 'logout'])
+    ->name('logout');
 
 /*
 |--------------------------------------------------------------------------
