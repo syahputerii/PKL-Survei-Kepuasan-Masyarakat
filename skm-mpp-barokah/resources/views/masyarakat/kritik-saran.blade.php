@@ -203,6 +203,50 @@
 
                 // TODO: di sini nanti bisa form.submit() atau AJAX ke backend
                 // untuk sekarang hanya tampilkan popup sukses
+                btnKirim.addEventListener('click', async function () {
+
+                    const ratingValue = Number(ratingInput.value);
+                    if (!ratingValue) {
+                        overallError.classList.remove('d-none');
+                        return;
+                    }
+
+                    const jawaban = JSON.parse(sessionStorage.getItem('jawaban') || '[]');
+                    const idLayanan = sessionStorage.getItem('id_layanan');
+                    const idInstansi = sessionStorage.getItem('id_instansi');
+                    const idResponden = sessionStorage.getItem('id_responden');
+
+                    const payload = {
+                        id_responden: idResponden,
+                        id_instansi: idInstansi,
+                        id_layanan: idLayanan,
+                        ikm: ratingValue,
+                        kritik: document.getElementById('kritik').value,
+                        saran: document.getElementById('saran').value,
+                        jawaban: jawaban
+                    };
+
+                    const res = await fetch('/api/survei/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const json = await res.json();
+
+                    if (json.success) {
+                        sessionStorage.clear();
+                        bootstrapModal.show();
+                    } else {
+                        alert('Gagal mengirim survei');
+                    }
+
+                });
+
+                
                 if (bootstrapModal) {
                     bootstrapModal.show();
                 }
