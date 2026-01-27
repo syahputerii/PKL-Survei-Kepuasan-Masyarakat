@@ -6,7 +6,7 @@
 <div class="row g-3">
 
   {{-- KPI: Total Survei Dikirim --}}
-  <div class="col-12 col-lg-6">
+  <div class="col-12 col-lg-4">
     <div class="skm-card p-4 h-100">
       <div class="skm-muted small">Total Survei Dikirim</div>
       <div class="d-flex align-items-end justify-content-between mt-2">
@@ -18,7 +18,7 @@
   </div>
 
   {{-- KPI: Total Respon Masuk --}}
-  <div class="col-12 col-lg-6">
+  <div class="col-12 col-lg-4">
     <div class="skm-card p-4 h-100">
       <div class="skm-muted small">Total Respon Masuk</div>
       <div class="d-flex align-items-end justify-content-between mt-2">
@@ -26,6 +26,26 @@
         <span class="badge badge-soft">+{{ $responsesDelta ?? 0 }} minggu ini</span>
       </div>
       <div class="skm-muted small mt-2">Jumlah respon yang masuk dari masyarakat.</div>
+    </div>
+  </div>
+
+  {{-- KPI: Rata-rata IKM Instansi --}}
+  <div class="col-12 col-lg-4">
+    <div class="skm-card p-4 h-100">
+      <div class="skm-muted small">Rata-rata IKM Instansi</div>
+
+      <div class="d-flex align-items-end justify-content-between mt-2">
+        <div class="display-6 fw-bold">
+          {{ number_format((float)($avgIkm ?? 0), 2, ',', '.') }}
+        </div>
+
+        <span class="badge badge-soft">
+          {{ ($ikmDelta ?? 0) >= 0 ? '+' : '' }}
+          {{ number_format((float)($ikmDelta ?? 0), 2, ',', '.') }} minggu ini
+        </span>
+      </div>
+
+      <div class="skm-muted small mt-2">Nilai rata-rata IKM berdasarkan seluruh respon yang masuk.</div>
     </div>
   </div>
 
@@ -38,7 +58,6 @@
       </div>
       <div class="mt-3">
         <div class="skm-muted">
-          {{-- kalau controller belum kirim notifikasi, tampilkan pesan default --}}
           {{ $notification ?? 'Belum ada pemberitahuan.' }}
         </div>
       </div>
@@ -68,4 +87,46 @@
   </div>
 
 </div>
+
+{{-- Chart.js (pastikan sudah ada di layout, kalau belum, load di sini) --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  (function () {
+    const el = document.getElementById('monthlyData');
+    if (!el) return;
+
+    const data = JSON.parse(el.textContent || '{}');
+    const labels = data.labels || [];
+    const values = data.values || [];
+
+    const ctx = document.getElementById('chartMonthly');
+    if (!ctx) return;
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Rata-rata IKM',
+          data: values,
+          tension: 0.35,
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  })();
+</script>
 @endsection
