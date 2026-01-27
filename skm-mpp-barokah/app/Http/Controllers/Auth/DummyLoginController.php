@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class DummyLoginController extends Controller
 {
@@ -15,45 +15,51 @@ class DummyLoginController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'role' => 'required|in:super_admin,admin_instansi',
-            'email' => 'required|email',
-            'password' => 'required|string',
+            'email'    => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
 
-        $dummyAccounts = [
-            'super_admin' => [
-                'email' => 'superadmin@skm.go.id',
+        // ===== DATA DUMMY =====
+        $dummyUsers = [
+            'superadmin@skm.go.id' => [
                 'password' => 'admin123',
-                'redirect' => '/super-admin/dashboard',
+                'role' => 'super_admin',
+                'redirect' => 'superadmin.dashboard',
             ],
-            'admin_instansi' => [
-                'email' => 'instansi@skm.go.id',
+            'instansi@skm.go.id' => [
                 'password' => 'admin123',
-                'redirect' => '/admin-instansi/dashboard',
+                'role' => 'admin_instansi',
+                'redirect' => 'admin-instansi.dashboard',
             ],
         ];
 
-        $role = $request->role;
-        $account = $dummyAccounts[$role];
-
-        if ($request->email !== $account['email'] || $request->password !== $account['password']) {
-            return back()
-                ->withInput()
-                ->with('error', 'Login dummy gagal. Role / email / password tidak sesuai.');
+        if (!isset($dummyUsers[$request->email])) {
+            return back()->withErrors([
+                'email' => 'Login dummy gagal. Email tidak terdaftar.',
+            ])->withInput();
         }
 
+        $user = $dummyUsers[$request->email];
+
+        if ($request->password !== $user['password']) {
+            return back()->withErrors([
+                'password' => 'Password salah.',
+            ])->withInput();
+        }
+
+        // Simpan session dummy
         session([
             'dummy_login' => true,
-            'dummy_role'  => $role,
-            'dummy_email' => $account['email'],
+            'dummy_role'  => $user['role'],
+            'dummy_email' => $request->email,
         ]);
 
-        return redirect($account['redirect']);
+        return redirect()->route($user['redirect']);
     }
 
     public function logout(Request $request)
     {
         $request->session()->flush();
-        return redirect('/login');
+        return redirect()->route('login');
     }
 }
