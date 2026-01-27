@@ -234,19 +234,41 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form>
-                    <div class="row g-3">
-                        <div class="col-md-8">
-                            <label class="form-label fw-semibold">Nama Instansi</label>
-                            <input type="text" class="form-control form-control-modern" value="Dinas Contoh 1">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Singkatan</label>
-                            <input type="text" class="form-control form-control-modern" value="DC1">
-                        </div>
-                    </div>
-                </form>
+    <form>
+        <div class="row g-3">
+            <!-- Nama Instansi -->
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Nama Instansi</label>
+                <input
+                    type="text"
+                    class="form-control form-control-modern"
+                    placeholder="Masukkan nama instansi"
+                    value="Dinas Contoh 1"
+                >
             </div>
+
+            <!-- Singkatan -->
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Singkatan</label>
+                <input
+                    type="text"
+                    class="form-control form-control-modern"
+                    placeholder="Contoh: DC1"
+                    value="DC1"
+                >
+            </div>
+
+            <!-- Status Aktif / Nonaktif -->
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Status</label>
+                <select class="form-select form-control-modern">
+                    <option value="aktif">Aktif</option>
+                    <option value="nonaktif" selected>Nonaktif</option>
+                </select>
+            </div>
+        </div>
+    </form>
+</div>
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
