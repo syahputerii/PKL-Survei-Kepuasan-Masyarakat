@@ -30,10 +30,6 @@
         </div>
 
         <div class="d-flex gap-2">
-            <button class="btn btn-light btn-sm btn-elev" type="button">
-                <i class="bi bi-download me-1"></i>
-                Export
-            </button>
             <button class="btn btn-primary-main btn-sm btn-elev"
                     type="button"
                     data-bs-toggle="modal" data-bs-target="#modalTambahInstansi">
