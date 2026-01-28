@@ -52,10 +52,12 @@
             <span class="sa-menu-text">Manajemen Pengguna</span>
         </a>
 
-        {{-- Logout (urutan di bawah Manajemen Pengguna) --}}
-        <form method="POST" action="{{ route('logout') }}" class="m-0 p-0">
+        {{-- Logout (panggil modal, bukan submit langsung) --}}
+        <form id="logoutFormSuper" method="POST" action="{{ route('logout') }}" class="m-0 p-0">
             @csrf
-            <button type="submit" class="sa-menu-item w-100 text-start border-0 bg-transparent">
+            <button type="button"
+                    class="sa-menu-item sa-menu-item-logout w-100 text-start border-0 bg-transparent"
+                    data-bs-toggle="modal" data-bs-target="#logoutModal">
                 <span class="sa-menu-ic" aria-hidden="true"><i class="bi bi-box-arrow-right"></i></span>
                 <span class="sa-menu-text">Logout</span>
             </button>
@@ -67,3 +69,46 @@
         <span>&copy; {{ date('Y') }} SKM MPP Barokah</span>
     </div>
 </aside>
+
+{{-- Modal Konfirmasi Logout (pakai style dari app.css) --}}
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered sa-logout-modal">
+    <div class="modal-content">
+      <button type="button" class="sa-logout-close" data-bs-dismiss="modal" aria-label="Tutup">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <div class="sa-logout-body text-center">
+        <div class="sa-logout-icon">
+          <i class="bi bi-box-arrow-right"></i>
+        </div>
+
+        <div class="sa-logout-title">KONFIRMASI LOGOUT</div>
+        <div class="sa-logout-desc">
+          Apakah Anda yakin ingin keluar dari akun?
+        </div>
+
+        <div class="sa-logout-actions">
+          <button type="button" class="btn sa-logout-btn-soft" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn sa-logout-btn-danger" id="confirmLogoutBtn">
+            Ya, Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- Script: submit form Super Admin saat klik "Ya, Logout" --}}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('confirmLogoutBtn');
+    const formSuper = document.getElementById('logoutFormSuper');
+
+    if (btn && formSuper) {
+      btn.addEventListener('click', function () {
+        formSuper.submit();
+      });
+    }
+  });
+</script>

@@ -2083,3 +2083,185 @@ main .container {
 .admin-laporan .wf-modal .modal-footer {
     border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
+/* Logout: teks + icon merah, style lain tetap sama */
+#saSidebar .sa-sidebar-menu .sa-menu-item.sa-menu-item-logout {
+    color: #dc3545 !important; /* merah */
+}
+
+#saSidebar .sa-sidebar-menu .sa-menu-item.sa-menu-item-logout .sa-menu-ic,
+#saSidebar .sa-sidebar-menu .sa-menu-item.sa-menu-item-logout i {
+    color: #dc3545 !important;
+}
+
+/* Optional: saat hover, tetap konsisten dengan menu lain (tidak perlu merah background) */
+#saSidebar .sa-sidebar-menu .sa-menu-item.sa-menu-item-logout:hover {
+    color: #dc3545 !important;
+}
+/* ======================================================================
+   LOGOUT MODAL (WIBAWA) - scoped agar tidak ganggu modal lain
+   ====================================================================== */
+
+/* modal backdrop lebih halus + elegan */
+.modal-backdrop.show {
+    opacity: 0.55;
+}
+
+/* dialog wrapper khusus logout */
+.sa-logout-modal .modal-content {
+    border: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.18);
+}
+
+/* tombol close custom (lebih elegan) */
+.sa-logout-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.06);
+    color: rgba(15, 23, 42, 0.65);
+    display: grid;
+    place-items: center;
+    z-index: 2;
+    transition:
+        background 0.15s ease,
+        transform 0.12s ease;
+}
+.sa-logout-close:hover {
+    background: rgba(15, 23, 42, 0.1);
+    transform: translateY(-1px);
+}
+
+/* body */
+.sa-logout-body {
+    padding: 28px 26px 22px;
+}
+
+/* ikon bulat “danger” tapi tetap formal */
+.sa-logout-icon {
+    width: 72px;
+    height: 72px;
+    margin: 4px auto 14px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: rgba(220, 53, 69, 0.12);
+    border: 2px solid rgba(220, 53, 69, 0.22);
+}
+.sa-logout-icon i {
+    font-size: 30px;
+    color: #dc3545;
+}
+
+/* judul uppercase seperti style kamu */
+.sa-logout-title {
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    font-size: 1.02rem;
+    color: #0f172a;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+/* deskripsi */
+.sa-logout-desc {
+    font-size: 0.92rem;
+    color: rgba(15, 23, 42, 0.65);
+    line-height: 1.55;
+}
+
+/* tombol: model pill lebar, mirip popup sukses */
+.sa-logout-actions {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.sa-logout-btn-soft {
+    border-radius: 999px;
+    padding: 12px 14px;
+    font-weight: 800;
+    background: #f3f4f6;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: rgba(15, 23, 42, 0.75);
+}
+.sa-logout-btn-soft:hover {
+    background: #e9ecef;
+}
+
+.sa-logout-btn-danger {
+    border-radius: 999px;
+    padding: 12px 14px;
+    font-weight: 900;
+    background: #dc3545;
+    border: 1px solid #dc3545;
+    color: #fff;
+}
+.sa-logout-btn-danger:hover {
+    filter: brightness(0.95);
+}
+
+/* responsif */
+@media (max-width: 576px) {
+    .sa-logout-body {
+        padding: 22px 18px 18px;
+    }
+    .sa-logout-actions {
+        grid-template-columns: 1fr;
+    }
+}
+/* ===== Smaller Logout Modal ===== */
+
+/* kecilkan lebar dialog */
+.sa-logout-modal {
+    max-width: 520px; /* sebelumnya default bisa besar */
+    margin: 0 auto;
+}
+
+/* kecilkan padding konten */
+.sa-logout-modal .sa-logout-body {
+    padding: 22px 22px 18px !important;
+}
+
+/* kecilkan ikon */
+.sa-logout-modal .sa-logout-icon {
+    width: 60px !important;
+    height: 60px !important;
+    margin: 2px auto 10px !important;
+}
+.sa-logout-modal .sa-logout-icon i {
+    font-size: 24px !important;
+}
+
+/* kecilkan judul & deskripsi */
+.sa-logout-modal .sa-logout-title {
+    font-size: 0.95rem !important;
+    margin-bottom: 8px !important;
+}
+.sa-logout-modal .sa-logout-desc {
+    font-size: 0.88rem !important;
+}
+
+/* kecilkan tombol */
+.sa-logout-modal .sa-logout-actions {
+    margin-top: 14px !important;
+    gap: 10px !important;
+}
+.sa-logout-modal .sa-logout-btn-soft,
+.sa-logout-modal .sa-logout-btn-danger {
+    padding: 10px 12px !important;
+    font-size: 0.9rem !important;
+}
+
+/* kecilkan tombol close */
+.sa-logout-modal .sa-logout-close {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+}

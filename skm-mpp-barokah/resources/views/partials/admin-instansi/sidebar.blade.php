@@ -37,10 +37,12 @@
             Laporan
         </a>
 
-        {{-- Logout (urutan di bawah Laporan) --}}
-        <form method="POST" action="{{ route('logout') }}" class="m-0 p-0">
+        {{-- Logout (pakai modal konfirmasi, bukan confirm() browser) --}}
+        <form id="logoutForm" method="POST" action="{{ route('logout') }}" class="m-0 p-0">
             @csrf
-            <button type="submit" class="sa-menu-item w-100 text-start border-0 bg-transparent">
+            <button type="button"
+                    class="sa-menu-item sa-menu-item-logout w-100 text-start border-0 bg-transparent"
+                    data-bs-toggle="modal" data-bs-target="#logoutModal">
                 <span class="sa-menu-ic"><i class="bi bi-box-arrow-right"></i></span>
                 Logout
             </button>
@@ -48,9 +50,46 @@
     </nav>
 
     <div class="sa-sidebar-footer mt-auto">
-        <div class="d-flex justify-content-between align-items-center">
-            <span>Admin Instansi</span>
-            <span class="opacity-75">v1</span>
-        </div>
-    </div>
+    <span>&copy; {{ date('Y') }} SKM MPP Barokah</span>
+</div>
 </aside>
+
+{{-- Modal Konfirmasi Logout (Wibawa) --}}
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered sa-logout-modal">
+    <div class="modal-content">
+      <button type="button" class="sa-logout-close" data-bs-dismiss="modal" aria-label="Tutup">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <div class="sa-logout-body text-center">
+        <div class="sa-logout-icon">
+          <i class="bi bi-box-arrow-right"></i>
+        </div>
+
+        <div class="sa-logout-title">KONFIRMASI LOGOUT</div>
+        <div class="sa-logout-desc">
+          Apakah Anda yakin ingin keluar dari akun?
+        </div>
+
+        <div class="sa-logout-actions">
+          <button type="button" class="btn sa-logout-btn-soft" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn sa-logout-btn-danger" id="confirmLogoutBtn">Ya, Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{-- Script submit logout saat tombol "Ya, Logout" diklik --}}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('confirmLogoutBtn');
+    const form = document.getElementById('logoutForm');
+
+    if (btn && form) {
+      btn.addEventListener('click', function () {
+        form.submit();
+      });
+    }
+  });
+</script>
