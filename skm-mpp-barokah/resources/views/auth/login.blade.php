@@ -13,12 +13,18 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <span class="brand-badge">SKM</span>
+      {{-- GANTI "SKM" MENJADI LOGO --}}
+      <img
+        src="{{ asset('img/logo-dpmptsp.png') }}"
+        alt="Logo DPMPTSP Kabupaten Banjar"
+        style="height:34px;width:auto;margin-right:10px;vertical-align:middle;"
+      >
+
       <span class="brand-title">Survei Kepuasan Masyarakat</span>
     </div>
     <div class="topbar-date">
-      {{ now()->translatedFormat('l, d F Y') }}
-    </div>
+  {{ now()->locale('id')->translatedFormat('l, d F Y') }}
+</div>
   </div>
 </header>
 
@@ -53,7 +59,28 @@
             <div class="pwbox">
               <input id="password" type="password" name="password"
                 class="input input-pw" placeholder="Masukkan password" required>
-              <button type="button" class="pwbtn" id="togglePw">👁</button>
+              <button type="button" class="pwbtn" id="togglePw" aria-label="Tampilkan password">
+  <!-- Mata terbuka -->
+  <span class="icon-eye" id="iconEyeOpen">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+  </span>
+
+  <!-- Mata tertutup -->
+  <span class="icon-eye" id="iconEyeClosed" style="display:none;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-6.88"></path>
+      <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-4.2 5.94"></path>
+      <path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"></path>
+      <path d="M1 1l22 22"></path>
+    </svg>
+  </span>
+</button>
+
             </div>
           </div>
 
@@ -101,11 +128,20 @@
 <script>
   const pw = document.getElementById('password');
   const btn = document.getElementById('togglePw');
+  const eyeOpen = document.getElementById('iconEyeOpen');
+  const eyeClosed = document.getElementById('iconEyeClosed');
+
   btn.onclick = () => {
-    pw.type = pw.type === 'password' ? 'text' : 'password';
-    btn.textContent = pw.type === 'password' ? '👁' : '🙈';
+    const isHidden = pw.type === 'password';
+    pw.type = isHidden ? 'text' : 'password';
+
+    eyeOpen.style.display = isHidden ? 'none' : 'inline-flex';
+    eyeClosed.style.display = isHidden ? 'inline-flex' : 'none';
+
+    btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
   };
 </script>
+
 
 </body>
 </html>
