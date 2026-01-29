@@ -66,7 +66,7 @@ function initDoughnutChart(canvasId, dataId) {
 }
 
 /* =========================================================
-   (B) SIDEBAR TOGGLE (Admin Instansi)
+   (B) SIDEBAR TOGGLE
    ========================================================= */
 function initSidebarToggle() {
     const wrapper = document.querySelector(".sa-wrapper");
@@ -102,225 +102,181 @@ function initSidebarToggle() {
         }
     };
 
-    if (btnToggle) {
-        btnToggle.addEventListener("click", (e) => {
-            e.preventDefault();
-            toggle();
-        });
-    }
-
-    if (btnClose) {
-        btnClose.addEventListener("click", (e) => {
-            e.preventDefault();
-            closeMobile();
-        });
-    }
-
-    if (overlay) {
-        overlay.addEventListener("click", (e) => {
-            e.preventDefault();
-            closeMobile();
-        });
-    }
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMobile();
+    btnToggle?.addEventListener("click", (e) => {
+        e.preventDefault();
+        toggle();
     });
 
-    window.addEventListener("resize", () => {
-        if (!isMobile()) {
-            wrapper.classList.remove("sidebar-open");
-        } else {
-            wrapper.classList.remove("sidebar-collapsed");
-        }
+    btnClose?.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMobile();
+    });
+
+    overlay?.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMobile();
     });
 }
 
 /* =========================================================
-   (C) WA PREVIEW (PENERIMA)
-   - SESUAI blade kamu: id="serviceSelect", "waPreview", "surveyUrlHidden"
+   (G) SUPER ADMIN DASHBOARD (API)
    ========================================================= */
-function initWAPreview() {
-    const serviceSelect = document.getElementById("serviceSelect");
-    const waPreview = document.getElementById("waPreview");
-    const surveyUrl = document.getElementById("surveyUrlHidden")?.value || "";
 
-    if (!serviceSelect || !waPreview) return;
+let superAdminChartInstance = null;
 
-    function buildPreview(service) {
-        const layanan = service ? ` layanan "${service}"` : " layanan";
-        return (
-            `"Halo! Kami mengundang Anda untuk mengisi survei kepuasan${layanan} yang baru saja Anda terima.\n` +
-            `Klik link berikut: ${surveyUrl}\n` +
-            `Terima kasih! 🙏"`
+/* =========================================================
+   FETCH SUPER ADMIN DASHBOARD
+   ========================================================= */
+async function fetchSuperAdminDashboard(periode = "bulanan") {
+    const res = await fetch(
+        `/api/super-admin/dashboard?periode=${encodeURIComponent(periode)}`,
+        {
+            credentials: "include",
+            headers: { Accept: "application/json" },
+        },
+    );
+
+    const contentType = res.headers.get("content-type") || "";
+    const text = await res.text();
+
+    if (res.status === 401) {
+        throw new Error("401 Unauthenticated (belum login / session tidak terbaca)");
+    }
+
+    if (res.status === 403) {
+        throw new Error("403 Forbidden (bukan super_admin)");
+    }
+
+    if (!contentType.includes("application/json")) {
+        const head = (text || "").slice(0, 80).replace(/\s+/g, " ").trim();
+        throw new Error(
+            `Response bukan JSON. Kemungkinan route masih mengarah ke halaman web/redirect. Awal response: ${head}`,
         );
     }
 
-    function renderPreview() {
-        const service = serviceSelect.value || "";
-        waPreview.value = buildPreview(service);
-    }
-
-    // update saat layanan berubah
-    serviceSelect.addEventListener("change", renderPreview);
-
-    // update saat modal dibuka
-    const modalEl = document.getElementById("modalAddRecipient");
-    modalEl?.addEventListener("shown.bs.modal", renderPreview);
-
-    // initial
-    renderPreview();
+    let json = {};
+try {
+    json = JSON.parse(text || "{}");
+} catch {
+    const head = (text || "").slice(0, 200).replace(/\s+/g, " ").trim();
+    throw new Error(`JSON tidak valid dari server. Awal response: ${head}`);
+}
 }
 
 /* =========================================================
-   (D) MODAL JAWABAN (LAPORAN)
-   - Ini versi yang cocok dengan laporan.blade.php kamu
+   RENDER FUNCTIONS
    ========================================================= */
-function initModalJawabanLaporan() {
-    const modalEl = document.getElementById("modalJawaban");
-    const metaEl = document.getElementById("jawabanMeta");
-    const bodyEl = document.getElementById("jawabanBody");
+function setText(id, value, fallback = "-") {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = value ?? fallback;
+}
 
-    if (!modalEl || !metaEl || !bodyEl) return;
+function formatNumber(n) {
+    return new Intl.NumberFormat("id-ID").format(Number(n ?? 0));
+}
 
-    modalEl.addEventListener("show.bs.modal", (event) => {
-        const btn = event.relatedTarget;
-        if (!btn) return;
+function renderSuperAdminCards(data) {
+    const cards = data?.cards || {};
+    setText("saTotalSurvei", formatNumber(cards.total_survei));
+    setText("saTotalResponden", formatNumber(cards.total_responden));
+    setText(
+        "saSkorIKM",
+        Number(cards.rata_rata_nilai ?? 0).toLocaleString("id-ID", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+        }),
+    );
+    setText("saPeriodeAktif", (data?.periode || "bulanan").toUpperCase());
+}
 
-        let data = {};
+function renderSuperAdminInstansiTable(data) {
+    const rows = data?.top_instansi || [];
+    const tbody = document.getElementById("saTableInstansiBody");
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    if (!rows.length) {
+        tbody.innerHTML =
+            `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data.</td></tr>`;
+        return;
+    }
+
+    rows.forEach((r, i) => {
+        tbody.insertAdjacentHTML(
+            "beforeend",
+            `<tr>
+                <td>${i + 1}</td>
+                <td class="fw-semibold">${r.nama_instansi}</td>
+                <td>${r.rata_nilai.toFixed(1)}</td>
+                <td>-</td>
+                <td><span class="badge rounded-pill text-bg-success">Aktif</span></td>
+                <td><button class="btn btn-sm btn-outline-primary">Lihat</button></td>
+            </tr>`,
+        );
+    });
+}
+
+function renderSuperAdminChart(data) {
+    const grafik = data?.grafik || [];
+    const canvas = document.getElementById("saChartInstansi");
+    if (!canvas) return;
+
+    if (superAdminChartInstance) {
+        superAdminChartInstance.destroy();
+    }
+
+    superAdminChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+            labels: grafik.map((i) => i.label),
+            datasets: [
+                {
+                    label: "Total Survei",
+                    data: grafik.map((i) => i.total),
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
+        },
+    });
+}
+
+async function initSuperAdminDashboard() {
+    const marker = document.getElementById("saDashboardMarker");
+    if (!marker) return;
+
+    const periodeSelect = document.getElementById("saPeriodeSelect");
+    const periodeAwal = periodeSelect?.value || "bulanan";
+
+    try {
+        const data = await fetchSuperAdminDashboard(periodeAwal);
+        renderSuperAdminCards(data);
+        renderSuperAdminChart(data);
+        renderSuperAdminInstansiTable(data);
+        setText("saDashboardError", "", "");
+    } catch (err) {
+        console.error(err);
+        setText("saDashboardError", err.message, "");
+    }
+
+    periodeSelect?.addEventListener("change", async () => {
         try {
-            data = JSON.parse(btn.getAttribute("data-responden") || "{}");
-        } catch {
-            data = {};
+            const data = await fetchSuperAdminDashboard(periodeSelect.value);
+            renderSuperAdminCards(data);
+            renderSuperAdminChart(data);
+            renderSuperAdminInstansiTable(data);
+            setText("saDashboardError", "", "");
+        } catch (err) {
+            console.error(err);
+            setText("saDashboardError", err.message, "");
         }
-
-        const filledAt = data.filled_at ? ` • Diisi: ${data.filled_at}` : "";
-        metaEl.textContent = `${data.name || "-"} • ${data.service || "-"}${filledAt}`;
-
-        const answers = Array.isArray(data.answers) ? data.answers : [];
-        if (!answers.length) {
-            bodyEl.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada jawaban.</td></tr>`;
-            return;
-        }
-
-        bodyEl.innerHTML = answers
-            .map(
-                (a, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td class="fw-semibold">${a.q ?? "-"}</td>
-          <td>${a.value ?? "-"}</td>
-          <td>${a.feedback ?? "-"}</td>
-        </tr>
-      `,
-            )
-            .join("");
     });
-}
-
-/* =========================================================
-   (E) SEARCH RESPONDEN (LAPORAN)
-   ========================================================= */
-function initRespondentSearch() {
-    const searchInput = document.getElementById("respondentSearch");
-    const table = document.getElementById("respondentTable");
-    if (!searchInput || !table) return;
-
-    searchInput.addEventListener("input", function () {
-        const q = (this.value || "").toLowerCase().trim();
-        const rows = table.querySelectorAll("tbody tr");
-        rows.forEach((tr) => {
-            const text = tr.innerText.toLowerCase();
-            tr.style.display = text.includes(q) ? "" : "none";
-        });
-    });
-}
-
-/* =========================================================
-   (F) RATING BINTANG + PROGRESS (SURVEY PAGE)
-   ========================================================= */
-function initRatingAndProgress() {
-    const ratingGroups = document.querySelectorAll(".star-rating");
-    const progressLabel = document.querySelector("[data-progress-label]");
-    const progressBar = document.querySelector("[data-progress-bar]");
-
-    if (!ratingGroups.length) return;
-
-    function updateProgress() {
-        const inputs = document.querySelectorAll(".rating-input");
-        let answered = 0;
-
-        inputs.forEach((input) => {
-            const value = parseInt(input.value || "0", 10);
-            if (value > 0) answered++;
-        });
-
-        const total = inputs.length || 0;
-
-        if (progressLabel) progressLabel.textContent = `${answered}/${total}`;
-        if (progressBar) {
-            const percent = total ? (answered / total) * 100 : 0;
-            progressBar.style.width = `${percent}%`;
-        }
-    }
-
-    ratingGroups.forEach((group) => {
-        const stars = group.querySelectorAll(".star");
-        const container =
-            group.closest(".survey-question-card") || group.parentElement;
-        const hiddenInput = container?.querySelector(".rating-input");
-        const label = container?.querySelector(".rating-label");
-
-        stars.forEach((star) => {
-            star.addEventListener("click", () => {
-                const value = parseInt(star.dataset.value || "0", 10);
-
-                stars.forEach((s) => {
-                    const starValue = parseInt(s.dataset.value || "0", 10);
-                    s.classList.toggle("active", starValue <= value);
-                });
-
-                if (hiddenInput) hiddenInput.value = value;
-
-                if (label) {
-                    let text = "Belum dinilai";
-                    switch (value) {
-                        case 1:
-                            text = "Sangat Tidak Puas";
-                            break;
-                        case 2:
-                            text = "Tidak Puas";
-                            break;
-                        case 3:
-                            text = "Cukup Puas";
-                            break;
-                        case 4:
-                            text = "Puas";
-                            break;
-                        case 5:
-                            text = "Sangat Puas";
-                            break;
-                    }
-
-                    label.textContent = text;
-                    label.classList.remove(
-                        "text-secondary",
-                        "border-secondary",
-                        "bg-secondary-subtle",
-                    );
-                    label.classList.add(
-                        "text-success",
-                        "border-success",
-                        "bg-success-subtle",
-                    );
-                }
-
-                updateProgress();
-            });
-        });
-    });
-
-    updateProgress();
 }
 
 /* =========================================================
@@ -328,17 +284,5 @@ function initRatingAndProgress() {
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
     initSidebarToggle();
-    initWAPreview();
-
-    // Charts (pastikan ID JSON di blade sesuai ini)
-    initBarChart("chartMonthly", "monthlyChartData", "Kinerja");
-    initBarChart("chartService", "serviceChartData", "Nilai");
-    initDoughnutChart("chartSatisfaction", "satisfactionChartData");
-
-    // Laporan
-    initModalJawabanLaporan();
-    initRespondentSearch();
-
-    // Survey
-    initRatingAndProgress();
+    initSuperAdminDashboard();
 });

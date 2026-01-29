@@ -1,4 +1,4 @@
-<?php
+=<?php
 
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +18,8 @@ use App\Http\Controllers\SuperAdmin\SuperDashboardController;
 use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
+
+use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardApi;
 
 /*
 |--------------------------------------------------------------------------
@@ -65,3 +67,7 @@ Route::prefix('admin-instansi')->as('admin-instansi.')->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
 });
+
+
+Route::middleware(['auth', 'role:super_admin'])
+    ->get('/api/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
