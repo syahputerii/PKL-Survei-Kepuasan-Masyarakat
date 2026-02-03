@@ -8,13 +8,16 @@
 @php
     $periode = request('periode', 'bulanan');
 
-    // Placeholder (silakan ganti dari controller)
-    $totalSurvei     = $totalSurvei     ?? 1234;
-    $skorIkm         = $skorIkm         ?? 82.5;     // 0-100
-    $totalResponden  = $totalResponden  ?? 1234;
-    $updatedAt       = $updatedAt       ?? now()->translatedFormat('l, d F Y');
+    // Semua nilai numerik akan diisi oleh API via JS
+    // Jadi di server hanya siapkan placeholder aman untuk render awal
+    $skorIkm = null;
+    $totalSurvei = null;
+    $totalResponden = null;
+    $updatedAt = null;
 
-    $p = max(0, min(100, (float) $skorIkm));
+    // Ring progress default 0 (akan diupdate JS setelah API masuk)
+    $p = 0;
+
     $heroPath = public_path('images/hero-skm.jpg');
     $hasHeroImg = file_exists($heroPath);
 @endphp
@@ -50,7 +53,8 @@
                       action="{{ route('superadmin.dashboard') }}"
                       class="sa-filter-chip d-flex align-items-center gap-2">
                     <span class="small text-white-50 d-none d-sm-inline">Periode</span>
-                    {{-- ✅ Tambah id untuk JS --}}
+
+                    {{-- ✅ id untuk JS --}}
                     <select id="saPeriodeSelect" name="periode" onchange="this.form.submit()" class="form-select form-select-sm">
                         <option value="harian"   {{ $periode === 'harian' ? 'selected' : '' }}>Harian</option>
                         <option value="bulanan"  {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
@@ -63,10 +67,12 @@
                 <div class="col-lg-5">
                     {{-- SCORE RING --}}
                     <div class="sa-score-wrap">
+                        {{-- Default p = 0, akan diganti JS --}}
                         <div class="sa-score-ring" style="--p: {{ $p }};"></div>
+
                         <div class="sa-score-center">
-                            {{-- ✅ Tambah id untuk JS (isi skor IKM) --}}
-                            <div class="score"><span id="saSkorIKM">{{ number_format($skorIkm, 1, ',', '.') }}</span></div>
+                            {{-- ✅ Diisi oleh JS --}}
+                            <div class="score"><span id="saSkorIKM">—</span></div>
                             <div class="label">Skor IKM</div>
                         </div>
                     </div>
@@ -76,8 +82,9 @@
                         <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
                     </div>
 
+                    {{-- ✅ Diisi oleh JS --}}
                     <div class="small mt-2 text-white-50">
-                        Update terakhir: <span class="text-white fw-semibold">{{ $updatedAt }}</span>
+                        Update terakhir: <span id="saUpdatedAt" class="text-white fw-semibold">—</span>
                     </div>
                 </div>
 
@@ -86,17 +93,14 @@
                     <div class="sa-glass-row">
                         <div class="sa-glass">
                             <div class="t">Total Survei Dikirim</div>
-                            {{-- ✅ Tambah id untuk JS --}}
-                            <div class="v"><span id="saTotalSurvei">{{ number_format($totalSurvei, 0, ',', '.') }}</span></div>
+                            <div class="v"><span id="saTotalSurvei">—</span></div>
                         </div>
                         <div class="sa-glass">
                             <div class="t">Total Responden</div>
-                            {{-- ✅ Tambah id untuk JS --}}
-                            <div class="v"><span id="saTotalResponden">{{ number_format($totalResponden, 0, ',', '.') }}</span></div>
+                            <div class="v"><span id="saTotalResponden">—</span></div>
                         </div>
                         <div class="sa-glass">
                             <div class="t">Periode Aktif</div>
-                            {{-- ✅ Tambah id untuk JS --}}
                             <div class="v text-capitalize"><span id="saPeriodeAktif">{{ $periode }}</span></div>
                         </div>
                     </div>
@@ -145,102 +149,78 @@
         </div>
     </div>
 
-    {{-- SECTION: CARD + CHART --}}
-    <div class="row g-3 mt-3">
-        <div class="col-lg-4">
+    {{-- CARD GRAFIK --}}
+    <div class="row mt-4">
+        <div class="col-12">
             <div class="sa-card-clean">
-                <div class="p-3">
-                    <div class="d-flex justify-content-between align-items-start">
+                <div class="p-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <div class="text-muted small">Total IKM</div>
-                            <div class="fs-3 fw-bold text-primary">{{ number_format($skorIkm, 1, ',', '.') }}</div>
-                            <div class="text-muted small">Skala 0–100</div>
-                        </div>
-                        <span class="badge rounded-pill text-bg-primary-subtle text-primary border border-primary-subtle">
-                            {{ strtoupper($periode) }}
-                        </span>
-                    </div>
-
-                    <hr class="my-3">
-
-                    <div class="small text-muted">
-                        Tips: jika sudah ada mapping mutu (A/B/C/D), bisa tampilkan interpretasi otomatis di sini.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-8">
-            <div class="sa-card-clean h-100">
-                <div class="p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div>
-                            <div class="text-muted small text-uppercase" style="letter-spacing:.08em;">Nilai IKM Antar Instansi</div>
+                            <div class="text-muted small text-uppercase" style="letter-spacing:.08em;">
+                                Nilai IKM Antar Instansi
+                            </div>
                             <div class="fw-bold">Grafik Ringkas</div>
                         </div>
-                        <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Lihat detail</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                            Lihat detail
+                        </a>
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-center rounded-4"
-                         style="min-height: 190px; background:#f7f9fc; border:1px dashed #d8deea;">
-                        {{-- ✅ Tambah canvas untuk Chart.js (tanpa mengubah layout) --}}
-                        <div style="width:100%; height:190px; padding:12px;">
-                            <canvas id="saChartInstansi" style="width:100%; height:100%;"></canvas>
-                        </div>
+                    <div class="rounded-4"
+                         style="min-height:200px; background:#f7f9fc; border:1px dashed #d8deea; padding:12px;">
+                        <canvas id="saChartInstansi" style="width:100%; height:190px;"></canvas>
                     </div>
+
                 </div>
             </div>
         </div>
     </div>
 
     {{-- TABEL DETAIL --}}
-    <div id="detail-instansi" class="sa-card-clean mt-3">
-        <div class="p-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <div class="text-muted small text-uppercase" style="letter-spacing:.08em;">Detail Kinerja Tiap Instansi</div>
-                    <div class="fw-bold">Daftar Instansi</div>
-                </div>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3">Export</button>
-                    <button class="btn btn-sm btn-primary rounded-pill px-3">Tambah Instansi</button>
+    <div class="row mt-4" id="detail-instansi">
+        <div class="col-12">
+            <div class="sa-card-clean">
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <div class="text-muted small text-uppercase" style="letter-spacing:.08em;">
+                                Detail Kinerja Tiap Instansi
+                            </div>
+                            <div class="fw-bold">Daftar Instansi</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3">Export</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table sa-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 56px;">No</th>
+                                    <th>Nama Instansi</th>
+                                    <th style="width: 130px;">Nilai IKM</th>
+                                    <th style="width: 130px;">Total Survei</th>
+                                    <th style="width: 130px;">Status</th>
+                                    <th style="width: 140px;">Responden</th>
+                                </tr>
+                            </thead>
+
+                            {{-- ✅ tbody kosong: akan diisi API via JS --}}
+                            <tbody id="saTableInstansiBody">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        Memuat data...
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
                 </div>
             </div>
-
-            <div class="table-responsive">
-                <table class="table sa-table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th style="width: 56px;">No</th>
-                            <th>Nama Instansi</th>
-                            <th style="width: 130px;">Nilai IKM</th>
-                            <th style="width: 130px;">Total Survei</th>
-                            <th style="width: 130px;">Status</th>
-                            <th style="width: 140px;">Responden</th>
-                        </tr>
-                    </thead>
-
-                    {{-- ✅ Tambah id tbody supaya JS bisa render data API --}}
-                    <tbody id="saTableInstansiBody">
-                        @foreach (['Disdukcapil', 'Dinkes', 'Disdik', 'Dinsos'] as $i => $nama)
-                            <tr>
-                                <td class="text-muted">{{ $i + 1 }}</td>
-                                <td class="fw-semibold">{{ $nama }}</td>
-                                <td>{{ number_format($skorIkm, 1, ',', '.') }}</td>
-                                <td>{{ number_format(300, 0, ',', '.') }}</td>
-                                <td>
-                                    <span class="badge sa-badge-soft-success rounded-pill px-3 py-2">Aktif</span>
-                                </td>
-                                <td>
-                                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Lihat</button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-
-                </table>
-            </div>
-
         </div>
     </div>
 
