@@ -37,7 +37,7 @@ Route::post('/survei/submit', [SurveiController::class, 'submit']);
 Route::middleware('dummy:super_admin')
     ->get('/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
 
-    Route::middleware('dummy:super_admin')
+   Route::middleware(['web', 'dummy:super_admin'])
     ->prefix('super-admin')
     ->group(function () {
 
