@@ -37,36 +37,32 @@ Route::post('/survei/submit', [SurveiController::class, 'submit']);
 Route::middleware('dummy:super_admin')
     ->get('/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
 
-<<<<<<< Updated upstream
-Route::middleware('dummy:super_admin')->group(function () {
-=======
-Route::middleware(['web', 'dummy:super_admin'])
+    Route::middleware('dummy:super_admin')
     ->prefix('super-admin')
     ->group(function () {
->>>>>>> Stashed changes
 
-         Route::get('/dashboard', [SuperAdminDashboardApi::class, 'index']);
+        Route::get('/dashboard', [SuperAdminDashboardApi::class, 'index']);
 
-    // ===== INSTANSI =====
-    Route::get('/super-admin/instansi', [InstansiControllerSA::class, 'index']);
-    Route::post('/super-admin/instansi', [InstansiControllerSA::class, 'store']);
-    Route::put('/super-admin/instansi/{id}', [InstansiControllerSA::class, 'update']);
-    Route::delete('/super-admin/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
+        // ===== INSTANSI =====
+        Route::get('/instansi', [InstansiControllerSA::class, 'index']);
+        Route::post('/instansi', [InstansiControllerSA::class, 'store']);
+        Route::put('/instansi/{id}', [InstansiControllerSA::class, 'update']);
+        Route::delete('/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
 
-    // ===== LAYANAN =====
-    Route::get('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
-    Route::post('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
-    Route::put('/super-admin/layanan/{id}', [LayananControllerSA::class, 'update']);
-    Route::delete('/super-admin/layanan/{id}', [LayananControllerSA::class, 'destroy']);
+        // ===== LAYANAN =====
+        Route::get('/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
+        Route::post('/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
+        Route::put('/layanan/{id}', [LayananControllerSA::class, 'update']);
+        Route::delete('/layanan/{id}', [LayananControllerSA::class, 'destroy']);
 
-    // ===== PERTANYAAN =====
-    Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
-    Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
-    Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
-    Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
-    Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
+        // ===== PERTANYAAN =====
+        Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
+        Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
+        Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
+        Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
+        Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
 
-});
+    });
 
 /*
 |--------------------------------------------------------------------------
