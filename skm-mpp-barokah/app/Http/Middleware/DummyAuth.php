@@ -7,11 +7,15 @@ use Illuminate\Http\Request;
 
 class DummyAuth
 {
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next, $role = null)
     {
-        if (!$request->session()->get('dummy_auth')) {
+        if (!$request->session()->get('dummy_login')) {
             return redirect()->route('login')
                 ->withErrors(['login' => 'Silakan login terlebih dahulu (dummy).']);
+        }
+
+        if ($role && $request->session()->get('dummy_role') !== $role) {
+            abort(403, 'Akses ditolak.');
         }
 
         return $next($request);
