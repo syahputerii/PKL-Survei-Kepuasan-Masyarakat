@@ -36,19 +36,21 @@ Route::post('/survei/submit', [SurveiController::class, 'submit']);
 Route::middleware('dummy:super_admin')
     ->get('/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
 
-Route::middleware('dummy:super_admin')->group(function () {
+Route::middleware('dummy:super_admin')
+    ->prefix('super-admin')
+    ->group(function () {
 
     // ===== INSTANSI =====
-    Route::get('/super-admin/instansi', [InstansiControllerSA::class, 'index']);
-    Route::post('/super-admin/instansi', [InstansiControllerSA::class, 'store']);
-    Route::put('/super-admin/instansi/{id}', [InstansiControllerSA::class, 'update']);
-    Route::delete('/super-admin/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
+    Route::get('/instansi', [InstansiControllerSA::class, 'index']);
+    Route::post('/instansi', [InstansiControllerSA::class, 'store']);
+    Route::put('/instansi/{id}', [InstansiControllerSA::class, 'update']);
+    Route::delete('/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
 
     // ===== LAYANAN =====
-    Route::get('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
-    Route::post('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
-    Route::put('/super-admin/layanan/{id}', [LayananControllerSA::class, 'update']);
-    Route::delete('/super-admin/layanan/{id}', [LayananControllerSA::class, 'destroy']);
+    Route::get('/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
+    Route::post('/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
+    Route::put('/layanan/{id}', [LayananControllerSA::class, 'update']);
+    Route::delete('/layanan/{id}', [LayananControllerSA::class, 'destroy']);
 
 });
 
