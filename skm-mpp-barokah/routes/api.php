@@ -12,8 +12,8 @@ use App\Http\Controllers\Api\Masyarakat\SurveiController;
 
 // Super Admin
 use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardApi;
-use App\Http\Controllers\Api\SuperAdmin\InstansiController;
-use App\Http\Controllers\Api\SuperAdmin\LayananController;
+use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,16 +39,16 @@ Route::middleware('dummy:super_admin')
 Route::middleware('dummy:super_admin')->group(function () {
 
     // ===== INSTANSI =====
-    Route::get('/super-admin/instansi', [InstansiController::class, 'index']);
-    Route::post('/super-admin/instansi', [InstansiController::class, 'store']);
-    Route::put('/super-admin/instansi/{id}', [InstansiController::class, 'update']);
-    Route::delete('/super-admin/instansi/{id}', [InstansiController::class, 'destroy']);
+    Route::get('/super-admin/instansi', [InstansiControllerSA::class, 'index']);
+    Route::post('/super-admin/instansi', [InstansiControllerSA::class, 'store']);
+    Route::put('/super-admin/instansi/{id}', [InstansiControllerSA::class, 'update']);
+    Route::delete('/super-admin/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
 
     // ===== LAYANAN =====
-    Route::get('/super-admin/instansi/{id}/layanan', [LayananController::class, 'byInstansi']);
-    Route::post('/super-admin/instansi/{id}/layanan', [LayananController::class, 'store']);
-    Route::put('/super-admin/layanan/{id}', [LayananController::class, 'update']);
-    Route::delete('/super-admin/layanan/{id}', [LayananController::class, 'destroy']);
+    Route::get('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
+    Route::post('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
+    Route::put('/super-admin/layanan/{id}', [LayananControllerSA::class, 'update']);
+    Route::delete('/super-admin/layanan/{id}', [LayananControllerSA::class, 'destroy']);
 
 });
 
