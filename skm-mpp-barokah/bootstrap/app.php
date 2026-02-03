@@ -15,13 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
 
         /*
-        |--------------------------------------------------------------------------
+        |------------------------------------------------------------------
         | REGISTER DUMMY ROUTE MIDDLEWARE
-        |--------------------------------------------------------------------------
+        |------------------------------------------------------------------
         */
         $middleware->alias([
-            'dummy.auth' => \App\Http\Middleware\DummyAuth::class,
-            'dummy.role' => \App\Http\Middleware\DummyRole::class,
+            // auth dummy + role dalam satu middleware
+            'dummy' => \App\Http\Middleware\DummyAuth::class,
         ]);
 
     })

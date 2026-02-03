@@ -21,7 +21,7 @@ use App\Http\Controllers\SuperAdmin\PenggunaController;
 
 /*
 |--------------------------------------------------------------------------
-| AUTH ROUTES (DUMMY LOGIN – SESSION)
+| AUTH ROUTES (DUMMY LOGIN)
 |--------------------------------------------------------------------------
 */
 Route::get('/login', [DummyLoginController::class, 'show'])->name('login');
@@ -43,25 +43,31 @@ Route::name('masyarakat.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| SUPER ADMIN (DUMMY)
+| SUPER ADMIN (DUMMY - PROTECTED)
 |--------------------------------------------------------------------------
 */
-Route::prefix('super-admin')->as('superadmin.')->group(function () {
-    Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
-    Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan');
-    Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
-});
+Route::prefix('super-admin')
+    ->as('superadmin.')
+    ->middleware('dummy:super_admin')
+    ->group(function () {
+        Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
+        Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan');
+        Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
+    });
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN INSTANSI (DUMMY)
+| ADMIN INSTANSI (DUMMY - PROTECTED)
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin-instansi')->as('admin-instansi.')->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
-    Route::post('/penerima', [PenerimaController::class, 'store'])->name('penerima.store');
-    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
-    Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
-});
+Route::prefix('admin-instansi')
+    ->as('admin-instansi.')
+    ->middleware('dummy:admin_instansi')
+    ->group(function () {
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
+        Route::post('/penerima', [PenerimaController::class, 'store'])->name('penerima.store');
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+        Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
+    });

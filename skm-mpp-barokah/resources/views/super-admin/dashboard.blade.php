@@ -22,6 +22,9 @@
     $hasHeroImg = file_exists($heroPath);
 @endphp
 
+{{-- ✅ Marker agar JS tahu ini halaman Super Admin Dashboard --}}
+<div id="saDashboardMarker" class="d-none"></div>
+
 <div class="sa-dashboard-wrap">
 
     {{-- HERO --}}
@@ -40,6 +43,9 @@
                     <div class="sa-hero-sub">
                         Monitoring cepat performa layanan berdasarkan Survei Kepuasan Masyarakat sesuai periode yang dipilih.
                     </div>
+
+                    {{-- ✅ Tempat tampilkan error API (opsional) --}}
+                    <div id="saDashboardError" class="small text-warning mt-2"></div>
                 </div>
 
                 {{-- FILTER PERIODE (chip kanan atas) --}}
@@ -47,8 +53,7 @@
                       action="{{ route('superadmin.dashboard') }}"
                       class="sa-filter-chip d-flex align-items-center gap-2">
                     <span class="small text-white-50 d-none d-sm-inline">Periode</span>
-
-                    {{-- ✅ id untuk JS --}}
+                    {{-- ✅ Tambah id untuk JS --}}
                     <select id="saPeriodeSelect" name="periode" onchange="this.form.submit()" class="form-select form-select-sm">
                         <option value="harian"   {{ $periode === 'harian' ? 'selected' : '' }}>Harian</option>
                         <option value="bulanan"  {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
@@ -65,8 +70,8 @@
                         <div class="sa-score-ring" style="--p: {{ $p }};"></div>
 
                         <div class="sa-score-center">
-                            {{-- ✅ Diisi oleh JS --}}
-                            <div class="score"><span id="saSkorIKM">—</span></div>
+                            {{-- ✅ Tambah id untuk JS (isi skor IKM) --}}
+                            <div class="score"><span id="saSkorIKM">{{ number_format($skorIkm, 1, ',', '.') }}</span></div>
                             <div class="label">Skor IKM</div>
                         </div>
                     </div>
@@ -87,14 +92,17 @@
                     <div class="sa-glass-row">
                         <div class="sa-glass">
                             <div class="t">Total Survei Dikirim</div>
-                            <div class="v"><span id="saTotalSurvei">—</span></div>
+                            {{-- ✅ Tambah id untuk JS --}}
+                            <div class="v"><span id="saTotalSurvei">{{ number_format($totalSurvei, 0, ',', '.') }}</span></div>
                         </div>
                         <div class="sa-glass">
                             <div class="t">Total Responden</div>
-                            <div class="v"><span id="saTotalResponden">—</span></div>
+                            {{-- ✅ Tambah id untuk JS --}}
+                            <div class="v"><span id="saTotalResponden">{{ number_format($totalResponden, 0, ',', '.') }}</span></div>
                         </div>
                         <div class="sa-glass">
                             <div class="t">Periode Aktif</div>
+                            {{-- ✅ Tambah id untuk JS --}}
                             <div class="v text-capitalize"><span id="saPeriodeAktif">{{ $periode }}</span></div>
                         </div>
                     </div>
@@ -161,9 +169,12 @@
                         </a>
                     </div>
 
-                    <div class="rounded-4"
-                         style="min-height:200px; background:#f7f9fc; border:1px dashed #d8deea; padding:12px;">
-                        <canvas id="saChartInstansi" style="width:100%; height:190px;"></canvas>
+                    <div class="d-flex align-items-center justify-content-center rounded-4"
+                         style="min-height: 190px; background:#f7f9fc; border:1px dashed #d8deea;">
+                        {{-- ✅ Tambah canvas untuk Chart.js (tanpa mengubah layout) --}}
+                        <div style="width:100%; height:190px; padding:12px;">
+                            <canvas id="saChartInstansi" style="width:100%; height:100%;"></canvas>
+                        </div>
                     </div>
 
                 </div>
@@ -188,30 +199,39 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="table sa-table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th style="width: 56px;">No</th>
-                                    <th>Nama Instansi</th>
-                                    <th style="width: 130px;">Nilai IKM</th>
-                                    <th style="width: 130px;">Total Survei</th>
-                                    <th style="width: 130px;">Status</th>
-                                    <th style="width: 140px;">Responden</th>
-                                </tr>
-                            </thead>
+            <div class="table-responsive">
+                <table class="table sa-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 56px;">No</th>
+                            <th>Nama Instansi</th>
+                            <th style="width: 130px;">Nilai IKM</th>
+                            <th style="width: 130px;">Total Survei</th>
+                            <th style="width: 130px;">Status</th>
+                            <th style="width: 140px;">Responden</th>
+                        </tr>
+                    </thead>
 
-                            {{-- ✅ tbody kosong: akan diisi API via JS --}}
-                            <tbody id="saTableInstansiBody">
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        Memuat data...
-                                    </td>
-                                </tr>
-                            </tbody>
+                    {{-- ✅ Tambah id tbody supaya JS bisa render data API --}}
+                    <tbody id="saTableInstansiBody">
+                        @foreach (['Disdukcapil', 'Dinkes', 'Disdik', 'Dinsos'] as $i => $nama)
+                            <tr>
+                                <td class="text-muted">{{ $i + 1 }}</td>
+                                <td class="fw-semibold">{{ $nama }}</td>
+                                <td>{{ number_format($skorIkm, 1, ',', '.') }}</td>
+                                <td>{{ number_format(300, 0, ',', '.') }}</td>
+                                <td>
+                                    <span class="badge sa-badge-soft-success rounded-pill px-3 py-2">Aktif</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Lihat</button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
 
-                        </table>
-                    </div>
+                </table>
+            </div>
 
                 </div>
             </div>
