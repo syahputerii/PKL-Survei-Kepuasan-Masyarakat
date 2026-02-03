@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Masyarakat\SurveiController;
 use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardApi;
 use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,7 +37,15 @@ Route::post('/survei/submit', [SurveiController::class, 'submit']);
 Route::middleware('dummy:super_admin')
     ->get('/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
 
+<<<<<<< Updated upstream
 Route::middleware('dummy:super_admin')->group(function () {
+=======
+Route::middleware(['web', 'dummy:super_admin'])
+    ->prefix('super-admin')
+    ->group(function () {
+>>>>>>> Stashed changes
+
+         Route::get('/dashboard', [SuperAdminDashboardApi::class, 'index']);
 
     // ===== INSTANSI =====
     Route::get('/super-admin/instansi', [InstansiControllerSA::class, 'index']);
@@ -49,6 +58,13 @@ Route::middleware('dummy:super_admin')->group(function () {
     Route::post('/super-admin/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
     Route::put('/super-admin/layanan/{id}', [LayananControllerSA::class, 'update']);
     Route::delete('/super-admin/layanan/{id}', [LayananControllerSA::class, 'destroy']);
+
+    // ===== PERTANYAAN =====
+    Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
+    Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
+    Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
+    Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
+    Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
 
 });
 
