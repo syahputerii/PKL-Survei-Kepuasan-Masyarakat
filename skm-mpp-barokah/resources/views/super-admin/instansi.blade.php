@@ -25,7 +25,6 @@
         <div>
             <div class="d-flex align-items-center gap-2">
                 <h4 class="mb-0 fw-semibold text-dark">Data Instansi & Layanan</h4>
-                <span class="badge badge-soft">Super Admin</span>
             </div>
         </div>
 

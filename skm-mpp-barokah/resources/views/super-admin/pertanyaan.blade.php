@@ -10,7 +10,6 @@
         <div>
             <div class="d-flex align-items-center gap-2">
                 <h4 class="mb-0 fw-semibold text-dark">Pertanyaan Kuesioner</h4>
-                <span class="badge badge-soft">Super Admin</span>
             </div>
         </div>
 
@@ -33,22 +32,23 @@
     </div>
 </div>
 
-<div class="card card-elev border-0 rounded-4">
+<div class="card card-elev border-0 rounded-4 overflow-hidden">
     <div class="card-body pb-0">
         {{-- Toolbar: Search + Info --}}
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
             <div class="text-muted small">
-                Total: <span class="fw-semibold text-dark">6</span> pertanyaan
+                Total: <span id="qaTotal" class="fw-semibold text-dark">—</span> pertanyaan
                 <span class="mx-2 text-muted">•</span>
-                Terakhir diperbarui: <span class="fw-semibold text-dark">hari ini</span>
+                Terakhir diperbarui: <span id="qaLastUpdated" class="fw-semibold text-dark">—</span>
             </div>
 
-            <form class="d-flex" role="search" aria-label="Cari pertanyaan">
+            <form class="d-flex" role="search" aria-label="Cari pertanyaan" onsubmit="return false;">
                 <div class="input-group input-group-sm input-group-modern">
                     <span class="input-group-text bg-white border-end-0">
                         <i class="bi bi-search"></i>
                     </span>
-                    <input type="text"
+                    <input id="qaSearchInput"
+                           type="text"
                            class="form-control border-start-0"
                            placeholder="Cari pertanyaan, kategori, jenis jawaban…"
                            aria-label="Cari pertanyaan">
@@ -68,76 +68,17 @@
                 <th class="col-action text-end">Aksi</th>
             </tr>
             </thead>
-            <tbody>
-            @for ($i = 1; $i <= 6; $i++)
+
+            {{-- ✅ tbody akan diisi dari API --}}
+            <tbody id="qaTableBody">
                 <tr>
-                    <td class="text-muted fw-semibold">{{ $i }}</td>
-
-                    <td>
-                        <div class="fw-semibold text-dark">
-                            Bagaimana pendapat Anda tentang aspek pelayanan {{ $i }}?
-                        </div>
-                        <div class="text-muted small">
-                            Ditampilkan pada formulir publik • Skala penilaian 1–5
-                        </div>
-                    </td>
-
-                    <td>
-                        <span class="badge badge-pill">
-                            Pelayanan
-                        </span>
-                    </td>
-
-                    <td>
-                        <span class="badge badge-outline">
-                            Skala 1–5
-                        </span>
-                    </td>
-
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="btn btn-light btn-sm btn-icon"
-                                    type="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    aria-label="Menu aksi">
-                                <i class="bi bi-three-dots-vertical"></i>
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li>
-                                    <button class="dropdown-item"
-                                            type="button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalEditPertanyaan">
-                                        <i class="bi bi-pencil-square me-2"></i>
-                                        Edit
-                                    </button>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <button class="dropdown-item text-danger"
-                                            type="button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalHapusPertanyaan">
-                                        <i class="bi bi-trash3 me-2"></i>
-                                        Hapus
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        Memuat data...
                     </td>
                 </tr>
-            @endfor
             </tbody>
-        </table>
-    </div>
 
-    <div class="card-footer bg-white border-0 rounded-bottom-4 d-flex justify-content-between align-items-center py-3">
-        <button class="btn btn-outline-secondary btn-sm" type="button">
-            <i class="bi bi-file-earmark-text me-1"></i>
-            Panduan Penulisan
-        </button>
+        </table>
     </div>
 </div>
 
@@ -266,3 +207,132 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+  const tbody = document.getElementById('qaTableBody');
+  const totalEl = document.getElementById('qaTotal');
+  const lastUpdatedEl = document.getElementById('qaLastUpdated');
+  const searchInput = document.getElementById('qaSearchInput');
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[s]));
+  }
+
+  function humanDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  async function loadQuestions() {
+    try {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Memuat data...</td></tr>`;
+
+      const search = (searchInput?.value || '').trim();
+      const url = new URL('/api/super-admin/pertanyaan', window.location.origin);
+      url.searchParams.set('per_page', '50');
+      if (search) url.searchParams.set('search', search);
+
+      const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Gagal mengambil data');
+
+      const json = await res.json();
+
+      totalEl.textContent = (json?.meta?.total ?? 0).toLocaleString('id-ID');
+      lastUpdatedEl.textContent = humanDate(json?.meta?.last_updated_at);
+
+      const rows = (json?.data ?? []);
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Belum ada pertanyaan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((item, idx) => {
+        const no = idx + 1;
+        const text = escapeHtml(item.text);
+        const category = escapeHtml(item.category);
+        const answerTypeLabel = escapeHtml(item.answer_type_label ?? item.answer_type);
+
+        return `
+          <tr data-id="${item.id}">
+            <td class="text-muted fw-semibold">${no}</td>
+
+            <td>
+              <div class="fw-semibold text-dark">${text}</div>
+              <div class="text-muted small">
+                ${(item.is_public ?? true) ? 'Ditampilkan pada formulir publik' : 'Tidak ditampilkan'} • ${answerTypeLabel}
+              </div>
+            </td>
+
+            <td>
+              <span class="badge badge-pill">${category}</span>
+            </td>
+
+            <td>
+              <span class="badge badge-outline">${answerTypeLabel}</span>
+            </td>
+
+            <td class="text-end">
+              <div class="dropdown">
+                <button class="btn btn-light btn-sm btn-icon"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Menu aksi">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <li>
+                    <button class="dropdown-item js-edit"
+                            type="button"
+                            data-id="${item.id}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalEditPertanyaan">
+                      <i class="bi bi-pencil-square me-2"></i>
+                      Edit
+                    </button>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <button class="dropdown-item text-danger js-delete"
+                            type="button"
+                            data-id="${item.id}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalHapusPertanyaan">
+                      <i class="bi bi-trash3 me-2"></i>
+                      Hapus
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+    } catch (e) {
+      console.error(e);
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">Gagal memuat data.</td></tr>`;
+      totalEl.textContent = '—';
+      lastUpdatedEl.textContent = '—';
+    }
+  }
+
+  let t;
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(loadQuestions, 350);
+    });
+  }
+
+  loadQuestions();
+})();
+</script>
+@endpush
