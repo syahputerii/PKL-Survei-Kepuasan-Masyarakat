@@ -10,7 +10,10 @@ use App\Http\Controllers\Api\Masyarakat\PertanyaanController;
 use App\Http\Controllers\Api\Masyarakat\LayananController;
 use App\Http\Controllers\Api\Masyarakat\SurveiController;
 
+// Super Admin
 use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardApi;
+use App\Http\Controllers\Api\SuperAdmin\InstansiController;
+use App\Http\Controllers\Api\SuperAdmin\LayananController;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,6 +35,22 @@ Route::post('/survei/submit', [SurveiController::class, 'submit']);
 */
 Route::middleware('dummy:super_admin')
     ->get('/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
+
+Route::middleware('dummy:super_admin')->group(function () {
+
+    // ===== INSTANSI =====
+    Route::get('/super-admin/instansi', [InstansiController::class, 'index']);
+    Route::post('/super-admin/instansi', [InstansiController::class, 'store']);
+    Route::put('/super-admin/instansi/{id}', [InstansiController::class, 'update']);
+    Route::delete('/super-admin/instansi/{id}', [InstansiController::class, 'destroy']);
+
+    // ===== LAYANAN =====
+    Route::get('/super-admin/instansi/{id}/layanan', [LayananController::class, 'byInstansi']);
+    Route::post('/super-admin/instansi/{id}/layanan', [LayananController::class, 'store']);
+    Route::put('/super-admin/layanan/{id}', [LayananController::class, 'update']);
+    Route::delete('/super-admin/layanan/{id}', [LayananController::class, 'destroy']);
+
+});
 
 /*
 |--------------------------------------------------------------------------
