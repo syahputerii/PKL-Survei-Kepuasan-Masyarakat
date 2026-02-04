@@ -1,5 +1,9 @@
 import "./bootstrap";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
+
+/* ⭐ FIX UTAMA */
+import * as bootstrap from "bootstrap";
+window.bootstrap = bootstrap;
+
 import Chart from "chart.js/auto";
 
 /* =========================================================

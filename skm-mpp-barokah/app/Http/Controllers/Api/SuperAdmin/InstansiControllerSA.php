@@ -26,7 +26,12 @@ class InstansiControllerSA extends Controller
                 DB::raw('COUNT(DISTINCT l.id_layanan) as total_layanan'),
                 DB::raw('COUNT(DISTINCT s.id_survei) as total_survei')
             )
-            ->groupBy('i.id_instansi')
+            ->groupBy(
+                'i.id_instansi',
+                'i.nama_instansi',
+                'i.singkatan',
+                'i.status'
+            )
             ->orderBy('i.nama_instansi')
             ->get();
 
