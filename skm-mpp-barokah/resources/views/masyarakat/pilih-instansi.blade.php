@@ -22,7 +22,7 @@
             <input type="text"
                    id="searchInstansi"
                    class="form-control form-control-sm"
-                   placeholder="Cari nama instansi atau singkatan...">
+                   placeholder="Cari nama instansi...">
         </div>
     </div>
 

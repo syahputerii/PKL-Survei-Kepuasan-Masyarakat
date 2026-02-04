@@ -39,7 +39,7 @@
     </div>
 </div>
 
-<div class="card card-elev border-0 rounded-4">
+<div class="card card-elev border-0 rounded-4 overflow-hidden">
     <div class="card-body pb-0">
         {{-- Toolbar --}}
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
@@ -165,13 +165,6 @@
             @endfor
             </tbody>
         </table>
-    </div>
-
-    <div class="card-footer bg-white border-0 rounded-bottom-4 d-flex justify-content-between align-items-center py-3">
-        <button class="btn btn-outline-secondary btn-sm" type="button">
-            <i class="bi bi-info-circle me-1"></i>
-            Kebijakan Data
-        </button>
     </div>
 </div>
 
