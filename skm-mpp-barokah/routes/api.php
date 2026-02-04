@@ -35,12 +35,9 @@ Route::post('/survei/submit', [MasyarakatSurveiController::class, 'submit']);
 
 /*
 |--------------------------------------------------------------------------
-| API SUPER ADMIN (DUMMY AUTH)
+| API SUPER ADMIN (DUMMY AUTH via SESSION)
 |--------------------------------------------------------------------------
-| NOTE:
-| - routes/api.php default-nya stateless (tidak pakai session)
-| - tapi kalau middleware dummy kamu butuh session, tambahkan 'web'
-|   seperti di bawah ini.
+
 */
 Route::middleware(['web', 'dummy:super_admin'])
     ->prefix('super-admin')
@@ -61,27 +58,30 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::put('/layanan/{id}', [LayananControllerSA::class, 'update']);
         Route::delete('/layanan/{id}', [LayananControllerSA::class, 'destroy']);
 
-        // ===== PERTANYAAN =====
+        // ===== PERTANYAAN KUESIONER =====
         Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
         Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
         Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
         Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
         Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
+
+        // opsional (kalau controller kamu menyediakan method ini)
+        Route::patch('/pertanyaan/{id}/toggle-public', [PertanyaanControllerSA::class, 'togglePublic']);
+        Route::post('/pertanyaan/reorder', [PertanyaanControllerSA::class, 'reorder']);
     });
 
 /*
 |--------------------------------------------------------------------------
 | DEBUG (DEV ONLY)
 |--------------------------------------------------------------------------
-| Sesuaikan nama tabel jika berbeda.
-| Kalau migrasi kamu pakai "tabel_survei" dll, ganti di sini.
+|
 */
 Route::get('/debug-db', function () {
     try {
         return [
-            'survei'     => DB::table('tabel_survei')->count(),
-            'responden'  => DB::table('tabel_responden')->count(),
-            'instansi'   => DB::table('tabel_instansi')->count(),
+            'survei'     => DB::table('survei')->count(),
+            'responden'  => DB::table('responden')->count(),
+            'instansi'   => DB::table('instansi')->count(),
         ];
     } catch (\Throwable $e) {
         return response()->json([
