@@ -3,15 +3,20 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 
-use App\Http\Controllers\Api\Masyarakat\DashboardController;
-use App\Http\Controllers\Api\Masyarakat\RespondenController;
-use App\Http\Controllers\Api\Masyarakat\InstansiController;
-use App\Http\Controllers\Api\Masyarakat\PertanyaanController;
-use App\Http\Controllers\Api\Masyarakat\LayananController;
-use App\Http\Controllers\Api\Masyarakat\SurveiController;
+// ==========================
+// API MASYARAKAT
+// ==========================
+use App\Http\Controllers\Api\Masyarakat\DashboardController as MasyarakatDashboardController;
+use App\Http\Controllers\Api\Masyarakat\RespondenController as MasyarakatRespondenController;
+use App\Http\Controllers\Api\Masyarakat\InstansiController as MasyarakatInstansiController;
+use App\Http\Controllers\Api\Masyarakat\PertanyaanController as MasyarakatPertanyaanController;
+use App\Http\Controllers\Api\Masyarakat\LayananController as MasyarakatLayananController;
+use App\Http\Controllers\Api\Masyarakat\SurveiController as MasyarakatSurveiController;
 
-// Super Admin
-use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardApi;
+// ==========================
+// API SUPER ADMIN
+// ==========================
+use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
@@ -21,27 +26,28 @@ use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
 | API MASYARAKAT
 |--------------------------------------------------------------------------
 */
-Route::get('/dashboard', [DashboardController::class, 'index']);
-Route::post('/responden', [RespondenController::class, 'store']);
-Route::get('/instansi', [InstansiController::class, 'index']);
-Route::get('/pertanyaan', [PertanyaanController::class, 'index']);
-Route::get('/layanan/{id_instansi}', [LayananController::class, 'byInstansi']);
-Route::post('/survei/submit', [SurveiController::class, 'submit']);
+Route::get('/dashboard', [MasyarakatDashboardController::class, 'index']);
+Route::post('/responden', [MasyarakatRespondenController::class, 'store']);
+Route::get('/instansi', [MasyarakatInstansiController::class, 'index']);
+Route::get('/pertanyaan', [MasyarakatPertanyaanController::class, 'index']);
+Route::get('/layanan/{id_instansi}', [MasyarakatLayananController::class, 'byInstansi']);
+Route::post('/survei/submit', [MasyarakatSurveiController::class, 'submit']);
 
 /*
 |--------------------------------------------------------------------------
-| API SUPER ADMIN (DUMMY)  ✅ FIX 401
+| API SUPER ADMIN (DUMMY AUTH)
 |--------------------------------------------------------------------------
-| URL: /api/super-admin/dashboard
+| NOTE:
+| - routes/api.php default-nya stateless (tidak pakai session)
+| - tapi kalau middleware dummy kamu butuh session, tambahkan 'web'
+|   seperti di bawah ini.
 */
-Route::middleware('dummy:super_admin')
-    ->get('/super-admin/dashboard', [SuperAdminDashboardApi::class, 'index']);
-
-   Route::middleware(['web', 'dummy:super_admin'])
+Route::middleware(['web', 'dummy:super_admin'])
     ->prefix('super-admin')
     ->group(function () {
 
-        Route::get('/dashboard', [SuperAdminDashboardApi::class, 'index']);
+        // ===== DASHBOARD =====
+        Route::get('/dashboard', [SuperAdminDashboardController::class, 'index']);
 
         // ===== INSTANSI =====
         Route::get('/instansi', [InstansiControllerSA::class, 'index']);
@@ -61,18 +67,27 @@ Route::middleware('dummy:super_admin')
         Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
         Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
         Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
-
     });
 
 /*
 |--------------------------------------------------------------------------
-| DEBUG
+| DEBUG (DEV ONLY)
 |--------------------------------------------------------------------------
+| Sesuaikan nama tabel jika berbeda.
+| Kalau migrasi kamu pakai "tabel_survei" dll, ganti di sini.
 */
 Route::get('/debug-db', function () {
-    return [
-        'survei' => DB::table('survei')->count(),
-        'responden' => DB::table('responden')->count(),
-        'instansi' => DB::table('instansi')->count(),
-    ];
+    try {
+        return [
+            'survei'     => DB::table('tabel_survei')->count(),
+            'responden'  => DB::table('tabel_responden')->count(),
+            'instansi'   => DB::table('tabel_instansi')->count(),
+        ];
+    } catch (\Throwable $e) {
+        return response()->json([
+            'error' => true,
+            'message' => 'Nama tabel debug tidak sesuai. Sesuaikan dengan DB kamu.',
+            'detail' => $e->getMessage(),
+        ], 500);
+    }
 });
