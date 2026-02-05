@@ -226,12 +226,12 @@
     }[s]));
   }
 
-  function humanDate(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-  }
+ function humanDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('id-ID', { dateStyle: 'medium' }); // hanya tanggal
+}
 
   async function loadQuestions() {
     try {
