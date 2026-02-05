@@ -10,8 +10,8 @@ class PertanyaanController extends Controller
     public function index()
     {
         $data = DB::table('pertanyaan')
-            ->orderBy('id_kategori')
-            ->orderBy('id_pertanyaan')
+            ->orderBy('urutan', 'asc')
+            ->orderBy('id_pertanyaan', 'asc')
             ->get()
             ->map(function($q){
                 return [
