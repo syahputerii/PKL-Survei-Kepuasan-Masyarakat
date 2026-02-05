@@ -123,135 +123,140 @@
 
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // ====== BINTANG KEPUASAN KESELURUHAN ======
-        const starContainer = document.getElementById('overallRatingStars');
-        const stars         = starContainer ? starContainer.querySelectorAll('.star') : [];
-        const ratingInput   = document.getElementById('overallRatingInput');
-        const overallError  = document.getElementById('overallError');
+document.addEventListener('DOMContentLoaded', function () {
+  // ====== BINTANG KEPUASAN KESELURUHAN ======
+  const starContainer = document.getElementById('overallRatingStars');
+  const stars = starContainer ? starContainer.querySelectorAll('.star') : [];
+  const ratingInput = document.getElementById('overallRatingInput');
+  const overallError = document.getElementById('overallError');
 
-        function setOverallRating(value) {
-            stars.forEach(star => {
-                const v = Number(star.dataset.value);
-                star.classList.toggle('active', v <= value);
-            });
-            if (ratingInput) {
-                ratingInput.value = value;
-            }
-        }
-
-        stars.forEach(star => {
-            star.addEventListener('click', function () {
-                const value = Number(this.dataset.value);
-                setOverallRating(value);
-                if (overallError) {
-                    overallError.classList.add('d-none');
-                }
-            });
-        });
-
-        // ====== COUNTER KARAKTER KRITIK & SARAN ======
-        const maxChars       = 500;
-        const kritik         = document.getElementById('kritik');
-        const saran          = document.getElementById('saran');
-        const kritikCounter  = document.getElementById('kritikCounter');
-        const saranCounter   = document.getElementById('saranCounter');
-
-        function updateCounter(textarea, counterEl, label) {
-            if (!textarea || !counterEl) return;
-            let val = textarea.value || '';
-            if (val.length > maxChars) {
-                val = val.substring(0, maxChars);
-                textarea.value = val;
-            }
-            counterEl.textContent = `${label} ${val.length}/${maxChars} karakter`;
-        }
-
-        if (kritik && kritikCounter) {
-            kritik.addEventListener('input', function () {
-                updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
-            });
-            updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
-        }
-
-        if (saran && saranCounter) {
-            saran.addEventListener('input', function () {
-                updateCounter(saran, saranCounter, 'Saran bersifat opsional');
-            });
-            updateCounter(saran, saranCounter, 'Saran bersifat opsional');
-        }
-
-        // ====== TOMBOL KIRIM + VALIDASI + MODAL ======
-        const btnKirim    = document.getElementById('btnKirimSurvei');
-        const modalEl     = document.getElementById('successModal');
-        const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl) : null;
-
-        if (btnKirim) {
-            btnKirim.addEventListener('click', function () {
-                const ratingValue = Number(ratingInput ? ratingInput.value : 0);
-
-                // validasi kepuasan keseluruhan wajib diisi
-                if (!ratingValue) {
-                    if (overallError) {
-                        overallError.classList.remove('d-none');
-                    }
-                    if (starContainer) {
-                        starContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                    return;
-                }
-
-                // TODO: di sini nanti bisa form.submit() atau AJAX ke backend
-                // untuk sekarang hanya tampilkan popup sukses
-                btnKirim.addEventListener('click', async function () {
-
-                    const ratingValue = Number(ratingInput.value);
-                    if (!ratingValue) {
-                        overallError.classList.remove('d-none');
-                        return;
-                    }
-
-                    const jawaban = JSON.parse(sessionStorage.getItem('jawaban') || '[]');
-                    const idLayanan = sessionStorage.getItem('id_layanan');
-                    const idInstansi = sessionStorage.getItem('id_instansi');
-                    const idResponden = sessionStorage.getItem('id_responden');
-
-                    const payload = {
-                        id_responden: idResponden,
-                        id_instansi: idInstansi,
-                        id_layanan: idLayanan,
-                        ikm: ratingValue,
-                        kritik: document.getElementById('kritik').value,
-                        saran: document.getElementById('saran').value,
-                        jawaban: jawaban
-                    };
-
-                    const res = await fetch('/api/survei/submit', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                        },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const json = await res.json();
-
-                    if (json.success) {
-                        sessionStorage.clear();
-                        bootstrapModal.show();
-                    } else {
-                        alert('Gagal mengirim survei');
-                    }
-
-                });
-
-                
-                if (bootstrapModal) {
-                    bootstrapModal.show();
-                }
-            });
-        }
+  function setOverallRating(value) {
+    stars.forEach(star => {
+      const v = Number(star.dataset.value);
+      star.classList.toggle('active', v <= value);
     });
+    ratingInput.value = value;
+  }
+
+  stars.forEach(star => {
+    star.addEventListener('click', function () {
+      const value = Number(this.dataset.value);
+      setOverallRating(value);
+      overallError.classList.add('d-none');
+    });
+  });
+
+  // ====== COUNTER ======
+  const maxChars = 500;
+  const kritik = document.getElementById('kritik');
+  const saran = document.getElementById('saran');
+  const kritikCounter = document.getElementById('kritikCounter');
+  const saranCounter = document.getElementById('saranCounter');
+
+  function updateCounter(textarea, counterEl, label) {
+    if (!textarea || !counterEl) return;
+    let val = textarea.value || '';
+    if (val.length > maxChars) {
+      val = val.substring(0, maxChars);
+      textarea.value = val;
+    }
+    counterEl.textContent = `${label} ${val.length}/${maxChars} karakter`;
+  }
+
+  kritik?.addEventListener('input', () => updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional'));
+  saran?.addEventListener('input', () => updateCounter(saran, saranCounter, 'Saran bersifat opsional'));
+  updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
+  updateCounter(saran, saranCounter, 'Saran bersifat opsional');
+
+  // ====== SUBMIT ======
+  const btnKirim = document.getElementById('btnKirimSurvei');
+  const modalEl = document.getElementById('successModal');
+  const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+  function getCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.content : null;
+  }
+
+  btnKirim?.addEventListener('click', async function () {
+    const ratingValue = Number(ratingInput.value || 0);
+
+    // validasi rating wajib
+    if (!ratingValue) {
+      overallError.classList.remove('d-none');
+      starContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // ambil data dari sessionStorage
+    const jawaban = JSON.parse(sessionStorage.getItem('jawaban') || '[]');
+
+    const idLayanan = Number(sessionStorage.getItem('id_layanan'));
+    const idInstansi = Number(sessionStorage.getItem('id_instansi'));
+    const idResponden = Number(sessionStorage.getItem('id_responden'));
+
+    if (!idResponden || !idInstansi || !idLayanan) {
+      alert('Data responden/instansi/layanan tidak ditemukan. Ulangi dari awal.');
+      return;
+    }
+
+    if (!Array.isArray(jawaban) || jawaban.length === 0) {
+      alert('Jawaban kosong. Ulangi dari halaman survei.');
+      return;
+    }
+
+    // payload HARUS sesuai validasi backend
+    const payload = {
+      id_responden: idResponden,
+      id_instansi: idInstansi,
+      id_layanan: idLayanan,
+      ikm_keseluruhan: ratingValue,   // ✅ FIX: sebelumnya "ikm"
+      kritik: kritik?.value || null,
+      saran: saran?.value || null,
+      jawaban: jawaban
+    };
+
+    // disable tombol biar tidak double submit
+    btnKirim.disabled = true;
+    btnKirim.textContent = 'Mengirim...';
+
+    try {
+      const res = await fetch('/api/survei/submit', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          ...(getCsrfToken() ? { 'X-CSRF-TOKEN': getCsrfToken() } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const json = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        // tampilkan pesan validasi kalau 422
+        if (res.status === 422 && json?.errors) {
+          const msg = Object.values(json.errors).flat().join('\n');
+          alert(msg);
+          return;
+        }
+        alert(json?.message || 'Gagal mengirim survei.');
+        console.log('Response error:', json);
+        return;
+      }
+
+      // sukses
+      sessionStorage.clear();
+      bootstrapModal?.show();
+
+    } catch (err) {
+      console.error(err);
+      alert('Terjadi kesalahan jaringan/server.');
+    } finally {
+      btnKirim.disabled = false;
+      btnKirim.textContent = 'Kirim Survei';
+    }
+  });
+});
 </script>
 @endsection
