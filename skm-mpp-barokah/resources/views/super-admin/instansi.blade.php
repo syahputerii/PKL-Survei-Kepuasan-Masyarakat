@@ -92,11 +92,6 @@
                                aria-label="Cari instansi">
                     </div>
                 </form>
-
-                <button class="btn btn-light btn-sm btn-elev" type="button">
-                    <i class="bi bi-funnel me-1"></i>
-                    Filter
-                </button>
             </div>
         </div>
     </div>
