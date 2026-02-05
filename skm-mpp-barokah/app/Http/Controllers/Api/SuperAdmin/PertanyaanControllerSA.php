@@ -22,6 +22,7 @@ class PertanyaanControllerSA extends Controller
                 'p.teks_pertanyaan',
                 'p.jenis_jawaban',
                 'p.id_kategori',
+                'p.urutan',        // ✅ ambil kolom urutan
                 'p.created_at',
                 'p.updated_at',
                 'k.nama_kategori',
@@ -35,13 +36,13 @@ class PertanyaanControllerSA extends Controller
             });
         }
 
-        $q->orderBy('p.created_at', 'asc')
-  ->orderBy('p.id_pertanyaan', 'asc'); 
+        // ✅ urutkan berdasarkan urutan (drag-drop)
+        $q->orderBy('p.urutan', 'asc')
+          ->orderBy('p.id_pertanyaan', 'asc');
 
         $paginator = $q->paginate($perPage);
         $lastUpdated = DB::table('pertanyaan')->max('updated_at');
 
-        // IMPORTANT: mapping agar cocok dengan JS kamu: item.id, item.text, item.category, item.answer_type_label
         $data = collect($paginator->items())->map(function ($row) {
             return [
                 'id' => $row->id_pertanyaan,
@@ -79,6 +80,7 @@ class PertanyaanControllerSA extends Controller
                 'p.teks_pertanyaan',
                 'p.jenis_jawaban',
                 'p.id_kategori',
+                'p.urutan',        // ✅ optional: ambil urutan juga
                 'p.created_at',
                 'p.updated_at',
                 'k.nama_kategori',
@@ -121,7 +123,6 @@ class PertanyaanControllerSA extends Controller
             'jenis_jawaban'   => ['required', 'string', Rule::in(['skala_1_5', 'isian_singkat', 'pilihan_ganda'])],
         ]);
 
-        // cari kategori by nama
         $kategori = DB::table('kategori_pertanyaan')
             ->whereRaw('LOWER(nama_kategori) = ?', [strtolower($validated['kategori'])])
             ->first();
@@ -136,11 +137,15 @@ class PertanyaanControllerSA extends Controller
             $idKategori = $kategori->id_kategori;
         }
 
-        // insert pertanyaan (sesuai kolom DB kamu)
+        // ✅ urutan otomatis: taruh di paling bawah
+        $nextUrutan = (int) DB::table('pertanyaan')->max('urutan');
+        $nextUrutan = $nextUrutan + 1;
+
         $idPertanyaan = DB::table('pertanyaan')->insertGetId([
             'teks_pertanyaan' => $validated['teks_pertanyaan'],
             'id_kategori'     => $idKategori,
             'jenis_jawaban'   => $validated['jenis_jawaban'],
+            'urutan'          => $nextUrutan,  // ✅ simpan urutan
             'created_at'      => now(),
             'updated_at'      => now(),
         ]);
@@ -194,6 +199,31 @@ class PertanyaanControllerSA extends Controller
         if (!$deleted) return response()->json(['message' => 'Data tidak ditemukan.'], 404);
 
         return response()->json(['message' => 'Pertanyaan berhasil dihapus.']);
+    }
+
+    // ✅ endpoint untuk simpan urutan drag-drop
+    public function reorder(Request $request)
+    {
+        $items = $request->input('order', []);
+
+        if (!is_array($items)) {
+            return response()->json(['success' => false, 'message' => 'Format data tidak valid.'], 422);
+        }
+
+        DB::transaction(function () use ($items) {
+            foreach ($items as $it) {
+                if (!isset($it['id_pertanyaan'], $it['urutan'])) continue;
+
+                DB::table('pertanyaan')
+                    ->where('id_pertanyaan', $it['id_pertanyaan'])
+                    ->update([
+                        'urutan' => (int) $it['urutan'],
+                        'updated_at' => now(),
+                    ]);
+            }
+        });
+
+        return response()->json(['success' => true]);
     }
 
     private function labelJenisJawaban(?string $v): string

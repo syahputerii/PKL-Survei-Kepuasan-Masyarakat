@@ -14,13 +14,6 @@
         </div>
 
         <div class="d-flex gap-2">
-            <a href="#"
-               class="btn btn-light btn-sm btn-elev"
-               role="button">
-                <i class="bi bi-eye me-1"></i>
-                Pratinjau
-            </a>
-
             <button class="btn btn-primary-main btn-sm btn-elev"
                     type="button"
                     data-bs-toggle="modal"
@@ -61,6 +54,9 @@
         <table class="table table-modern align-middle mb-0">
             <thead>
             <tr>
+                {{-- ✅ kolom drag handle --}}
+                <th style="width:40px;"></th>
+
                 <th class="col-no">No</th>
                 <th>Pertanyaan</th>
                 <th class="col-meta">Kategori</th>
@@ -69,10 +65,10 @@
             </tr>
             </thead>
 
-            {{-- ✅ tbody akan diisi dari API --}}
+            {{-- ✅ tbody tetap diisi dari API --}}
             <tbody id="qaTableBody">
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-4">
+                    <td colspan="6" class="text-center text-muted py-4">
                         Memuat data...
                     </td>
                 </tr>
@@ -96,40 +92,39 @@
 
             <div class="modal-body pt-3">
                 <form id="formTambahPertanyaan">
-  <div class="mb-3">
-      <label class="form-label fw-semibold">Teks Pertanyaan</label>
-      <textarea id="inpTeksPertanyaan"
-                class="form-control form-control-modern"
-                rows="3"
-                maxlength="250"
-                placeholder="Contoh: Bagaimana pendapat Anda mengenai kecepatan pelayanan?"
-                required></textarea>
-      <div class="form-text">Maksimal 250 karakter. Hindari istilah teknis yang sulit dipahami.</div>
-  </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Teks Pertanyaan</label>
+                        <textarea id="inpTeksPertanyaan"
+                                  class="form-control form-control-modern"
+                                  rows="3"
+                                  maxlength="250"
+                                  placeholder="Contoh: Bagaimana pendapat Anda mengenai kecepatan pelayanan?"
+                                  required></textarea>
+                        <div class="form-text">Maksimal 250 karakter. Hindari istilah teknis yang sulit dipahami.</div>
+                    </div>
 
-  <div class="row g-3">
-      <div class="col-md-6">
-          <label class="form-label fw-semibold">Kategori</label>
-          <input id="inpKategori"
-                 type="text"
-                 class="form-control form-control-modern"
-                 placeholder="Contoh: Waktu Pelayanan"
-                 required>
-          <div class="form-text">Gunakan kategori konsisten agar mudah dikelompokkan.</div>
-      </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kategori</label>
+                            <input id="inpKategori"
+                                   type="text"
+                                   class="form-control form-control-modern"
+                                   placeholder="Contoh: Waktu Pelayanan"
+                                   required>
+                            <div class="form-text">Gunakan kategori konsisten agar mudah dikelompokkan.</div>
+                        </div>
 
-      <div class="col-md-6">
-          <label class="form-label fw-semibold">Jenis Jawaban</label>
-          <select id="inpJenisJawaban" class="form-select form-control-modern" required>
-              <option value="skala_1_5">Skala 1–5</option>
-              <option value="isian_singkat">Isian singkat</option>
-              <option value="pilihan_ganda">Pilihan ganda</option>
-          </select>
-          <div class="form-text">Pilih jenis jawaban sesuai tujuan pertanyaan.</div>
-      </div>
-  </div>
-</form>
-
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Jenis Jawaban</label>
+                            <select id="inpJenisJawaban" class="form-select form-control-modern" required>
+                                <option value="skala_1_5">Skala 1–5</option>
+                                <option value="isian_singkat">Isian singkat</option>
+                                <option value="pilihan_ganda">Pilihan ganda</option>
+                            </select>
+                            <div class="form-text">Pilih jenis jawaban sesuai tujuan pertanyaan.</div>
+                        </div>
+                    </div>
+                </form>
             </div>
 
             <div class="modal-footer border-0">
@@ -154,27 +149,27 @@
 
             <div class="modal-body pt-3">
                 <form id="formEditPertanyaan">
-  <div class="mb-3">
-    <label class="form-label fw-semibold">Teks Pertanyaan</label>
-    <textarea id="editTeksPertanyaan" class="form-control form-control-modern" rows="3" maxlength="250" required></textarea>
-  </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Teks Pertanyaan</label>
+                        <textarea id="editTeksPertanyaan" class="form-control form-control-modern" rows="3" maxlength="250" required></textarea>
+                    </div>
 
-  <div class="row g-3">
-    <div class="col-md-6">
-      <label class="form-label fw-semibold">Kategori</label>
-      <input id="editKategori" type="text" class="form-control form-control-modern" required>
-    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kategori</label>
+                            <input id="editKategori" type="text" class="form-control form-control-modern" required>
+                        </div>
 
-    <div class="col-md-6">
-      <label class="form-label fw-semibold">Jenis Jawaban</label>
-      <select id="editJenisJawaban" class="form-select form-control-modern" required>
-        <option value="skala_1_5">Skala 1–5</option>
-        <option value="isian_singkat">Isian singkat</option>
-        <option value="pilihan_ganda">Pilihan ganda</option>
-      </select>
-    </div>
-  </div>
-</form>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Jenis Jawaban</label>
+                            <select id="editJenisJawaban" class="form-select form-control-modern" required>
+                                <option value="skala_1_5">Skala 1–5</option>
+                                <option value="isian_singkat">Isian singkat</option>
+                                <option value="pilihan_ganda">Pilihan ganda</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
             </div>
 
             <div class="modal-footer border-0">
@@ -204,8 +199,8 @@
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                 <button id="btnConfirmHapusPertanyaan" type="button" class="btn btn-danger btn-elev">
-  <i class="bi bi-trash3 me-1"></i> Hapus
-</button>
+                    <i class="bi bi-trash3 me-1"></i> Hapus
+                </button>
             </div>
         </div>
     </div>
@@ -213,6 +208,9 @@
 @endsection
 
 @push('scripts')
+{{-- ✅ SortableJS untuk drag-drop --}}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
 <script>
 (function () {
   const tbody = document.getElementById('qaTableBody');
@@ -226,16 +224,69 @@
     }[s]));
   }
 
- function humanDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('id-ID', { dateStyle: 'medium' }); // hanya tanggal
-}
+  function humanDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('id-ID', { dateStyle: 'medium' });
+  }
+
+  function getCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : null;
+  }
+
+  // ✅ init drag-drop sekali (tabel diisi ulang, tapi sortable cukup sekali)
+  let sortableInited = false;
+  function initSortable() {
+    const search = (searchInput?.value || '').trim();
+    if (search) return; // saat search, drag tidak dipakai (biar aman)
+
+    if (sortableInited) return;
+    sortableInited = true;
+
+    new Sortable(tbody, {
+      handle: '.drag-handle',
+      animation: 150,
+      onEnd: async function () {
+        // ambil urutan terbaru
+        const order = [...tbody.querySelectorAll('tr')]
+          .filter(tr => tr.dataset.id)
+          .map((tr, index) => ({
+            id_pertanyaan: tr.dataset.id,
+            urutan: index + 1
+          }));
+
+        // kirim ke server
+        const res = await fetch('/api/super-admin/pertanyaan/reorder', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            ...(getCsrfToken() ? { 'X-CSRF-TOKEN': getCsrfToken() } : {})
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({ order })
+        });
+
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          alert(json.message || 'Gagal menyimpan urutan');
+          return;
+        }
+
+        // update nomor tampilan (No) setelah drag
+        [...tbody.querySelectorAll('tr')].forEach((tr, idx) => {
+          const noCell = tr.querySelector('[data-no]');
+          if (noCell) noCell.textContent = idx + 1;
+        });
+      }
+    });
+  }
 
   async function loadQuestions() {
     try {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Memuat data...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Memuat data...</td></tr>`;
 
       const search = (searchInput?.value || '').trim();
       const url = new URL('/api/super-admin/pertanyaan', window.location.origin);
@@ -252,7 +303,7 @@
 
       const rows = (json?.data ?? []);
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Belum ada pertanyaan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pertanyaan.</td></tr>`;
         return;
       }
 
@@ -264,7 +315,9 @@
 
         return `
           <tr data-id="${item.id}">
-            <td class="text-muted fw-semibold">${no}</td>
+            <td class="drag-handle text-muted" style="cursor:grab; user-select:none;">☰</td>
+
+            <td class="text-muted fw-semibold" data-no>${no}</td>
 
             <td>
               <div class="fw-semibold text-dark">${text}</div>
@@ -320,9 +373,12 @@
         `;
       }).join('');
 
+      // ✅ aktifkan sortable (setelah tabel terisi)
+      initSortable();
+
     } catch (e) {
       console.error(e);
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">Gagal memuat data.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">Gagal memuat data.</td></tr>`;
       totalEl.textContent = '—';
       lastUpdatedEl.textContent = '—';
     }
@@ -340,6 +396,7 @@
 })();
 </script>
 
+{{-- ✅ Script edit/hapus (tetap seperti yang kamu punya) --}}
 <script>
 (function () {
   let selectedId = null; // id pertanyaan yang sedang dipilih (edit/hapus)
@@ -382,24 +439,17 @@
     return data;
   }
 
-  // =============================
-  // 1) Klik Edit / Hapus dari tabel
-  // =============================
   document.addEventListener('click', async (e) => {
     const btnEdit = e.target.closest('.js-edit');
     const btnDel = e.target.closest('.js-delete');
 
-    // EDIT
     if (btnEdit) {
       selectedId = btnEdit.dataset.id;
 
       try {
-        // Ambil detail pertanyaan
         const json = await fetchJson(`/api/super-admin/pertanyaan/${selectedId}`, { method: 'GET' });
         const d = json.data;
 
-        // Isi form edit (sesuaikan dengan response API super-admin yang sekarang)
-        // d.text, d.category, d.answer_type
         editTeks.value = d.text ?? '';
         editKategori.value = d.category ?? '';
         editJenis.value = d.answer_type ?? 'skala_1_5';
@@ -409,21 +459,16 @@
         alert(err.message || 'Gagal mengambil data edit.');
         selectedId = null;
 
-        // kalau modal kebuka, tutup
         const m = bootstrap.Modal.getInstance(modalEditEl);
         if (m) m.hide();
       }
     }
 
-    // HAPUS
     if (btnDel) {
       selectedId = btnDel.dataset.id;
     }
   });
 
-  // =============================
-  // 2) Simpan perubahan (PUT)
-  // =============================
   if (btnUpdate) {
     btnUpdate.addEventListener('click', async () => {
       if (!selectedId) return alert('ID pertanyaan tidak ditemukan.');
@@ -445,7 +490,6 @@
           body: JSON.stringify({ teks_pertanyaan, kategori, jenis_jawaban })
         });
 
-        // tutup modal edit
         const m = bootstrap.Modal.getInstance(modalEditEl);
         if (m) m.hide();
 
@@ -460,9 +504,6 @@
     });
   }
 
-  // =============================
-  // 3) Konfirmasi hapus (DELETE)
-  // =============================
   if (btnDeleteConfirm) {
     btnDeleteConfirm.addEventListener('click', async () => {
       if (!selectedId) return alert('ID pertanyaan tidak ditemukan.');
@@ -490,6 +531,8 @@
   }
 })();
 </script>
+
+{{-- ✅ Script tambah (tetap seperti yang kamu punya) --}}
 <script>
 (function () {
   const btnSave = document.getElementById('btnSimpanPertanyaan');
@@ -539,16 +582,13 @@
         throw new Error(data?.message || 'Gagal menyimpan pertanyaan.');
       }
 
-      // reset input
       inpTeks.value = '';
       inpKategori.value = '';
       inpJenis.value = 'skala_1_5';
 
-      // tutup modal
       const bsModal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
       bsModal.hide();
 
-      // refresh tabel paling gampang (reload)
       window.location.reload();
 
     } catch (e) {
@@ -565,5 +605,4 @@
   }
 })();
 </script>
-
 @endpush

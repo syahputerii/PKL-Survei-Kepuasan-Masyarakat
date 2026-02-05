@@ -8,19 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class PertanyaanController extends Controller
 {
-    private string $table = 'pertanyaan_kuesioner'; // <-- ganti jika beda
+    private string $table = 'pertanyaan_kuesioner'; 
 
-    /**
-     * GET /api/super-admin/pertanyaan
-     * Query:
-     * - q=keyword
-     * - kategori=Pelayanan
-     * - jenis=skala_1_5|teks|ya_tidak (sesuaikan)
-     * - publik=1|0
-     * - sort=urutan|updated_at (default urutan)
-     * - order=asc|desc (default asc)
-     * - per_page=10 (default 10)
-     */
+    
     public function index(Request $request)
     {
         $q        = trim((string) $request->query('q', ''));
@@ -86,15 +76,7 @@ class PertanyaanController extends Controller
         ]);
     }
 
-    /**
-     * POST /api/super-admin/pertanyaan
-     * Body:
-     * - pertanyaan (string)
-     * - kategori (string)
-     * - jenis_jawaban (string)
-     * - is_public (bool, optional)
-     * - urutan (int, optional)
-     */
+
     public function store(Request $request)
     {
         $validated = $request->validate([

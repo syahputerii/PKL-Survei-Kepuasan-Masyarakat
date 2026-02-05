@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboa
 use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA; // <-- TAMBAHAN
 
 /*
 |--------------------------------------------------------------------------
@@ -37,7 +38,6 @@ Route::post('/survei/submit', [MasyarakatSurveiController::class, 'submit']);
 |--------------------------------------------------------------------------
 | API SUPER ADMIN (DUMMY AUTH via SESSION)
 |--------------------------------------------------------------------------
-
 */
 Route::middleware(['web', 'dummy:super_admin'])
     ->prefix('super-admin')
@@ -65,16 +65,23 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
         Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
 
-        // opsional (kalau controller kamu menyediakan method ini)
         Route::patch('/pertanyaan/{id}/toggle-public', [PertanyaanControllerSA::class, 'togglePublic']);
         Route::post('/pertanyaan/reorder', [PertanyaanControllerSA::class, 'reorder']);
+
+        // ===== PENGGUNA / ADMIN INSTANSI =====
+        Route::get('/pengguna', [PenggunaControllerSA::class, 'index']);
+        Route::get('/pengguna/{id}', [PenggunaControllerSA::class, 'show']);
+        Route::post('/pengguna', [PenggunaControllerSA::class, 'store']);
+        Route::put('/pengguna/{id}', [PenggunaControllerSA::class, 'update']);
+        Route::delete('/pengguna/{id}', [PenggunaControllerSA::class, 'destroy']);
+        Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
+        Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
     });
 
 /*
 |--------------------------------------------------------------------------
 | DEBUG (DEV ONLY)
 |--------------------------------------------------------------------------
-|
 */
 Route::get('/debug-db', function () {
     try {
