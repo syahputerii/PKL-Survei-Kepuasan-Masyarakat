@@ -6,7 +6,6 @@
 
 @section('content')
 @php
-
     // helper inisial avatar
     function initials($text) {
         $words = preg_split('/\s+/', trim($text));
@@ -17,7 +16,35 @@
     }
 @endphp
 
-{{-- PAGE HEADER (konsisten dengan pertanyaan.blade) --}}
+{{-- =========================
+   FIX CSS (langsung di halaman)
+   - Card rounded bawah ikut (overflow-hidden)
+   - Kolom pertama & terakhir tidak mepet (aksi tidak kepotong)
+========================= --}}
+<style>
+/* Biar isi card mengikuti rounded (bawah tidak runcing) */
+.card.rounded-4.overflow-hidden{
+    border-radius: 1rem !important;
+}
+
+/* Biar tombol 3 titik (kolom aksi) tidak kepotong karena mepet kanan */
+.table-modern th:first-child,
+.table-modern td:first-child {
+  padding-left: 1.25rem !important;
+}
+
+.table-modern th:last-child,
+.table-modern td:last-child {
+  padding-right: 1.25rem !important;
+}
+
+/* Optional: bikin tombol aksi tidak terlalu mepet */
+.table-modern .btn-icon{
+  border-radius: .75rem;
+}
+</style>
+
+{{-- PAGE HEADER --}}
 <div class="page-header mb-3">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
@@ -37,7 +64,8 @@
     </div>
 </div>
 
-<div class="card card-elev border-0 rounded-4">
+{{-- ✅ FIX: tambahkan overflow-hidden agar sudut bawah rounded --}}
+<div class="card card-elev border-0 rounded-4 overflow-hidden">
     <div class="card-body pb-0">
         {{-- Toolbar --}}
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
@@ -74,7 +102,8 @@
     </div>
 
     {{-- Table --}}
-    <div class="table-responsive" style="overflow: visible;">
+    {{-- ✅ FIX: hilangkan style overflow: visible; --}}
+    <div class="table-responsive">
         <table class="table table-modern align-middle mb-0">
             <thead>
             <tr>
@@ -203,7 +232,6 @@
 </div>
 </div>
 
-
 {{-- MODAL: Kelola Layanan --}}
 <div class="modal fade" id="modalKelolaLayanan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -233,7 +261,6 @@
 
             </div>
 
-
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
             </div>
@@ -258,7 +285,7 @@
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger btn-elev">
+                <button type="button" class="btn btn-danger btn-elev" id="btnConfirmHapusInstansi">
                     <i class="bi bi-trash3 me-1"></i>
                     Ya, Hapus
                 </button>
@@ -267,12 +294,75 @@
     </div>
 </div>
 
+{{-- MODAL: Notifikasi Sukses/Gagal (POPUP) --}}
+<div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-body text-center p-4">
+
+        <div id="notifIcon"
+             class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+             style="width:64px;height:64px;">
+          <i id="notifIconInner" class="bi" style="font-size:28px;"></i>
+        </div>
+
+        <h5 class="fw-bold mb-2" id="notifTitle">Berhasil</h5>
+        <p class="text-muted mb-3" id="notifMessage">Data berhasil diproses.</p>
+
+        <button type="button" class="btn btn-primary-main w-100" data-bs-dismiss="modal">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
 const API = "/api/super-admin/instansi";
 let currentInstansi = null;
 
+/* ======================================================
+   NOTIF MODAL (SUKSES / GAGAL)
+====================================================== */
+const modalNotifEl = document.getElementById("modalNotif");
+const notifTitle = document.getElementById("notifTitle");
+const notifMessage = document.getElementById("notifMessage");
+const notifIcon = document.getElementById("notifIcon");
+const notifIconInner = document.getElementById("notifIconInner");
+
+function showNotif(type, title, message) {
+    notifTitle.textContent = title || (type === 'success' ? 'Berhasil' : 'Gagal');
+    notifMessage.textContent = message || '';
+
+    if (type === 'success') {
+        notifIcon.style.background = "#E7F7EE";
+        notifIconInner.className = "bi bi-check-lg";
+        notifIconInner.style.color = "#198754";
+    } else {
+        notifIcon.style.background = "#FDECEC";
+        notifIconInner.className = "bi bi-x-lg";
+        notifIconInner.style.color = "#dc3545";
+    }
+
+    bootstrap.Modal.getOrCreateInstance(modalNotifEl).show();
+}
+
+/* ======================================================
+   ✅ FIX DROPDOWN: agar menu dropdown tidak ke-clip
+   meskipun card pakai overflow-hidden
+====================================================== */
+function reinitDropdowns(){
+  document.querySelectorAll('#instansiTableBody [data-bs-toggle="dropdown"]').forEach(btn=>{
+    bootstrap.Dropdown.getOrCreateInstance(btn, {
+      boundary: 'viewport',
+      popperConfig: {
+        strategy: 'fixed'
+      }
+    });
+  });
+}
 
 /* ======================================================
    LOAD DATA INSTANSI
@@ -352,8 +442,8 @@ async function loadInstansi() {
     document.getElementById("aktifInstansi").innerText = aktif;
 
     attachEvents();
+    reinitDropdowns(); // ✅ penting: dropdown tetap aman meski overflow-hidden
 }
-
 
 /* ======================================================
    EVENTS
@@ -367,9 +457,8 @@ function attachEvents(){
         .forEach(b => b.onclick = () => openLayanan(b.dataset.id));
 
     document.querySelectorAll(".btn-hapus")
-        .forEach(b => b.onclick = () => hapusInstansi(b.dataset.id));
+        .forEach(b => b.onclick = () => openHapusModal(b.dataset.id));
 }
-
 
 /* ======================================================
    TAMBAH INSTANSI
@@ -379,24 +468,31 @@ document.getElementById("formTambahInstansi")
 
     e.preventDefault();
 
-    await fetch(API,{
-        method:"POST",
-        body:new FormData(this),
-        headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
-    });
+    try {
+        const res = await fetch(API,{
+            method:"POST",
+            body:new FormData(this),
+            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+        });
 
-    this.reset();
+        if(!res.ok) throw new Error("Gagal menyimpan instansi.");
 
-    bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("modalTambahInstansi")
-    ).hide();
+        this.reset();
 
-    loadInstansi();
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalTambahInstansi")
+        ).hide();
+
+        loadInstansi();
+        showNotif("success", "Berhasil Disimpan", "Instansi berhasil ditambahkan.");
+    } catch (err) {
+        console.error(err);
+        showNotif("error", "Gagal", err.message || "Terjadi kesalahan saat menyimpan.");
+    }
 });
 
-
 /* ======================================================
-   EDIT INSTANSI (🔥 FIXED TOTAL)
+   EDIT INSTANSI
 ====================================================== */
 async function openEdit(id){
 
@@ -415,7 +511,6 @@ async function openEdit(id){
     ).show();
 }
 
-
 document.getElementById("formEditInstansi")
 .addEventListener("submit", async function(e){
 
@@ -424,37 +519,64 @@ document.getElementById("formEditInstansi")
     const id = edit_id.value;
 
     const fd = new FormData(this);
-    fd.append("_method","PUT"); // 🔥 WAJIB utk Laravel
+    fd.append("_method","PUT");
 
-    await fetch(`${API}/${id}`,{
-        method:"POST", // 🔥 bukan PUT
-        body: fd,
-        headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
-    });
+    try {
+        const res = await fetch(`${API}/${id}`,{
+            method:"POST",
+            body: fd,
+            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+        });
 
-    bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("modalEditInstansi")
-    ).hide();
+        if(!res.ok) throw new Error("Gagal memperbarui instansi.");
 
-    loadInstansi();
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalEditInstansi")
+        ).hide();
+
+        loadInstansi();
+        showNotif("success", "Berhasil Diperbarui", "Data instansi berhasil diperbarui.");
+    } catch (err) {
+        console.error(err);
+        showNotif("error", "Gagal", err.message || "Terjadi kesalahan saat update.");
+    }
 });
 
-
 /* ======================================================
-   DELETE
+   DELETE (Modal)
 ====================================================== */
-async function hapusInstansi(id){
+let deleteTargetId = null;
 
-    if(!confirm("Yakin hapus?")) return;
-
-    await fetch(`${API}/${id}`,{
-        method:"DELETE",
-        headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
-    });
-
-    loadInstansi();
+function openHapusModal(id){
+    deleteTargetId = id;
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("modalHapusInstansi")
+    ).show();
 }
 
+document.getElementById("btnConfirmHapusInstansi").addEventListener("click", async () => {
+    if(!deleteTargetId) return;
+
+    try {
+        const res = await fetch(`${API}/${deleteTargetId}`,{
+            method:"DELETE",
+            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+        });
+
+        if(!res.ok) throw new Error("Gagal menghapus instansi.");
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalHapusInstansi")
+        ).hide();
+
+        loadInstansi();
+        showNotif("success", "Berhasil Dihapus", "Instansi berhasil dihapus.");
+        deleteTargetId = null;
+    } catch (err) {
+        console.error(err);
+        showNotif("error", "Gagal", err.message || "Terjadi kesalahan saat hapus.");
+    }
+});
 
 /* ======================================================
    KELOLA LAYANAN
@@ -484,32 +606,46 @@ async function openLayanan(id){
     ).show();
 }
 
-
 btnTambahLayanan.onclick = async ()=>{
 
     if(!inputLayananBaru.value) return;
 
-    await fetch(`${API}/${currentInstansi}/layanan`,{
-        method:"POST",
-        headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" },
-        body:new URLSearchParams({ nama_layanan:inputLayananBaru.value })
-    });
+    try {
+        const res = await fetch(`${API}/${currentInstansi}/layanan`,{
+            method:"POST",
+            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" },
+            body:new URLSearchParams({ nama_layanan:inputLayananBaru.value })
+        });
 
-    inputLayananBaru.value="";
-    openLayanan(currentInstansi);
+        if(!res.ok) throw new Error("Gagal menambah layanan.");
+
+        inputLayananBaru.value="";
+        openLayanan(currentInstansi);
+
+        showNotif("success", "Berhasil", "Layanan berhasil ditambahkan.");
+    } catch (err) {
+        console.error(err);
+        showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    }
 };
-
 
 window.hapusLayanan = async function(id){
 
-    await fetch(`/api/super-admin/layanan/${id}`,{
-        method:"DELETE",
-        headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
-    });
+    try {
+        const res = await fetch(`/api/super-admin/layanan/${id}`,{
+            method:"DELETE",
+            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+        });
 
-    openLayanan(currentInstansi);
+        if(!res.ok) throw new Error("Gagal menghapus layanan.");
+
+        openLayanan(currentInstansi);
+        showNotif("success", "Berhasil", "Layanan berhasil dihapus.");
+    } catch (err) {
+        console.error(err);
+        showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    }
 };
-
 
 /* ======================================================
    INIT
@@ -518,6 +654,5 @@ loadInstansi();
 
 });
 </script>
-
 
 @endsection

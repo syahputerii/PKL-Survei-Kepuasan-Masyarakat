@@ -35,7 +35,8 @@ class PertanyaanControllerSA extends Controller
             });
         }
 
-        $q->orderByDesc('p.updated_at');
+        $q->orderBy('p.created_at', 'asc')
+  ->orderBy('p.id_pertanyaan', 'asc'); 
 
         $paginator = $q->paginate($perPage);
         $lastUpdated = DB::table('pertanyaan')->max('updated_at');
