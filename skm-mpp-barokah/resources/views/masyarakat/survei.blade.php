@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', async function(){
         json.data.forEach((q, index)=>{
             container.insertAdjacentHTML('beforeend', `
                 <div class="card card-hero survey-question-card">
-                    <div class="mb-2 fw-semibold">${index+1}. ${q.teks_pertanyaan}</div>
+                    <div class="mb-2 fw-semibold">${index+1}. ${q.teks}</div>
 
                     <div class="star-rating" data-id="${q.id_pertanyaan}">
                         ${[1,2,3,4,5].map(v=>`<span class="star" data-value="${v}">★</span>`).join('')}
