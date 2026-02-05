@@ -9,45 +9,48 @@ use Illuminate\Validation\Rule;
 
 class PertanyaanControllerSA extends Controller
 {
-    /**
-     * GET /api/super-admin/pertanyaan?search=...&per_page=10&page=1
-     */
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 10);
         $perPage = max(1, min(100, $perPage));
-
         $search = trim((string) $request->query('search', ''));
 
-        // ✅ SESUAIKAN NAMA TABEL & KOLOM DI SINI
-        // Jika tabel kamu bernama 'pertanyaan' dengan kolom:
-        // id, pertanyaan, kategori, jenis_jawaban, is_public, updated_at
-        $q = DB::table('pertanyaan');
+        $q = DB::table('pertanyaan as p')
+            ->leftJoin('kategori_pertanyaan as k', 'k.id_kategori', '=', 'p.id_kategori')
+            ->select([
+                'p.id_pertanyaan',
+                'p.teks_pertanyaan',
+                'p.jenis_jawaban',
+                'p.id_kategori',
+                'p.created_at',
+                'p.updated_at',
+                'k.nama_kategori',
+            ]);
 
         if ($search !== '') {
             $q->where(function ($sub) use ($search) {
-                $sub->where('pertanyaan', 'like', "%{$search}%")
-                    ->orWhere('kategori', 'like', "%{$search}%")
-                    ->orWhere('jenis_jawaban', 'like', "%{$search}%");
+                $sub->where('p.teks_pertanyaan', 'like', "%{$search}%")
+                    ->orWhere('k.nama_kategori', 'like', "%{$search}%")
+                    ->orWhere('p.jenis_jawaban', 'like', "%{$search}%");
             });
         }
 
-        $q->orderByDesc('updated_at');
+        $q->orderByDesc('p.updated_at');
 
         $paginator = $q->paginate($perPage);
-
         $lastUpdated = DB::table('pertanyaan')->max('updated_at');
 
+        // IMPORTANT: mapping agar cocok dengan JS kamu: item.id, item.text, item.category, item.answer_type_label
         $data = collect($paginator->items())->map(function ($row) {
             return [
-                'id' => $row->id,
-                'text' => $row->pertanyaan,
-                'category' => $row->kategori,
+                'id' => $row->id_pertanyaan,
+                'text' => $row->teks_pertanyaan,
+                'category' => $row->nama_kategori ?? '—',
                 'answer_type' => $row->jenis_jawaban,
                 'answer_type_label' => $this->labelJenisJawaban($row->jenis_jawaban),
-                'is_public' => (bool) ($row->is_public ?? true),
+                'is_public' => true,
+                'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
-                'created_at' => $row->created_at ?? null,
             ];
         })->values();
 
@@ -66,97 +69,128 @@ class PertanyaanControllerSA extends Controller
         ]);
     }
 
-    /**
-     * GET /api/super-admin/pertanyaan/{id}
-     */
     public function show($id)
     {
-        $row = DB::table('pertanyaan')->where('id', $id)->first();
+        $row = DB::table('pertanyaan as p')
+            ->leftJoin('kategori_pertanyaan as k', 'k.id_kategori', '=', 'p.id_kategori')
+            ->select([
+                'p.id_pertanyaan',
+                'p.teks_pertanyaan',
+                'p.jenis_jawaban',
+                'p.id_kategori',
+                'p.created_at',
+                'p.updated_at',
+                'k.nama_kategori',
+            ])
+            ->where('p.id_pertanyaan', $id)
+            ->first();
+
         if (!$row) {
             return response()->json(['message' => 'Data tidak ditemukan.'], 404);
         }
 
         return response()->json([
             'data' => [
-                'id' => $row->id,
-                'text' => $row->pertanyaan,
-                'category' => $row->kategori,
+                'id' => $row->id_pertanyaan,
+                'text' => $row->teks_pertanyaan,
+                'category' => $row->nama_kategori ?? '—',
                 'answer_type' => $row->jenis_jawaban,
                 'answer_type_label' => $this->labelJenisJawaban($row->jenis_jawaban),
-                'is_public' => (bool) ($row->is_public ?? true),
+                'is_public' => true,
+                'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
-                'created_at' => $row->created_at ?? null,
             ],
         ]);
     }
 
     /**
      * POST /api/super-admin/pertanyaan
+     * Body dari frontend:
+     * {
+     *   "teks_pertanyaan": "tes",
+     *   "kategori": "tes",
+     *   "jenis_jawaban": "skala_1_5"
+     * }
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'text' => ['required', 'string', 'max:250'],
-            'category' => ['required', 'string', 'max:100'],
-            'answer_type' => ['required', 'string', Rule::in(['skala_1_5', 'isian_singkat', 'pilihan_ganda'])],
-            'is_public' => ['nullable', 'boolean'],
+            'teks_pertanyaan' => ['required', 'string', 'max:250'],
+            'kategori'        => ['required', 'string', 'max:100'],
+            'jenis_jawaban'   => ['required', 'string', Rule::in(['skala_1_5', 'isian_singkat', 'pilihan_ganda'])],
         ]);
 
-        $id = DB::table('pertanyaan')->insertGetId([
-            'pertanyaan' => $validated['text'],
-            'kategori' => $validated['category'],
-            'jenis_jawaban' => $validated['answer_type'],
-            'is_public' => $validated['is_public'] ?? true,
-            'created_at' => now(),
-            'updated_at' => now(),
+        // cari kategori by nama
+        $kategori = DB::table('kategori_pertanyaan')
+            ->whereRaw('LOWER(nama_kategori) = ?', [strtolower($validated['kategori'])])
+            ->first();
+
+        if (!$kategori) {
+            $idKategori = DB::table('kategori_pertanyaan')->insertGetId([
+                'nama_kategori' => $validated['kategori'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } else {
+            $idKategori = $kategori->id_kategori;
+        }
+
+        // insert pertanyaan (sesuai kolom DB kamu)
+        $idPertanyaan = DB::table('pertanyaan')->insertGetId([
+            'teks_pertanyaan' => $validated['teks_pertanyaan'],
+            'id_kategori'     => $idKategori,
+            'jenis_jawaban'   => $validated['jenis_jawaban'],
+            'created_at'      => now(),
+            'updated_at'      => now(),
         ]);
 
         return response()->json([
             'message' => 'Pertanyaan berhasil dibuat.',
             'data' => [
-                'id' => $id,
+                'id' => $idPertanyaan,
             ],
         ], 201);
     }
 
-    /**
-     * PUT /api/super-admin/pertanyaan/{id}
-     */
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'text' => ['required', 'string', 'max:250'],
-            'category' => ['required', 'string', 'max:100'],
-            'answer_type' => ['required', 'string', Rule::in(['skala_1_5', 'isian_singkat', 'pilihan_ganda'])],
-            'is_public' => ['nullable', 'boolean'],
+            'teks_pertanyaan' => ['required', 'string', 'max:250'],
+            'kategori'        => ['required', 'string', 'max:100'],
+            'jenis_jawaban'   => ['required', 'string', Rule::in(['skala_1_5', 'isian_singkat', 'pilihan_ganda'])],
         ]);
 
-        $exists = DB::table('pertanyaan')->where('id', $id)->exists();
-        if (!$exists) {
-            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+        $exists = DB::table('pertanyaan')->where('id_pertanyaan', $id)->exists();
+        if (!$exists) return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+
+        $kategori = DB::table('kategori_pertanyaan')
+            ->whereRaw('LOWER(nama_kategori) = ?', [strtolower($validated['kategori'])])
+            ->first();
+
+        if (!$kategori) {
+            $idKategori = DB::table('kategori_pertanyaan')->insertGetId([
+                'nama_kategori' => $validated['kategori'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } else {
+            $idKategori = $kategori->id_kategori;
         }
 
-        DB::table('pertanyaan')->where('id', $id)->update([
-            'pertanyaan' => $validated['text'],
-            'kategori' => $validated['category'],
-            'jenis_jawaban' => $validated['answer_type'],
-            'is_public' => $validated['is_public'] ?? true,
-            'updated_at' => now(),
+        DB::table('pertanyaan')->where('id_pertanyaan', $id)->update([
+            'teks_pertanyaan' => $validated['teks_pertanyaan'],
+            'id_kategori'     => $idKategori,
+            'jenis_jawaban'   => $validated['jenis_jawaban'],
+            'updated_at'      => now(),
         ]);
 
         return response()->json(['message' => 'Pertanyaan berhasil diperbarui.']);
     }
 
-    /**
-     * DELETE /api/super-admin/pertanyaan/{id}
-     */
     public function destroy($id)
     {
-        $deleted = DB::table('pertanyaan')->where('id', $id)->delete();
-
-        if (!$deleted) {
-            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
-        }
+        $deleted = DB::table('pertanyaan')->where('id_pertanyaan', $id)->delete();
+        if (!$deleted) return response()->json(['message' => 'Data tidak ditemukan.'], 404);
 
         return response()->json(['message' => 'Pertanyaan berhasil dihapus.']);
     }

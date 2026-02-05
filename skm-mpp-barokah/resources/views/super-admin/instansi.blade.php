@@ -37,7 +37,7 @@
     </div>
 </div>
 
-<div class="card card-elev border-0 rounded-4 overflow-hidden">
+<div class="card card-elev border-0 rounded-4">
     <div class="card-body pb-0">
         {{-- Toolbar --}}
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">

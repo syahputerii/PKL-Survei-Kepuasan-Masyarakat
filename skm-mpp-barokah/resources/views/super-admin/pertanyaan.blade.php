@@ -95,41 +95,46 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Teks Pertanyaan</label>
-                        <textarea class="form-control form-control-modern"
-                                  rows="3"
-                                  maxlength="250"
-                                  placeholder="Contoh: Bagaimana pendapat Anda mengenai kecepatan pelayanan?"></textarea>
-                        <div class="form-text">Maksimal 250 karakter. Hindari istilah teknis yang sulit dipahami.</div>
-                    </div>
+                <form id="formTambahPertanyaan">
+  <div class="mb-3">
+      <label class="form-label fw-semibold">Teks Pertanyaan</label>
+      <textarea id="inpTeksPertanyaan"
+                class="form-control form-control-modern"
+                rows="3"
+                maxlength="250"
+                placeholder="Contoh: Bagaimana pendapat Anda mengenai kecepatan pelayanan?"
+                required></textarea>
+      <div class="form-text">Maksimal 250 karakter. Hindari istilah teknis yang sulit dipahami.</div>
+  </div>
 
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Kategori</label>
-                            <input type="text"
-                                   class="form-control form-control-modern"
-                                   placeholder="Contoh: Waktu Pelayanan">
-                            <div class="form-text">Gunakan kategori konsisten agar mudah dikelompokkan.</div>
-                        </div>
+  <div class="row g-3">
+      <div class="col-md-6">
+          <label class="form-label fw-semibold">Kategori</label>
+          <input id="inpKategori"
+                 type="text"
+                 class="form-control form-control-modern"
+                 placeholder="Contoh: Waktu Pelayanan"
+                 required>
+          <div class="form-text">Gunakan kategori konsisten agar mudah dikelompokkan.</div>
+      </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Jenis Jawaban</label>
-                            <select class="form-select form-control-modern">
-                                <option>Skala 1–5</option>
-                                <option>Isian singkat</option>
-                                <option>Pilihan ganda</option>
-                            </select>
-                            <div class="form-text">Pilih jenis jawaban sesuai tujuan pertanyaan.</div>
-                        </div>
-                    </div>
-                </form>
+      <div class="col-md-6">
+          <label class="form-label fw-semibold">Jenis Jawaban</label>
+          <select id="inpJenisJawaban" class="form-select form-control-modern" required>
+              <option value="skala_1_5">Skala 1–5</option>
+              <option value="isian_singkat">Isian singkat</option>
+              <option value="pilihan_ganda">Pilihan ganda</option>
+          </select>
+          <div class="form-text">Pilih jenis jawaban sesuai tujuan pertanyaan.</div>
+      </div>
+  </div>
+</form>
+
             </div>
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary-main btn-elev">Simpan</button>
+                <button id="btnSimpanPertanyaan" type="button" class="btn btn-primary-main btn-elev">Simpan</button>
             </div>
         </div>
     </div>
@@ -148,33 +153,33 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Teks Pertanyaan</label>
-                        <textarea class="form-control form-control-modern" rows="3">Contoh teks pertanyaan yang diedit...</textarea>
-                    </div>
+                <form id="formEditPertanyaan">
+  <div class="mb-3">
+    <label class="form-label fw-semibold">Teks Pertanyaan</label>
+    <textarea id="editTeksPertanyaan" class="form-control form-control-modern" rows="3" maxlength="250" required></textarea>
+  </div>
 
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Kategori</label>
-                            <input type="text" class="form-control form-control-modern" value="Pelayanan">
-                        </div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Kategori</label>
+      <input id="editKategori" type="text" class="form-control form-control-modern" required>
+    </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Jenis Jawaban</label>
-                            <select class="form-select form-control-modern">
-                                <option selected>Skala 1–5</option>
-                                <option>Isian singkat</option>
-                                <option>Pilihan ganda</option>
-                            </select>
-                        </div>
-                    </div>
-                </form>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Jenis Jawaban</label>
+      <select id="editJenisJawaban" class="form-select form-control-modern" required>
+        <option value="skala_1_5">Skala 1–5</option>
+        <option value="isian_singkat">Isian singkat</option>
+        <option value="pilihan_ganda">Pilihan ganda</option>
+      </select>
+    </div>
+  </div>
+</form>
             </div>
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary-main btn-elev">Simpan</button>
+                <button id="btnUpdatePertanyaan" type="button" class="btn btn-primary-main btn-elev">Simpan</button>
             </div>
         </div>
     </div>
@@ -198,10 +203,9 @@
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger btn-elev">
-                    <i class="bi bi-trash3 me-1"></i>
-                    Hapus
-                </button>
+                <button id="btnConfirmHapusPertanyaan" type="button" class="btn btn-danger btn-elev">
+  <i class="bi bi-trash3 me-1"></i> Hapus
+</button>
             </div>
         </div>
     </div>
@@ -222,12 +226,12 @@
     }[s]));
   }
 
-  function humanDate(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-  }
+ function humanDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('id-ID', { dateStyle: 'medium' }); // hanya tanggal
+}
 
   async function loadQuestions() {
     try {
@@ -335,4 +339,231 @@
   loadQuestions();
 })();
 </script>
+
+<script>
+(function () {
+  let selectedId = null; // id pertanyaan yang sedang dipilih (edit/hapus)
+
+  const modalEditEl = document.getElementById('modalEditPertanyaan');
+  const modalHapusEl = document.getElementById('modalHapusPertanyaan');
+
+  const editTeks = document.getElementById('editTeksPertanyaan');
+  const editKategori = document.getElementById('editKategori');
+  const editJenis = document.getElementById('editJenisJawaban');
+
+  const btnUpdate = document.getElementById('btnUpdatePertanyaan');
+  const btnDeleteConfirm = document.getElementById('btnConfirmHapusPertanyaan');
+
+  function getCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : null;
+  }
+
+  async function fetchJson(url, options = {}) {
+    const res = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(getCsrfToken() ? { 'X-CSRF-TOKEN': getCsrfToken() } : {}),
+        ...(options.headers || {})
+      },
+      credentials: 'same-origin',
+      ...options,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 422 && data?.errors) {
+        const msg = Object.values(data.errors).flat().join('\n');
+        throw new Error(msg || 'Validasi gagal.');
+      }
+      throw new Error(data?.message || `Request gagal (${res.status})`);
+    }
+    return data;
+  }
+
+  // =============================
+  // 1) Klik Edit / Hapus dari tabel
+  // =============================
+  document.addEventListener('click', async (e) => {
+    const btnEdit = e.target.closest('.js-edit');
+    const btnDel = e.target.closest('.js-delete');
+
+    // EDIT
+    if (btnEdit) {
+      selectedId = btnEdit.dataset.id;
+
+      try {
+        // Ambil detail pertanyaan
+        const json = await fetchJson(`/api/super-admin/pertanyaan/${selectedId}`, { method: 'GET' });
+        const d = json.data;
+
+        // Isi form edit (sesuaikan dengan response API super-admin yang sekarang)
+        // d.text, d.category, d.answer_type
+        editTeks.value = d.text ?? '';
+        editKategori.value = d.category ?? '';
+        editJenis.value = d.answer_type ?? 'skala_1_5';
+
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Gagal mengambil data edit.');
+        selectedId = null;
+
+        // kalau modal kebuka, tutup
+        const m = bootstrap.Modal.getInstance(modalEditEl);
+        if (m) m.hide();
+      }
+    }
+
+    // HAPUS
+    if (btnDel) {
+      selectedId = btnDel.dataset.id;
+    }
+  });
+
+  // =============================
+  // 2) Simpan perubahan (PUT)
+  // =============================
+  if (btnUpdate) {
+    btnUpdate.addEventListener('click', async () => {
+      if (!selectedId) return alert('ID pertanyaan tidak ditemukan.');
+
+      const teks_pertanyaan = (editTeks.value || '').trim();
+      const kategori = (editKategori.value || '').trim();
+      const jenis_jawaban = (editJenis.value || '').trim();
+
+      if (!teks_pertanyaan || !kategori || !jenis_jawaban) {
+        return alert('Mohon lengkapi semua field.');
+      }
+
+      btnUpdate.disabled = true;
+      btnUpdate.textContent = 'Menyimpan...';
+
+      try {
+        await fetchJson(`/api/super-admin/pertanyaan/${selectedId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ teks_pertanyaan, kategori, jenis_jawaban })
+        });
+
+        // tutup modal edit
+        const m = bootstrap.Modal.getInstance(modalEditEl);
+        if (m) m.hide();
+
+        window.location.reload();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Gagal menyimpan perubahan.');
+      } finally {
+        btnUpdate.disabled = false;
+        btnUpdate.textContent = 'Simpan';
+      }
+    });
+  }
+
+  // =============================
+  // 3) Konfirmasi hapus (DELETE)
+  // =============================
+  if (btnDeleteConfirm) {
+    btnDeleteConfirm.addEventListener('click', async () => {
+      if (!selectedId) return alert('ID pertanyaan tidak ditemukan.');
+
+      btnDeleteConfirm.disabled = true;
+      btnDeleteConfirm.textContent = 'Menghapus...';
+
+      try {
+        await fetchJson(`/api/super-admin/pertanyaan/${selectedId}`, {
+          method: 'DELETE'
+        });
+
+        const m = bootstrap.Modal.getInstance(modalHapusEl);
+        if (m) m.hide();
+
+        window.location.reload();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Gagal menghapus.');
+      } finally {
+        btnDeleteConfirm.disabled = false;
+        btnDeleteConfirm.innerHTML = '<i class="bi bi-trash3 me-1"></i> Hapus';
+      }
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  const btnSave = document.getElementById('btnSimpanPertanyaan');
+  const modalEl = document.getElementById('modalTambahPertanyaan');
+
+  const inpTeks = document.getElementById('inpTeksPertanyaan');
+  const inpKategori = document.getElementById('inpKategori');
+  const inpJenis = document.getElementById('inpJenisJawaban');
+
+  function getCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : null;
+  }
+
+  async function saveQuestion() {
+    const teks_pertanyaan = (inpTeks?.value || '').trim();
+    const kategori = (inpKategori?.value || '').trim();
+    const jenis_jawaban = (inpJenis?.value || '').trim();
+
+    if (!teks_pertanyaan || !kategori || !jenis_jawaban) {
+      alert('Mohon lengkapi semua field.');
+      return;
+    }
+
+    btnSave.disabled = true;
+    btnSave.textContent = 'Menyimpan...';
+
+    try {
+      const res = await fetch('/api/super-admin/pertanyaan', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          ...(getCsrfToken() ? { 'X-CSRF-TOKEN': getCsrfToken() } : {})
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ teks_pertanyaan, kategori, jenis_jawaban })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        if (res.status === 422 && data?.errors) {
+          const msgs = Object.values(data.errors).flat().join('\n');
+          throw new Error(msgs || 'Validasi gagal.');
+        }
+        throw new Error(data?.message || 'Gagal menyimpan pertanyaan.');
+      }
+
+      // reset input
+      inpTeks.value = '';
+      inpKategori.value = '';
+      inpJenis.value = 'skala_1_5';
+
+      // tutup modal
+      const bsModal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+      bsModal.hide();
+
+      // refresh tabel paling gampang (reload)
+      window.location.reload();
+
+    } catch (e) {
+      console.error(e);
+      alert(e.message || 'Terjadi kesalahan.');
+    } finally {
+      btnSave.disabled = false;
+      btnSave.textContent = 'Simpan';
+    }
+  }
+
+  if (btnSave) {
+    btnSave.addEventListener('click', saveQuestion);
+  }
+})();
+</script>
+
 @endpush
