@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td>${item.nama_instansi}</td>
                 <td>
                     <span class="badge-chip">
-                        ${item.nama_instansi.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+                        ${item.singkatan ?? '-'}
                     </span>
                 </td>
                 <td>${item.jenis_pelayanan}</td>

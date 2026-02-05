@@ -25,6 +25,7 @@ class InstansiController extends Controller
                 return [
                     'id_instansi'      => $item->id_instansi,
                     'nama_instansi'    => $item->nama_instansi,
+                    'singkatan'        => $item->singkatan,
                     'jenis_pelayanan'  => $jumlahLayanan . ' layanan'
                 ];
             });
