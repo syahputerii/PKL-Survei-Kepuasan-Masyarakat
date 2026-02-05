@@ -39,7 +39,7 @@
     </div>
 </div>
 
-<div class="card card-elev border-0 rounded-4">
+<div class="card card-elev border-0 rounded-4 overflow-hidden">
     <div class="card-body pb-0">
         {{-- Toolbar --}}
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
@@ -80,8 +80,9 @@
     </div>
 
     {{-- Table --}}
-    <div class="table-responsive">
-        <table class="table table-modern align-middle mb-0">
+    <div class="table-scroll-x">
+        <div class="table-responsive table-responsive-visible">
+            <table class="table table-modern align-middle mb-0">
             <thead>
             <tr>
                 <th class="col-no">No</th>
@@ -130,7 +131,7 @@
                         @endif
                     </td>
 
-                    <td class="text-end">
+                    <td class="col-action text-end">
                         <div class="dropdown">
                             <button class="btn btn-light btn-sm btn-icon"
                                     type="button"
@@ -171,12 +172,6 @@
             </tbody>
         </table>
     </div>
-
-    <div class="card-footer bg-white border-0 rounded-bottom-4 d-flex justify-content-between align-items-center py-3">
-        <button class="btn btn-outline-secondary btn-sm" type="button">
-            <i class="bi bi-shield-check me-1"></i>
-            Kebijakan Akses
-        </button>
     </div>
 </div>
 
