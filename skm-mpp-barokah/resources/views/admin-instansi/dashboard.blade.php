@@ -129,4 +129,26 @@
     });
   })();
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+
+    const res = await fetch('/api/admin-instansi/dashboard', {
+        credentials: 'include'
+    });
+
+    const d = await res.json();
+
+    document.querySelectorAll('.display-6')[0].innerText = d.totalSent;
+    document.querySelectorAll('.display-6')[1].innerText = d.totalResponses;
+    document.querySelectorAll('.display-6')[2].innerText = d.avgIkm;
+
+    document.getElementById('monthlyData').textContent = JSON.stringify({
+        labels: d.chartLabels,
+        values: d.chartValues
+    });
+
+    location.reload(); // atau re-render chart manual
+});
+</script>
 @endsection
