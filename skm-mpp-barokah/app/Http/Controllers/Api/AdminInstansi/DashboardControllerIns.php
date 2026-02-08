@@ -10,71 +10,70 @@ class DashboardControllerIns extends Controller
 {
     public function index()
     {
-        /*
-        =================================================
-        DUMMY MODE
-        =================================================
-        */
-        $idInstansi = DB::table('instansi')->value('id_instansi');
-
+        // ambil dari dummy session (bukan auth())
+        $idInstansi = session('dummy_id_instansi') ?? 1;
 
         /*
-        =================================================
-        TOTAL SURVEI DIKIRIM (penerima_survei)
-        =================================================
+        =========================
+        TOTAL SURVEI DIKIRIM (WA)
+        =========================
         */
-        $totalSent = DB::table('penerima_survei as p')
-            ->join('layanan as l', 'l.id_layanan', '=', 'p.id_layanan')
-            ->where('l.id_instansi', $idInstansi)
+        $totalSent = DB::table('penerima_survei')
+            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi)
             ->count();
 
-        $sentDelta = DB::table('penerima_survei as p')
-            ->join('layanan as l', 'l.id_layanan', '=', 'p.id_layanan')
-            ->where('l.id_instansi', $idInstansi)
-            ->where('p.created_at', '>=', now()->subWeek())
+        $sentDelta = DB::table('penerima_survei')
+            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi)
+            ->where('penerima_survei.created_at', '>=', now()->subWeek())
             ->count();
 
 
         /*
-        =================================================
-        TOTAL RESPON MASUK (survei.status_submit)
-        =================================================
+        =========================
+        TOTAL RESPON MASUK
+        =========================
         */
         $totalResponses = DB::table('survei')
             ->where('id_instansi', $idInstansi)
-            ->where('status_submit', true)
+            ->where('status_submit', 1)
             ->count();
 
         $responsesDelta = DB::table('survei')
             ->where('id_instansi', $idInstansi)
-            ->where('status_submit', true)
+            ->where('status_submit', 1)
             ->where('created_at', '>=', now()->subWeek())
             ->count();
 
 
         /*
-        =================================================
-        RATA-RATA IKM (ikm_keseluruhan)
-        =================================================
+        =========================
+        RATA-RATA IKM
+        =========================
         */
         $avgIkm = DB::table('survei')
             ->where('id_instansi', $idInstansi)
-            ->where('status_submit', true)
+            ->where('status_submit', 1)
             ->avg('ikm_keseluruhan') ?? 0;
-
-        $ikmLastWeek = DB::table('survei')
-            ->where('id_instansi', $idInstansi)
-            ->where('status_submit', true)
-            ->where('created_at', '<', now()->subWeek())
-            ->avg('ikm_keseluruhan') ?? 0;
-
-        $ikmDelta = $avgIkm - $ikmLastWeek;
 
 
         /*
-        =================================================
-        CHART 5 BULAN TERAKHIR
-        =================================================
+        =========================
+        NOTIF IKM RENDAH
+        =========================
+        */
+        $notification = null;
+
+        if ($avgIkm <= 3 && $avgIkm > 0) {
+            $notification = "⚠ Nilai IKM rendah. Perlu evaluasi layanan.";
+        }
+
+
+        /*
+        =========================
+        CHART BULANAN
+        =========================
         */
         $labels = [];
         $values = [];
@@ -83,13 +82,11 @@ class DashboardControllerIns extends Controller
 
             $date = Carbon::now()->subMonths($i);
 
-            $start = $date->copy()->startOfMonth();
-            $end   = $date->copy()->endOfMonth();
-
             $avg = DB::table('survei')
                 ->where('id_instansi', $idInstansi)
-                ->where('status_submit', true)
-                ->whereBetween('created_at', [$start, $end])
+                ->where('status_submit', 1)
+                ->whereMonth('created_at', $date->month)
+                ->whereYear('created_at', $date->year)
                 ->avg('ikm_keseluruhan') ?? 0;
 
             $labels[] = $date->format('M');
@@ -97,19 +94,13 @@ class DashboardControllerIns extends Controller
         }
 
 
-        /*
-        =================================================
-        JSON RESPONSE
-        =================================================
-        */
         return response()->json([
             'totalSent'        => $totalSent,
             'sentDelta'        => $sentDelta,
             'totalResponses'   => $totalResponses,
             'responsesDelta'   => $responsesDelta,
             'avgIkm'           => round($avgIkm, 2),
-            'ikmDelta'         => round($ikmDelta, 2),
-            'notification'     => 'Data diperbarui otomatis.',
+            'notification'     => $notification,
             'chartLabels'      => $labels,
             'chartValues'      => $values
         ]);
