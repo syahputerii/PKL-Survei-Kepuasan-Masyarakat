@@ -293,7 +293,12 @@
       url.searchParams.set('per_page', '50');
       if (search) url.searchParams.set('search', search);
 
-      const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' } });
+      // ✅ FIX PENTING: kirim cookie/session agar tidak 403 Forbidden
+      const res = await fetch(url.toString(), {
+        headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin'
+      });
+
       if (!res.ok) throw new Error('Gagal mengambil data');
 
       const json = await res.json();
