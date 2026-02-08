@@ -57,7 +57,7 @@
         <span class="badge badge-soft">Info</span>
       </div>
       <div class="mt-3">
-        <div class="skm-muted">
+        <div id="notifText" class="skm-muted">
           {{ $notification ?? 'Belum ada pemberitahuan.' }}
         </div>
       </div>
@@ -115,16 +115,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: true }
-                },
                 scales: {
                     y: { beginAtZero: true }
                 }
             }
         });
     }
-
 
     try {
 
@@ -150,9 +146,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.querySelectorAll('.badge-soft')[2].innerText =
             `${d.ikmDelta >= 0 ? '+' : ''}${d.ikmDelta ?? 0} minggu ini`;
 
+
         /* ================= NOTIF ================= */
-        document.querySelector('.skm-muted').innerText =
-            d.notification ?? 'Belum ada pemberitahuan.';
+        const notif = document.getElementById('notifText');
+
+        notif.innerText = d.notification ?? 'Belum ada pemberitahuan.';
+
+        if (d.notification) {
+            notif.style.color = '#dc3545';
+            notif.style.fontWeight = '600';
+        }
+
 
         /* ================= CHART ================= */
         renderChart(d.chartLabels || [], d.chartValues || []);
