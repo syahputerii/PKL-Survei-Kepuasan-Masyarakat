@@ -88,67 +88,79 @@
 
 </div>
 
-{{-- Chart.js (pastikan sudah ada di layout, kalau belum, load di sini) --}}
+{{-- Chart.js --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-  (function () {
-    const el = document.getElementById('monthlyData');
-    if (!el) return;
-
-    const data = JSON.parse(el.textContent || '{}');
-    const labels = data.labels || [];
-    const values = data.values || [];
-
-    const ctx = document.getElementById('chartMonthly');
-    if (!ctx) return;
-
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: labels,
-        datasets: [{
-          label: 'Rata-rata IKM',
-          data: values,
-          tension: 0.35,
-          fill: false
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: true }
-        },
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
-      }
-    });
-  })();
-</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
 
-    const res = await fetch('/api/admin-instansi/dashboard', {
-        credentials: 'include'
-    });
+    const chartCanvas = document.getElementById('chartMonthly');
+    let chartInstance = null;
 
-    const d = await res.json();
+    function renderChart(labels, values) {
 
-    document.querySelectorAll('.display-6')[0].innerText = d.totalSent;
-    document.querySelectorAll('.display-6')[1].innerText = d.totalResponses;
-    document.querySelectorAll('.display-6')[2].innerText = d.avgIkm;
+        if(chartInstance) chartInstance.destroy();
 
-    document.getElementById('monthlyData').textContent = JSON.stringify({
-        labels: d.chartLabels,
-        values: d.chartValues
-    });
+        chartInstance = new Chart(chartCanvas, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Rata-rata IKM',
+                    data: values,
+                    tension: 0.35,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
 
-    location.reload(); // atau re-render chart manual
+
+    try {
+
+        const res = await fetch('/api/admin-instansi/dashboard', {
+            credentials: 'include'
+        });
+
+        const d = await res.json();
+
+        /* ================= KPI ================= */
+        const numbers = document.querySelectorAll('.display-6');
+
+        numbers[0].innerText = d.totalSent ?? 0;
+        numbers[1].innerText = d.totalResponses ?? 0;
+        numbers[2].innerText = (d.avgIkm ?? 0).toFixed(2);
+
+        document.querySelectorAll('.badge-soft')[0].innerText =
+            `+${d.sentDelta ?? 0} minggu ini`;
+
+        document.querySelectorAll('.badge-soft')[1].innerText =
+            `+${d.responsesDelta ?? 0} minggu ini`;
+
+        document.querySelectorAll('.badge-soft')[2].innerText =
+            `${d.ikmDelta >= 0 ? '+' : ''}${d.ikmDelta ?? 0} minggu ini`;
+
+        /* ================= NOTIF ================= */
+        document.querySelector('.skm-muted').innerText =
+            d.notification ?? 'Belum ada pemberitahuan.';
+
+        /* ================= CHART ================= */
+        renderChart(d.chartLabels || [], d.chartValues || []);
+
+    } catch (e) {
+        console.error(e);
+    }
+
 });
 </script>
 @endsection

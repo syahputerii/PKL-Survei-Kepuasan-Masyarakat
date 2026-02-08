@@ -76,10 +76,10 @@ Route::middleware(['web', 'dummy:super_admin'])
 | API ADMIN INSTANSI (SESSION AUTH)
 |--------------------------------------------------------------------------
 */
-use App\Http\Controllers\Api\AdminInstansi\DashboardController as DashboardControllerIns;
+use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as LaporanControllerIns;
 
-Route::middleware(['web', 'auth'])
+Route::middleware(['web', 'dummy:admin_instansi'])
     ->prefix('admin-instansi')
     ->group(function () {
 
