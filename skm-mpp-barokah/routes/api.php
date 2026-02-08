@@ -22,6 +22,11 @@ use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA; // <-- TAMBAHAN
 
+// ==========================
+// API ADMIN INSTANSI
+// ==========================
+use App\Http\Controllers\Api\AdminInstansi\DashboardController;
+
 /*
 |--------------------------------------------------------------------------
 | API MASYARAKAT
@@ -77,6 +82,16 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
         Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
     });
+
+
+/*
+|--------------------------------------------------------------------------
+| API ADMIN INSTANSI
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/admin-instansi/dashboard', [DashboardControllerIns::class, 'index']);
+});
 
 /*
 |--------------------------------------------------------------------------
