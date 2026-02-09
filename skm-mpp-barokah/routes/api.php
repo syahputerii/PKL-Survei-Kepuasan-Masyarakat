@@ -87,7 +87,12 @@ Route::middleware(['web', 'dummy:admin_instansi'])
     ->group(function () {
 
         Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
+
+        // SUMMARY (lama)
         Route::get('/laporan/summary', [LaporanControllerIns::class, 'summary']);
+
+        // EXPORT (baru) -> PDF / XLS / XLSX
+        Route::get('/laporan/export', [LaporanControllerIns::class, 'export']);
     });
 
 /*
