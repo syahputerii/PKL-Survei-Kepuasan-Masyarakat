@@ -10,8 +10,8 @@
     <div class="skm-card p-4 h-100">
       <div class="skm-muted small">Total Survei Dikirim</div>
       <div class="d-flex align-items-end justify-content-between mt-2">
-        <div class="display-6 fw-bold">{{ $totalSent ?? 0 }}</div>
-        <span class="badge badge-soft">+{{ $sentDelta ?? 0 }} minggu ini</span>
+        <div id="totalSent" class="display-6 fw-bold">0</div>
+        <span id="sentDelta" class="badge badge-soft">+0 minggu ini</span>
       </div>
       <div class="skm-muted small mt-2">Jumlah link survei yang sudah dikirim ke penerima.</div>
     </div>
@@ -22,8 +22,8 @@
     <div class="skm-card p-4 h-100">
       <div class="skm-muted small">Total Respon Masuk</div>
       <div class="d-flex align-items-end justify-content-between mt-2">
-        <div class="display-6 fw-bold">{{ $totalResponses ?? 0 }}</div>
-        <span class="badge badge-soft">+{{ $responsesDelta ?? 0 }} minggu ini</span>
+        <div id="totalResponses" class="display-6 fw-bold">0</div>
+        <span id="responsesDelta" class="badge badge-soft">+0 minggu ini</span>
       </div>
       <div class="skm-muted small mt-2">Jumlah respon yang masuk dari masyarakat.</div>
     </div>
@@ -33,18 +33,9 @@
   <div class="col-12 col-lg-4">
     <div class="skm-card p-4 h-100">
       <div class="skm-muted small">Rata-rata IKM Instansi</div>
-
       <div class="d-flex align-items-end justify-content-between mt-2">
-        <div class="display-6 fw-bold">
-          {{ number_format((float)($avgIkm ?? 0), 2, ',', '.') }}
-        </div>
-
-        <span class="badge badge-soft">
-          {{ ($ikmDelta ?? 0) >= 0 ? '+' : '' }}
-          {{ number_format((float)($ikmDelta ?? 0), 2, ',', '.') }} minggu ini
-        </span>
+        <div id="avgIkm" class="display-6 fw-bold">0</div>
       </div>
-
       <div class="skm-muted small mt-2">Nilai rata-rata IKM berdasarkan seluruh respon yang masuk.</div>
     </div>
   </div>
@@ -57,8 +48,8 @@
         <span class="badge badge-soft">Info</span>
       </div>
       <div class="mt-3">
-        <div class="skm-muted">
-          {{ $notification ?? 'Belum ada pemberitahuan.' }}
+        <div id="notifText" class="skm-muted">
+          Belum ada pemberitahuan.
         </div>
       </div>
     </div>
@@ -75,58 +66,80 @@
       <div style="height: 320px;">
         <canvas id="chartMonthly"></canvas>
       </div>
-
-      {{-- kirim data ke JS lewat JSON --}}
-      <script type="application/json" id="monthlyData">
-        {!! json_encode([
-          'labels' => $chartLabels ?? [],
-          'values' => $chartValues ?? [],
-        ], JSON_UNESCAPED_UNICODE) !!}
-      </script>
     </div>
   </div>
 
 </div>
 
-{{-- Chart.js (pastikan sudah ada di layout, kalau belum, load di sini) --}}
+{{-- Chart.js --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-  (function () {
-    const el = document.getElementById('monthlyData');
-    if (!el) return;
+document.addEventListener('DOMContentLoaded', async () => {
 
-    const data = JSON.parse(el.textContent || '{}');
-    const labels = data.labels || [];
-    const values = data.values || [];
+    const chartCanvas = document.getElementById('chartMonthly');
+    let chartInstance = null;
 
-    const ctx = document.getElementById('chartMonthly');
-    if (!ctx) return;
+    function renderChart(labels, values) {
 
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: labels,
-        datasets: [{
-          label: 'Rata-rata IKM',
-          data: values,
-          tension: 0.35,
-          fill: false
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: true }
-        },
-        scales: {
-          y: {
-            beginAtZero: true
-          }
+        if(chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(chartCanvas, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Rata-rata IKM',
+                    data: values,
+                    tension: 0.35,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    try {
+
+        /* 🔥 FETCH YANG TADI KAMU LUPA */
+        const res = await fetch('/api/admin-instansi/dashboard', {
+            credentials: 'include'
+        });
+
+        const d = await res.json();
+
+        /* KPI */
+        document.getElementById('totalSent').innerText = d.totalSent ?? 0;
+        document.getElementById('totalResponses').innerText = d.totalResponses ?? 0;
+        document.getElementById('avgIkm').innerText = (d.avgIkm ?? 0).toFixed(2);
+
+        document.getElementById('sentDelta').innerText =
+            `+${d.sentDelta ?? 0} minggu ini`;
+
+        document.getElementById('responsesDelta').innerText =
+            `+${d.responsesDelta ?? 0} minggu ini`;
+
+        /* NOTIF */
+        const notif = document.getElementById('notifText');
+
+        notif.innerText = d.notification ?? 'Belum ada pemberitahuan.';
+
+        if (d.notification) {
+            notif.style.color = '#dc3545';
+            notif.style.fontWeight = '600';
         }
-      }
-    });
-  })();
+
+        /* CHART */
+        renderChart(d.chartLabels || [], d.chartValues || []);
+
+    } catch (e) {
+        console.error(e);
+    }
+
+});
 </script>
 @endsection

@@ -81,22 +81,19 @@
             </div>
 
             <div class="d-flex gap-2 align-items-center">
-                <form class="d-flex" role="search" aria-label="Cari instansi">
+                {{-- ✅ Tambah id form & input agar bisa di-bind JS --}}
+                <form class="d-flex" role="search" aria-label="Cari instansi" id="formCariInstansi">
                     <div class="input-group input-group-sm input-group-modern">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search"></i>
                         </span>
                         <input type="text"
+                               id="searchInstansi"
                                class="form-control border-start-0"
                                placeholder="Cari instansi..."
                                aria-label="Cari instansi">
                     </div>
                 </form>
-
-                <button class="btn btn-light btn-sm btn-elev" type="button">
-                    <i class="bi bi-funnel me-1"></i>
-                    Filter
-                </button>
             </div>
         </div>
     </div>
@@ -323,6 +320,9 @@ document.addEventListener("DOMContentLoaded", () => {
 const API = "/api/super-admin/instansi";
 let currentInstansi = null;
 
+/* ✅ Tambahan untuk filter (tanpa mengubah fitur lain) */
+let INSTANSI_CACHE = []; // simpan data instansi dari API (asli)
+
 /* ======================================================
    NOTIF MODAL (SUKSES / GAGAL)
 ====================================================== */
@@ -365,12 +365,25 @@ function reinitDropdowns(){
 }
 
 /* ======================================================
-   LOAD DATA INSTANSI
+   EVENTS
 ====================================================== */
-async function loadInstansi() {
+function attachEvents(){
 
-    const res = await fetch(API, { credentials:"same-origin" });
-    const { data } = await res.json();
+    document.querySelectorAll(".btn-edit")
+        .forEach(b => b.onclick = () => openEdit(b.dataset.id));
+
+    document.querySelectorAll(".btn-kelola")
+        .forEach(b => b.onclick = () => openLayanan(b.dataset.id));
+
+    document.querySelectorAll(".btn-hapus")
+        .forEach(b => b.onclick = () => openHapusModal(b.dataset.id));
+}
+
+/* ======================================================
+   ✅ RENDER TABLE (dipakai load & filter)
+   (tidak mengubah logic lama, hanya memindahkan render ke fungsi)
+====================================================== */
+function renderInstansiTable(data){
 
     const tbody = document.getElementById("instansiTableBody");
     tbody.innerHTML = "";
@@ -442,22 +455,58 @@ async function loadInstansi() {
     document.getElementById("aktifInstansi").innerText = aktif;
 
     attachEvents();
-    reinitDropdowns(); // ✅ penting: dropdown tetap aman meski overflow-hidden
+    reinitDropdowns();
 }
 
 /* ======================================================
-   EVENTS
+   ✅ FILTER INSTANSI (client-side)
 ====================================================== */
-function attachEvents(){
+function applyInstansiFilter(){
+    const input = document.getElementById("searchInstansi");
+    const keyword = (input?.value || "").trim().toLowerCase();
 
-    document.querySelectorAll(".btn-edit")
-        .forEach(b => b.onclick = () => openEdit(b.dataset.id));
+    if(!keyword){
+        renderInstansiTable(INSTANSI_CACHE);
+        return;
+    }
 
-    document.querySelectorAll(".btn-kelola")
-        .forEach(b => b.onclick = () => openLayanan(b.dataset.id));
+    const filtered = INSTANSI_CACHE.filter(item => {
+        const nama = (item.nama_instansi || "").toLowerCase();
+        const singkatan = (item.singkatan || "").toLowerCase();
+        return nama.includes(keyword) || singkatan.includes(keyword);
+    });
 
-    document.querySelectorAll(".btn-hapus")
-        .forEach(b => b.onclick = () => openHapusModal(b.dataset.id));
+    renderInstansiTable(filtered);
+}
+
+/* ======================================================
+   LOAD DATA INSTANSI
+====================================================== */
+async function loadInstansi() {
+
+    const res = await fetch(API, { credentials:"same-origin" });
+    const { data } = await res.json();
+
+    // ✅ simpan cache untuk kebutuhan filter
+    INSTANSI_CACHE = Array.isArray(data) ? data : [];
+
+    // ✅ render sesuai kondisi search saat ini
+    applyInstansiFilter();
+}
+
+/* ======================================================
+   ✅ BIND SEARCH EVENT (tanpa mengubah fitur lain)
+====================================================== */
+const formCari = document.getElementById("formCariInstansi");
+if(formCari){
+    // cegah Enter reload halaman
+    formCari.addEventListener("submit", (e)=> e.preventDefault());
+}
+
+const searchInput = document.getElementById("searchInstansi");
+if(searchInput){
+    // filter realtime
+    searchInput.addEventListener("input", applyInstansiFilter);
 }
 
 /* ======================================================

@@ -3,9 +3,11 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 
-// ==========================
-// API MASYARAKAT
-// ==========================
+/*
+|--------------------------------------------------------------------------
+| API MASYARAKAT
+|--------------------------------------------------------------------------
+*/
 use App\Http\Controllers\Api\Masyarakat\DashboardController as MasyarakatDashboardController;
 use App\Http\Controllers\Api\Masyarakat\RespondenController as MasyarakatRespondenController;
 use App\Http\Controllers\Api\Masyarakat\InstansiController as MasyarakatInstansiController;
@@ -13,20 +15,6 @@ use App\Http\Controllers\Api\Masyarakat\PertanyaanController as MasyarakatPertan
 use App\Http\Controllers\Api\Masyarakat\LayananController as MasyarakatLayananController;
 use App\Http\Controllers\Api\Masyarakat\SurveiController as MasyarakatSurveiController;
 
-// ==========================
-// API SUPER ADMIN
-// ==========================
-use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardController;
-use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA; // <-- TAMBAHAN
-
-/*
-|--------------------------------------------------------------------------
-| API MASYARAKAT
-|--------------------------------------------------------------------------
-*/
 Route::get('/dashboard', [MasyarakatDashboardController::class, 'index']);
 Route::post('/responden', [MasyarakatRespondenController::class, 'store']);
 Route::get('/instansi', [MasyarakatInstansiController::class, 'index']);
@@ -36,9 +24,15 @@ Route::post('/survei/submit', [MasyarakatSurveiController::class, 'submit']);
 
 /*
 |--------------------------------------------------------------------------
-| API SUPER ADMIN (DUMMY AUTH via SESSION)
+| API SUPER ADMIN (SESSION / DUMMY AUTH)
 |--------------------------------------------------------------------------
 */
+use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
+
 Route::middleware(['web', 'dummy:super_admin'])
     ->prefix('super-admin')
     ->group(function () {
@@ -58,17 +52,16 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::put('/layanan/{id}', [LayananControllerSA::class, 'update']);
         Route::delete('/layanan/{id}', [LayananControllerSA::class, 'destroy']);
 
-        // ===== PERTANYAAN KUESIONER =====
+        // ===== PERTANYAAN =====
         Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
         Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
         Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
         Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
         Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
-
         Route::patch('/pertanyaan/{id}/toggle-public', [PertanyaanControllerSA::class, 'togglePublic']);
         Route::post('/pertanyaan/reorder', [PertanyaanControllerSA::class, 'reorder']);
 
-        // ===== PENGGUNA / ADMIN INSTANSI =====
+        // ===== PENGGUNA (ADMIN INSTANSI) =====
         Route::get('/pengguna', [PenggunaControllerSA::class, 'index']);
         Route::get('/pengguna/{id}', [PenggunaControllerSA::class, 'show']);
         Route::post('/pengguna', [PenggunaControllerSA::class, 'store']);
@@ -76,6 +69,25 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::delete('/pengguna/{id}', [PenggunaControllerSA::class, 'destroy']);
         Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
         Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
+    });
+
+/*
+|--------------------------------------------------------------------------
+| API ADMIN INSTANSI
+|--------------------------------------------------------------------------
+| Catatan:
+| - Saat ini pakai dummy auth:admin_instansi (sesuai project kamu).
+| - Kalau mau pakai auth session biasa, ganti middleware jadi: ['web','auth']
+*/
+use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
+use App\Http\Controllers\Api\AdminInstansi\LaporanController as LaporanControllerIns;
+
+Route::middleware(['web', 'dummy:admin_instansi'])
+    ->prefix('admin-instansi')
+    ->group(function () {
+
+        Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
+        Route::get('/laporan/summary', [LaporanControllerIns::class, 'summary']);
     });
 
 /*
