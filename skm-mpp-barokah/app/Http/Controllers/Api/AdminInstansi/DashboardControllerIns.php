@@ -10,8 +10,7 @@ class DashboardControllerIns extends Controller
 {
     public function index()
     {
-        // ambil dari dummy session (bukan auth())
-        $idInstansi = session('dummy_id_instansi') ?? 1;
+        $idInstansi = session('dummy_id_instansi') ?? 2;
 
         /*
         =========================
@@ -33,16 +32,15 @@ class DashboardControllerIns extends Controller
         /*
         =========================
         TOTAL RESPON MASUK
+        ⚠ HAPUS FILTER status_submit
         =========================
         */
         $totalResponses = DB::table('survei')
             ->where('id_instansi', $idInstansi)
-            ->where('status_submit', 1)
             ->count();
 
         $responsesDelta = DB::table('survei')
             ->where('id_instansi', $idInstansi)
-            ->where('status_submit', 1)
             ->where('created_at', '>=', now()->subWeek())
             ->count();
 
@@ -54,7 +52,6 @@ class DashboardControllerIns extends Controller
         */
         $avgIkm = DB::table('survei')
             ->where('id_instansi', $idInstansi)
-            ->where('status_submit', 1)
             ->avg('ikm_keseluruhan') ?? 0;
 
 
@@ -72,7 +69,7 @@ class DashboardControllerIns extends Controller
 
         /*
         =========================
-        CHART BULANAN
+        CHART 5 BULAN TERAKHIR
         =========================
         */
         $labels = [];
@@ -84,7 +81,6 @@ class DashboardControllerIns extends Controller
 
             $avg = DB::table('survei')
                 ->where('id_instansi', $idInstansi)
-                ->where('status_submit', 1)
                 ->whereMonth('created_at', $date->month)
                 ->whereYear('created_at', $date->year)
                 ->avg('ikm_keseluruhan') ?? 0;
@@ -92,7 +88,6 @@ class DashboardControllerIns extends Controller
             $labels[] = $date->format('M');
             $values[] = round($avg, 2);
         }
-
 
         return response()->json([
             'totalSent'        => $totalSent,
