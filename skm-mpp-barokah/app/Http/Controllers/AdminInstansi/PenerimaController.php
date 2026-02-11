@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\AdminInstansi;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendWhatsappJob;
 use App\Models\PenerimaSurvei;
 use App\Models\Layanan;
-use App\Services\FonnteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -65,65 +65,78 @@ class PenerimaController extends Controller
         ));
     }
 
-    public function storeAjax(Request $request, FonnteService $fonnte)
-{
-    $data = $request->validate([
-        'name'    => ['required', 'string', 'max:100'],
-        'wa'      => ['required', 'string', 'max:20'],
-        'service' => ['required', 'exists:layanan,id_layanan'],
-    ]);
+    /**
+     * AJAX: simpan penerima + kirim WA lewat queue (lebih aman dari limit)
+     */
+    public function storeAjax(Request $request)
+    {
+        $data = $request->validate([
+            'name'    => ['required', 'string', 'max:100'],
+            'wa'      => ['required', 'string', 'max:20'],
+            'service' => ['required', 'exists:layanan,id_layanan'],
+        ]);
 
-    $phone = $this->normalizePhone($data['wa']);
+        $phone = $this->normalizePhone($data['wa']);
+        $layanan = Layanan::where('id_layanan', $data['service'])->firstOrFail();
 
-    $layanan = Layanan::where('id_layanan', $data['service'])->firstOrFail();
+        // ✅ Rate limit per nomor: 1x / 5 menit (boleh kirim lagi setelah 5 menit)
+        $recentToSame = PenerimaSurvei::where('no_whatsapp', $phone)
+            ->whereNotNull('last_sent_at') // pakai last_sent_at biar jelas trackingnya
+            ->where('last_sent_at', '>=', now()->subMinutes(5))
+            ->exists();
 
-    // Token unik
-    $token = Str::random(32);
-    $link  = route('masyarakat.survei', ['token' => $token]);
+        if ($recentToSame) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Nomor ini baru saja dikirimi. Coba lagi 5 menit lagi.',
+            ], 429);
+        }
 
-    $message = "Halo! Kami mengundang Anda untuk mengisi survei kepuasan layanan \"{$layanan->nama_layanan}\" yang baru saja Anda terima.\n"
-             . "Klik link berikut: {$link}\n"
-             . "Terima kasih! 🙏";
+        // Token unik untuk link survei
+        $token = Str::random(32);
 
-    // Simpan penerima
-    $penerima = PenerimaSurvei::create([
-        'nama'        => $data['name'],
-        'no_whatsapp' => $phone,
-        'id_layanan'  => $layanan->id_layanan,
-        'token'       => $token,
-        'status'      => 'not_filled',
-    ]);
+        // ✅ Link publik (masyarakat) — pastikan route masyarakat.survei menerima token
+        $link = route('masyarakat.survei', ['token' => $token]);
 
-    // Kirim WA
-    $result = $fonnte->sendMessage($phone, $message);
+        // Pesan (boleh kamu ganti ke template DB nanti)
+        $message =
+            "Halo! Kami mengundang Anda untuk mengisi survei kepuasan layanan \"{$layanan->nama_layanan}\" yang baru saja Anda terima.\n" .
+            "Klik link berikut: {$link}\n" .
+            "Terima kasih! 🙏\n\n" .
+            "Kode: {$token}"; // ✅ pembeda aman biar tidak identik terus
 
-    if (!$result['ok']) {
+        // Simpan penerima + status awal
+        $penerima = PenerimaSurvei::create([
+            'nama'        => $data['name'],
+            'no_whatsapp' => $phone,
+            'id_layanan'  => $layanan->id_layanan,
+            'token'       => $token,
+            'status'      => 'not_filled',
+
+            // tracking WA
+            'send_status' => 'queued',   // ✅ butuh kolom
+            'last_error'  => null,       // ✅ butuh kolom
+        ]);
+
+        // ✅ Dispatch job dengan delay 3-10 detik (acak) biar lebih natural
+        $delaySeconds = rand(3, 10);
+        SendWhatsappJob::dispatch($penerima->id_penerima, $message)->delay(now()->addSeconds($delaySeconds));
+
+        // Response cepat (UI tidak nunggu kirim WA)
         return response()->json([
-            'ok' => false,
-            'message' => 'Data tersimpan, tapi pengiriman WhatsApp gagal.',
-            'debug' => $result['body'],
-        ], 422);
+            'ok' => true,
+            'message' => 'Penerima tersimpan. Pesan sedang dikirim...',
+            'recipient' => [
+                'name'      => $penerima->nama,
+                'wa'        => $penerima->no_whatsapp,
+                'service'   => $layanan->nama_layanan,
+                'sent_at'   => null,            // karena belum benar-benar terkirim
+                'status'    => $penerima->status,
+                'filled_at' => null,
+                'send_status' => 'queued',       // opsional kalau kamu mau tampilkan di UI
+            ],
+        ]);
     }
-
-    // Update status jika sukses
-    $penerima->update([
-        'status'        => 'sent',
-        'tanggal_kirim' => now(),
-    ]);
-
-    return response()->json([
-        'ok' => true,
-        'message' => 'Penerima tersimpan & pesan WhatsApp terkirim.',
-        'recipient' => [
-            'name'      => $penerima->nama,
-            'wa'        => $penerima->no_whatsapp,
-            'service'   => $layanan->nama_layanan,
-            'sent_at'   => $penerima->tanggal_kirim?->format('Y-m-d H:i'),
-            'status'    => $penerima->status,
-            'filled_at' => $penerima->tanggal_isi?->format('Y-m-d H:i'),
-        ],
-    ]);
-}
 
     private function normalizePhone(string $phone): string
     {
