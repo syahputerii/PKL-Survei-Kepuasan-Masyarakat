@@ -6,13 +6,27 @@ use Illuminate\Support\Facades\DB;
 
 class IkmService
 {
-    public static function hitungIKM(): float
+    /*
+    =================================
+    🔥 HITUNG IKM DENGAN FILTER QUERY
+    =================================
+    */
+    public static function hitungIKM($baseQuery): float
     {
-        $avgNilai = DB::table('jawaban')->avg('nilai_bintang');
+        $avgNilai = $baseQuery
+            ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+            ->avg('jawaban.nilai_bintang');
+
         if (!$avgNilai) return 0;
+
         return round($avgNilai * 25, 2);
     }
 
+    /*
+    =================================
+    🔥 KATEGORI MUTU (tetap dipakai)
+    =================================
+    */
     public static function kategoriMutu(float $ikm): string
     {
         if ($ikm >= 88) return 'A (Sangat Baik)';

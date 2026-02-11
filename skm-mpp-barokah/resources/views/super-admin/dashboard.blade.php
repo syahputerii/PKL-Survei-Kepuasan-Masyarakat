@@ -55,7 +55,7 @@
                     <span class="small text-white-50 d-none d-sm-inline">Periode</span>
 
                     {{-- ✅ id untuk JS --}}
-                    <select id="saPeriodeSelect" name="periode" onchange="this.form.submit()" class="form-select form-select-sm">
+                    <select id="saPeriodeSelect" class="form-select form-select-sm">
                         <option value="harian"   {{ $periode === 'harian' ? 'selected' : '' }}>Harian</option>
                         <option value="bulanan"  {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
                         <option value="triwulan" {{ $periode === 'triwulan' ? 'selected' : '' }}>Triwulan</option>
@@ -225,4 +225,161 @@
     </div>
 
 </div>
+
+{{-- Chart.js --}}
+@push('scripts')
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+window.addEventListener('load', () => {
+
+    console.log('Super Admin Dashboard JS ready ✅');
+
+    const periodeSelect = document.getElementById('saPeriodeSelect');
+    const errorBox = document.getElementById('saDashboardError');
+
+    let chartInstance = null;
+
+    async function loadDashboard() {
+
+        try {
+
+            const periode = periodeSelect.value;
+
+            console.log('FETCH →', periode);
+
+            const res = await fetch(`/api/super-admin/dashboard?periode=${periode}`);
+            const json = await res.json();
+
+            const d = json.data;
+
+            console.log('API DATA:', d);
+
+
+            /* =========================
+               CARDS
+            ========================= */
+            document.getElementById('saTotalSurvei').textContent =
+                d.cards.total_survei ?? 0;
+
+            document.getElementById('saTotalResponden').textContent =
+                d.cards.total_responden ?? 0;
+
+            document.getElementById('saPeriodeAktif').textContent =
+                d.periode;
+
+            document.getElementById('saSkorIKM').textContent =
+                Number(d.cards.rata_rata_nilai ?? 0).toFixed(2);
+
+            document.getElementById('saUpdatedAt').textContent =
+                new Date().toLocaleString();
+
+
+            /* =========================
+               RING PROGRESS
+               (IKM max 100)
+            ========================= */
+            const ring = document.querySelector('.sa-score-ring');
+
+            const persen = Math.min(
+                Number(d.cards.rata_rata_nilai ?? 0),
+                100
+            );
+
+            ring.style.setProperty('--p', persen);
+
+
+            /* =========================
+               CHART
+            ========================= */
+            const labels = (d.grafik || []).map(x => x.label);
+            const values = (d.grafik || []).map(x => x.total);
+
+            const ctx = document.getElementById('saChartInstansi');
+
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Jumlah Survei',
+                        data: values,
+                        tension: 0.35,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+
+            /* =========================
+               TABLE INSTANSI
+            ========================= */
+            const tbody = document.getElementById('saTableInstansiBody');
+            tbody.innerHTML = '';
+
+            if (!d.top_instansi || d.top_instansi.length === 0) {
+                tbody.innerHTML =
+                    `<tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Tidak ada data
+                        </td>
+                    </tr>`;
+            }
+            else {
+                d.top_instansi.forEach((row, i) => {
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${row.nama_instansi}</td>
+                            <td>${row.rata_nilai}</td>
+                            <td>${row.total_survei}</td>
+                            <td>Aktif</td>
+                            <td>${row.responden}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+
+            errorBox.textContent = '';
+
+        }
+        catch (e) {
+
+            console.error(e);
+
+            if (errorBox) {
+                errorBox.textContent = 'Gagal memuat data dashboard.';
+            }
+        }
+    }
+
+
+    /* =========================
+       LOAD AWAL
+    ========================= */
+    loadDashboard();
+
+
+    /* =========================
+       FILTER PERIODE
+    ========================= */
+    periodeSelect.addEventListener('change', loadDashboard);
+
+});
+</script>
+
+@endpush
+
 @endsection
