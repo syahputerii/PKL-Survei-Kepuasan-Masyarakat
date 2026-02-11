@@ -66,8 +66,13 @@ Route::prefix('admin-instansi')
     ->middleware('dummy:admin_instansi')
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
         Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
         Route::post('/penerima', [PenerimaController::class, 'store'])->name('penerima.store');
+
+        // ✅ TAMBAHAN UNTUK AJAX (JSON)
+        Route::post('/penerima/ajax', [PenerimaController::class, 'storeAjax'])->name('penerima.store.ajax');
+
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });

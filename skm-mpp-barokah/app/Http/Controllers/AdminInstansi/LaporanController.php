@@ -32,16 +32,8 @@ class LaporanController extends Controller
             ['label' => 'Puas', 'value' => 0],
             ['label' => 'Cukup Puas', 'value' => 0],
             ['label' => 'Tidak Puas', 'value' => 0],
-            ['label' => 'Sangat Tidak Puas', 'value' => 0],
         ];
 
-        $respondents = []; // nanti dari DB
-
-        return view('admin-instansi.laporan', compact(
-            'kpi',
-            'chartService',
-            'chartSatisfaction',
-            'respondents'
-        ));
+        return view('admin-instansi.laporan', compact('kpi', 'chartService', 'chartSatisfaction'));
     }
 }

@@ -11,7 +11,7 @@
       <div class="skm-card p-4 wf-soft">
         <div class="wf-title mb-2">Buat Laporan</div>
 
-        <form method="GET" action="{{ route('admin-instansi.laporan') }}" class="row g-3 align-items-end">
+        <form id="formBuatLaporan" method="GET" action="{{ route('admin-instansi.laporan') }}" class="row g-3 align-items-end">
           <div class="col-12 col-md-3">
             <label class="form-label fw-semibold">Tanggal Mulai</label>
             <input type="date" class="form-control" name="start_date" value="{{ request('start_date') }}">
@@ -24,7 +24,7 @@
 
           <div class="col-12 col-md-3">
             <label class="form-label fw-semibold">Format File</label>
-            <select class="form-select" name="format">
+            <select class="form-select" name="format" id="selectFormat">
               <option value="pdf" @selected(request('format')==='pdf')>PDF</option>
               <option value="xlsx" @selected(request('format')==='xlsx')>XLSX</option>
               <option value="csv" @selected(request('format')==='csv')>CSV</option>
@@ -208,6 +208,27 @@
   @push('scripts')
   <script>
     document.addEventListener('DOMContentLoaded', function () {
+
+      // ===== TAMBAHAN: Redirect export ke API =====
+      // Tetap pakai halaman laporan yang lama, tapi submit diarahkan ke:
+      // /api/admin-instansi/laporan/export?format=pdf|xls|xlsx&start_date=...&end_date=...
+      const form = document.getElementById('formBuatLaporan');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          const params = new URLSearchParams(new FormData(form));
+
+          // kompatibilitas: kalau user pilih "csv", kita mapping ke "xls"
+          // (karena controller validate: pdf|xls|xlsx)
+          const fmt = (params.get('format') || 'pdf').toLowerCase();
+          if (fmt === 'csv') params.set('format', 'xls');
+
+          const url = `/api/admin-instansi/laporan/export?${params.toString()}`;
+          window.open(url, '_blank'); // download di tab baru
+        });
+      }
+
       // ===== Modal Jawaban =====
       const modalEl = document.getElementById('modalJawaban');
       const metaEl  = document.getElementById('jawabanMeta');
