@@ -14,13 +14,8 @@ use App\Exports\LaporanExport;
 
 class LaporanController extends Controller
 {
-    /**
-     * SUMMARY LAPORAN (LAMA)
-     * GET /api/admin-instansi/laporan/summary?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
-     */
     public function summary(Request $request)
     {
-        // Nanti akan diganti query DB real
         $start = $request->query('start_date');
         $end   = $request->query('end_date');
 
@@ -34,45 +29,37 @@ class LaporanController extends Controller
         ]);
     }
 
-    /**
-     * EXPORT LAPORAN (BARU)
-     * GET /api/admin-instansi/laporan/export?format=pdf|xls|xlsx&start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
-     */
     public function export(Request $request)
     {
         $request->validate([
-            'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date', 'after_or_equal:start_date'],
-            'format'     => ['required', 'in:pdf,xls,xlsx'],
+            'format' => ['required', 'in:pdf,xls,xlsx'],
         ]);
 
         $format = $request->query('format');
-        $start  = $request->query('start_date');
-        $end    = $request->query('end_date');
 
-        // ============================
-        // DATA DUMMY (GANTI QUERY DB)
-        // ============================
+        // DATA DUMMY (nanti ganti query DB)
         $items = [
-            // contoh (hapus jika tidak perlu)
-            // ['nama' => 'Budi', 'nilai' => 88, 'tanggal' => '2026-02-08'],
+            ['nama' => 'Budi', 'nilai' => 88, 'tanggal' => now()->toDateString()],
+            ['nama' => 'Siti', 'nilai' => 92, 'tanggal' => now()->toDateString()],
         ];
 
         $data = [
             'judul'   => 'Laporan Survei Kepuasan Masyarakat',
-            'periode' => ($start && $end) ? "$start s/d $end" : 'Semua periode',
-            'instansi'=> 'Admin Instansi',
+            'periode' => 'Semua Periode',
             'items'   => $items,
         ];
 
         $filename = 'laporan_' . now()->format('Ymd_His');
 
+        // ===== PDF =====
         if ($format === 'pdf') {
-            $pdf = Pdf::loadView('laporan.pdf', $data)->setPaper('a4', 'portrait');
-            return $pdf->download($filename . '.pdf');
+            return Pdf::loadView(
+                'admin-instansi.laporan',
+                $data
+            )->download($filename . '.pdf');
         }
 
-        // xls / xlsx
+        // ===== EXCEL =====
         return Excel::download(
             new LaporanExport($items),
             $filename . '.' . $format

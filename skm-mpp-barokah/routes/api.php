@@ -76,8 +76,8 @@ Route::middleware(['web', 'dummy:super_admin'])
 | API ADMIN INSTANSI
 |--------------------------------------------------------------------------
 | Catatan:
-| - Saat ini pakai dummy auth:admin_instansi (sesuai project kamu).
-| - Kalau mau pakai auth session biasa, ganti middleware jadi: ['web','auth']
+| - Saat ini pakai dummy auth:admin_instansi.
+| - Kalau mau auth session biasa, ganti middleware jadi: ['web','auth']
 */
 use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as LaporanControllerIns;
@@ -88,10 +88,7 @@ Route::middleware(['web', 'dummy:admin_instansi'])
 
         Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
 
-        // SUMMARY (lama)
-        Route::get('/laporan/summary', [LaporanControllerIns::class, 'summary']);
-
-        // EXPORT (baru) -> PDF / XLS / XLSX
+        // Export laporan (pdf/xlsx/csv)
         Route::get('/laporan/export', [LaporanControllerIns::class, 'export']);
     });
 
