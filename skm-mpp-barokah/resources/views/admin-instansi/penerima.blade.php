@@ -4,7 +4,6 @@
 
 @push('styles')
 <style>
-  /* --- Page cosmetics (optional) --- */
   .skm-section-title { font-weight: 700; }
 
   .badge-soft{
@@ -19,7 +18,6 @@
     font-size:.85rem;
   }
 
-  /* --- Modal styling to look cleaner --- */
   .skm-modal .modal-content{
     border:0;
     border-radius:16px;
@@ -41,14 +39,30 @@
     padding:14px 18px;
     gap:10px;
   }
-  .skm-modal textarea[readonly]{
-    background:#f7f7f7;
-  }
+  .skm-modal textarea[readonly]{ background:#f7f7f7; }
 </style>
 @endpush
 
 @section('content')
 <div class="skm-card p-4">
+
+  {{-- ALERT (SERVER-SIDE) --}}
+  @if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+  @endif
+
+  @if ($errors->any())
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        @foreach ($errors->all() as $e)
+          <li>{{ $e }}</li>
+        @endforeach
+      </ul>
+    </div>
+  @endif
+
+  {{-- ALERT (AJAX, NO RELOAD) --}}
+  <div id="ajaxAlert" class="alert d-none" role="alert"></div>
 
   {{-- FILTER + ACTIONS --}}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
@@ -160,6 +174,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
 
+      {{-- action tetap ada sebagai fallback non-AJAX --}}
       <form method="POST" action="{{ route('admin-instansi.penerima.store') }}" id="formAddRecipient">
         @csrf
 
@@ -181,7 +196,7 @@
               <select class="form-select" name="service" id="serviceSelect" required>
                 <option value="">Pilih layanan...</option>
                 @foreach ($services as $s)
-                  <option value="{{ $s }}">{{ $s }}</option>
+                  <option value="{{ $s->id_layanan }}">{{ $s->nama_layanan }}</option>
                 @endforeach
               </select>
             </div>
@@ -202,6 +217,7 @@
               </div>
             </div>
 
+            {{-- contoh link untuk preview (token asli dibuat saat submit) --}}
             <input type="hidden" name="survey_url" id="surveyUrlHidden" value="{{ $exampleSurveyUrl }}">
           </div>
         </div>
@@ -218,30 +234,128 @@
 
 @push('scripts')
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const serviceSelect = document.getElementById('serviceSelect');
-    const waPreview = document.getElementById('waPreview');
-    const surveyUrl = document.getElementById('surveyUrlHidden')?.value || '';
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('formAddRecipient');
+  const modalEl = document.getElementById('modalAddRecipient');
+  const alertEl = document.getElementById('ajaxAlert');
 
-    function buildPreview(service) {
-      const layanan = service ? ` layanan "${service}"` : ' layanan';
-      return `"Halo! Kami mengundang Anda untuk mengisi survei kepuasan${layanan} yang baru saja Anda terima.\n` +
-             `Klik link berikut: ${surveyUrl}\n` +
-             `Terima kasih! 🙏"`;
+  const serviceSelect = document.getElementById('serviceSelect');
+  const waPreview = document.getElementById('waPreview');
+  const surveyUrl = document.getElementById('surveyUrlHidden')?.value || '';
+
+  // --- Preview Pesan (fitur lama tetap ada) ---
+  function buildPreview(serviceName) {
+    const layanan = serviceName ? ` layanan "${serviceName}"` : ' layanan';
+    return `Halo! Kami mengundang Anda untuk mengisi survei kepuasan${layanan} yang baru saja Anda terima.\n` +
+           `Klik link berikut: ${surveyUrl}\n` +
+           `Terima kasih! 🙏`;
+  }
+
+  function renderPreview() {
+    const selected = serviceSelect?.selectedOptions?.[0];
+    const serviceName = selected ? selected.text : '';
+    if (waPreview) waPreview.value = buildPreview(serviceName);
+  }
+
+  serviceSelect?.addEventListener('change', renderPreview);
+  modalEl?.addEventListener('shown.bs.modal', renderPreview);
+
+  // --- Helper alert (AJAX) ---
+  function showAlert(type, msg) {
+    alertEl.className = `alert alert-${type}`;
+    alertEl.textContent = msg;
+    alertEl.classList.remove('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[m]));
+  }
+
+  // --- AJAX Submit (fitur baru) ---
+  // Catatan:
+  // - Route AJAX harus ada: admin-instansi.penerima.store.ajax
+  // - Controller harus punya method storeAjax()
+  // - Layout sebaiknya punya meta csrf-token, tapi fallback tetap ada
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const oldText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mengirim...';
+
+    try {
+      const csrf =
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+        || form.querySelector('input[name="_token"]')?.value;
+
+      const fd = new FormData(form);
+
+      const res = await fetch("{{ route('admin-instansi.penerima.store.ajax') }}", {
+        method: "POST",
+        headers: {
+          "X-CSRF-TOKEN": csrf,
+          "Accept": "application/json",
+        },
+        body: fd,
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        if (data?.errors) {
+          const firstKey = Object.keys(data.errors)[0];
+          showAlert('danger', data.errors[firstKey]?.[0] || 'Terjadi kesalahan.');
+        } else {
+          showAlert('danger', data.message || 'Pengiriman gagal.');
+        }
+
+        return;
+      }
+
+      showAlert('success', data.message || 'Berhasil.');
+
+      // Tambah baris baru ke tabel (tanpa reload)
+      const recipient = data.recipient;
+      if (recipient) {
+        const tbody = document.querySelector('table tbody');
+        const map = { sent: 'Sudah dikirim', not_filled: 'Belum diisi', filled: 'Sudah isi' };
+
+        // hapus row kosong "Tidak ada data" jika ada
+        const emptyRow = tbody.querySelector('td[colspan="6"]')?.parentElement;
+        if (emptyRow) emptyRow.remove();
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="fw-semibold">${escapeHtml(recipient.name)}</td>
+          <td>${escapeHtml(recipient.wa)}</td>
+          <td>${escapeHtml(recipient.service)}</td>
+          <td>${escapeHtml(recipient.sent_at || '-')}</td>
+          <td><span class="badge-soft">${escapeHtml(map[recipient.status] || recipient.status)}</span></td>
+          <td>${escapeHtml(recipient.filled_at || '-')}</td>
+        `;
+        tbody.prepend(tr);
+      }
+
+      // reset form + update preview + tutup modal
+      form.reset();
+      renderPreview();
+
+      const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+      modal.hide();
+
+    } catch (err) {
+      console.error(err);
+      showAlert('danger', 'Terjadi error jaringan/server.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = oldText;
     }
-
-    function renderPreview() {
-      const service = serviceSelect?.value || '';
-      if (waPreview) waPreview.value = buildPreview(service);
-    }
-
-    // update saat layanan berubah
-    serviceSelect?.addEventListener('change', renderPreview);
-
-    // update saat modal dibuka
-    const modalEl = document.getElementById('modalAddRecipient');
-    modalEl?.addEventListener('shown.bs.modal', renderPreview);
   });
+});
 </script>
 @endpush
 
