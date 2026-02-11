@@ -6,16 +6,18 @@
 
 @section('content')
 @php
-    $totalAdmin = $totalAdmin ?? 6;
-    $aktifAdmin = $aktifAdmin ?? 6;
+    // fallback aman jika controller belum mengirim
+    $totalAdmin = $totalAdmin ?? 0;
+    $aktifAdmin = $aktifAdmin ?? 0;
     $nonaktifAdmin = $nonaktifAdmin ?? 0;
+    $q = $q ?? '';
 
     function initials_user($name){
-        $words = preg_split('/\s+/', trim($name));
+        $words = preg_split('/\s+/', trim((string)$name));
         $take = array_slice($words, 0, 2);
         $ini = '';
         foreach($take as $w){ $ini .= mb_substr($w, 0, 1); }
-        return mb_strtoupper($ini);
+        return mb_strtoupper($ini ?: 'U');
     }
 @endphp
 
@@ -31,7 +33,8 @@
         <div class="d-flex gap-2">
             <button class="btn btn-primary-main btn-sm btn-elev"
                     type="button"
-                    data-bs-toggle="modal" data-bs-target="#modalTambahAdmin">
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalTambahAdmin">
                 <i class="bi bi-plus-lg me-1"></i>
                 Tambah Admin
             </button>
@@ -59,19 +62,23 @@
             </div>
 
             <div class="d-flex gap-2 align-items-center">
-                <form class="d-flex" role="search" aria-label="Cari pengguna">
+                {{-- Search GET --}}
+                <form class="d-flex" method="GET" action="{{ url('/super-admin/pengguna') }}" role="search" aria-label="Cari pengguna">
                     <div class="input-group input-group-sm input-group-modern">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search"></i>
                         </span>
                         <input type="text"
+                               name="q"
+                               value="{{ $q }}"
                                class="form-control border-start-0"
                                placeholder="Cari nama, email, instansi..."
                                aria-label="Cari pengguna">
                     </div>
                 </form>
 
-                <button class="btn btn-light btn-sm btn-elev" type="button">
+                <button class="btn btn-light btn-sm btn-elev" type="button" disabled
+                        title="Filter belum diaktifkan (butuh kolom role/instansi/status)">
                     <i class="bi bi-funnel me-1"></i>
                     Filter
                 </button>
@@ -83,95 +90,115 @@
     <div class="table-scroll-x">
         <div class="table-responsive table-responsive-visible">
             <table class="table table-modern align-middle mb-0">
-            <thead>
-            <tr>
-                <th class="col-no">No</th>
-                <th>Pengguna</th>
-                <th class="col-meta">Instansi</th>
-                <th class="col-meta">Status</th>
-                <th class="col-action text-end">Aksi</th>
-            </tr>
-            </thead>
-            <tbody>
-            @for ($i = 1; $i <= 6; $i++)
-                @php
-                    $nama = "Admin $i";
-                    $email = "admin{$i}@contoh.go.id";
-                    $instansi = "Dinas Contoh $i";
-                    $isAktif = true; // ganti sesuai data asli
-                @endphp
+                <thead>
                 <tr>
-                    <td class="text-muted fw-semibold">{{ $i }}</td>
+                    <th class="col-no">No</th>
+                    <th>Pengguna</th>
+                    <th class="col-meta">Instansi</th>
+                    <th class="col-meta">Status</th>
+                    <th class="col-action text-end">Aksi</th>
+                </tr>
+                </thead>
 
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="avatar-circle avatar-circle--user">
-                                {{ initials_user($nama) }}
+                <tbody>
+                @forelse ($users as $i => $u)
+                    <tr>
+                        <td class="text-muted fw-semibold">
+                            {{ ($users->currentPage() - 1) * $users->perPage() + $i + 1 }}
+                        </td>
+
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="avatar-circle avatar-circle--user">
+                                    {{ initials_user($u->name ?? 'User') }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-dark">{{ $u->name }}</div>
+                                    <div class="text-muted small">{{ $u->email }}</div>
+                                </div>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-dark">{{ $nama }}</div>
-                                <div class="text-muted small">{{ $email }}</div>
-                            </div>
-                        </div>
-                    </td>
+                        </td>
 
-                    <td class="fw-semibold">{{ $instansi }}</td>
+                        {{-- karena tabel users kamu belum punya instansi_id --}}
+                        <td class="fw-semibold">-</td>
 
-                    <td>
-                        @if($isAktif)
+                        {{-- karena belum punya is_active --}}
+                        <td>
                             <span class="badge-status badge-status--active">
                                 <span class="dot dot-success"></span>
                                 Aktif
                             </span>
-                        @else
-                            <span class="badge-status badge-status--inactive">
-                                <span class="dot dot-warning"></span>
-                                Nonaktif
-                            </span>
-                        @endif
-                    </td>
+                        </td>
 
-                    <td class="col-action text-end">
-                        <div class="dropdown">
-                            <button class="btn btn-light btn-sm btn-icon"
-                                    type="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    aria-label="Menu aksi">
-                                <i class="bi bi-three-dots-vertical"></i>
-                            </button>
+                        <td class="col-action text-end">
+                            <div class="dropdown">
+                                <button class="btn btn-light btn-sm btn-icon"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-label="Menu aksi">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
 
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li>
-                                    <button class="dropdown-item" type="button"
-                                            data-bs-toggle="modal" data-bs-target="#modalEditAdmin">
-                                        <i class="bi bi-pencil-square me-2"></i>
-                                        Edit
-                                    </button>
-                                </li>
-                                <li>
-                                    <button class="dropdown-item" type="button"
-                                            data-bs-toggle="modal" data-bs-target="#modalResetPassword">
-                                        <i class="bi bi-key me-2"></i>
-                                        Reset Password
-                                    </button>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <button class="dropdown-item text-danger" type="button"
-                                            data-bs-toggle="modal" data-bs-target="#modalHapusAdmin">
-                                        <i class="bi bi-trash3 me-2"></i>
-                                        Hapus
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-            @endfor
-            </tbody>
-        </table>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    <li>
+                                        <button class="dropdown-item btn-edit"
+                                                type="button"
+                                                data-id="{{ $u->id }}"
+                                                data-name="{{ $u->name }}"
+                                                data-email="{{ $u->email }}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEditAdmin">
+                                            <i class="bi bi-pencil-square me-2"></i>
+                                            Edit
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button class="dropdown-item btn-reset"
+                                                type="button"
+                                                data-id="{{ $u->id }}"
+                                                data-name="{{ $u->name }}"
+                                                data-email="{{ $u->email }}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalResetPassword">
+                                            <i class="bi bi-key me-2"></i>
+                                            Reset Password
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <button class="dropdown-item text-danger btn-hapus"
+                                                type="button"
+                                                data-id="{{ $u->id }}"
+                                                data-name="{{ $u->name }}"
+                                                data-email="{{ $u->email }}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalHapusAdmin">
+                                            <i class="bi bi-trash3 me-2"></i>
+                                            Hapus
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Tidak ada data pengguna.
+                        </td>
+                    </tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
+
+    {{-- Pagination --}}
+    <div class="p-3">
+        @if(isset($users) && method_exists($users, 'links'))
+            {{ $users->links() }}
+        @endif
     </div>
 </div>
 
@@ -188,38 +215,40 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form>
+                {{-- nanti arahkan ke route store --}}
+                <form id="formTambahAdmin" method="POST" action="{{ url('/super-admin/pengguna') }}">
+                    @csrf
                     <div class="row g-3 mb-1">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Nama Lengkap</label>
-                            <input type="text" class="form-control form-control-modern" placeholder="Masukkan nama lengkap">
+                            <input name="name" type="text" class="form-control form-control-modern" placeholder="Masukkan nama lengkap" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Email</label>
-                            <input type="email" class="form-control form-control-modern" placeholder="nama@contoh.go.id">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Nama Pengguna</label>
-                            <input type="text" class="form-control form-control-modern" placeholder="username">
+                            <input name="email" type="email" class="form-control form-control-modern" placeholder="nama@contoh.go.id" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Kata Sandi</label>
-                            <input type="password" class="form-control form-control-modern" placeholder="********">
+                            <input name="password" type="password" class="form-control form-control-modern" placeholder="********">
+                            <div class="small text-muted mt-1">Kosongkan untuk default password (misal: admin123).</div>
                         </div>
+
+                        {{-- instansi & status masih dummy karena kolom belum ada --}}
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Instansi</label>
-                            <select class="form-select form-control-modern">
+                            <select class="form-select form-control-modern" disabled>
                                 <option>Pilih instansi...</option>
-                                <option>Disdukcapil</option>
-                                <option>Dinkes</option>
                             </select>
+                            <div class="small text-muted mt-1">Butuh kolom instansi_id dan tabel instansi.</div>
                         </div>
+
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Status</label>
-                            <select class="form-select form-control-modern">
+                            <select class="form-select form-control-modern" disabled>
                                 <option>Aktif</option>
                                 <option>Nonaktif</option>
                             </select>
+                            <div class="small text-muted mt-1">Butuh kolom is_active.</div>
                         </div>
                     </div>
                 </form>
@@ -227,7 +256,7 @@
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary-main btn-elev">Simpan</button>
+                <button type="submit" form="formTambahAdmin" class="btn btn-primary-main btn-elev">Simpan</button>
             </div>
         </div>
     </div>
@@ -246,27 +275,39 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form>
+                {{-- action akan di-set via JS sesuai user id --}}
+                <form id="formEditAdmin" method="POST" action="#">
+                    @csrf
+                    @method('PUT')
+
+                    <input type="hidden" name="id" id="edit_id">
+
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Nama Lengkap</label>
-                            <input type="text" class="form-control form-control-modern" value="Admin 1">
+                            <input type="text" class="form-control form-control-modern" name="name" id="edit_name" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Email</label>
-                            <input type="email" class="form-control form-control-modern" value="admin1@contoh.go.id">
+                            <input type="email" class="form-control form-control-modern" name="email" id="edit_email" required>
                         </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Password (opsional)</label>
+                            <input type="password" class="form-control form-control-modern" name="password" placeholder="Kosongkan jika tidak diubah">
+                        </div>
+
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Instansi</label>
-                            <select class="form-select form-control-modern">
-                                <option selected>Dinas Contoh 1</option>
-                                <option>Dinas Contoh 2</option>
+                            <select class="form-select form-control-modern" disabled>
+                                <option>-</option>
                             </select>
                         </div>
+
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Status</label>
-                            <select class="form-select form-control-modern">
-                                <option selected>Aktif</option>
+                            <select class="form-select form-control-modern" disabled>
+                                <option>Aktif</option>
                                 <option>Nonaktif</option>
                             </select>
                         </div>
@@ -276,7 +317,7 @@
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary-main btn-elev">Simpan Perubahan</button>
+                <button type="submit" form="formEditAdmin" class="btn btn-primary-main btn-elev">Simpan Perubahan</button>
             </div>
         </div>
     </div>
@@ -296,13 +337,18 @@
 
             <div class="modal-body pt-2">
                 <div class="alert alert-warning border-0 rounded-3 mb-0">
-                    Reset password untuk admin ini? Password baru dapat dikirim melalui email atau ditampilkan sekali.
+                    Reset password untuk <span class="fw-semibold" id="reset_name">admin</span>?
+                    Password baru akan diset ke <span class="fw-semibold">admin123</span>.
                 </div>
             </div>
 
             <div class="modal-footer border-0">
+                <form id="formResetPassword" method="POST" action="#">
+                    @csrf
+                </form>
+
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-warning btn-elev">Ya, Reset</button>
+                <button type="submit" form="formResetPassword" class="btn btn-warning btn-elev">Ya, Reset</button>
             </div>
         </div>
     </div>
@@ -319,15 +365,72 @@
 
             <div class="modal-body pt-2">
                 <div class="alert alert-warning border-0 rounded-3 mb-0">
-                    Anda yakin ingin menghapus akun admin ini? Tindakan ini tidak dapat dibatalkan.
+                    Anda yakin ingin menghapus akun <span class="fw-semibold" id="hapus_name">admin</span>?
+                    Tindakan ini tidak dapat dibatalkan.
                 </div>
             </div>
 
             <div class="modal-footer border-0">
+                <form id="formHapusAdmin" method="POST" action="#">
+                    @csrf
+                    @method('DELETE')
+                </form>
+
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger btn-elev">Ya, Hapus</button>
+                <button type="submit" form="formHapusAdmin" class="btn btn-danger btn-elev">Ya, Hapus</button>
             </div>
         </div>
     </div>
 </div>
+
+{{-- Script kecil untuk mengisi modal edit/reset/hapus --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const editForm = document.getElementById('formEditAdmin');
+    const resetForm = document.getElementById('formResetPassword');
+    const hapusForm = document.getElementById('formHapusAdmin');
+
+    // Edit
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name || '';
+            const email = btn.dataset.email || '';
+
+            document.getElementById('edit_id').value = id;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_email').value = email;
+
+            // sesuaikan route sesuai web.php kamu
+            editForm.action = `/super-admin/pengguna/${id}`;
+        });
+    });
+
+    // Reset password
+    document.querySelectorAll('.btn-reset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name || 'admin';
+
+            document.getElementById('reset_name').textContent = name;
+
+            // sesuaikan route sesuai web.php kamu
+            resetForm.action = `/super-admin/pengguna/${id}/reset-password`;
+        });
+    });
+
+    // Hapus
+    document.querySelectorAll('.btn-hapus').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name || 'admin';
+
+            document.getElementById('hapus_name').textContent = name;
+
+            // sesuaikan route sesuai web.php kamu
+            hapusForm.action = `/super-admin/pengguna/${id}`;
+        });
+    });
+});
+</script>
 @endsection
