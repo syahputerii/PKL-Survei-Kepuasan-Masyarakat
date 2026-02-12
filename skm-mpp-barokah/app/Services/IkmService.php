@@ -8,11 +8,17 @@ class IkmService
 {
     /*
     =================================
-    🔥 HITUNG IKM DENGAN FILTER QUERY
+    🔥 HITUNG IKM (GLOBAL atau FILTERED)
     =================================
     */
-    public static function hitungIKM($baseQuery): float
+    public static function hitungIKM($baseQuery = null): float
     {
+        // 🔥 kalau tidak ada query → pakai default semua data
+        if (!$baseQuery) {
+            $baseQuery = DB::table('survei')
+                ->where('survei.status_submit', 1);
+        }
+
         $avgNilai = $baseQuery
             ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
             ->avg('jawaban.nilai_bintang');
@@ -22,9 +28,10 @@ class IkmService
         return round($avgNilai * 25, 2);
     }
 
+
     /*
     =================================
-    🔥 KATEGORI MUTU (tetap dipakai)
+    🔥 KATEGORI MUTU
     =================================
     */
     public static function kategoriMutu(float $ikm): string
