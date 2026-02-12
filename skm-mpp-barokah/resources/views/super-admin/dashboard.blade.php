@@ -20,6 +20,9 @@
 
     $heroPath = public_path('images/hero-skm.jpg');
     $hasHeroImg = file_exists($heroPath);
+
+    // URL hero untuk background
+    $heroBg = asset('images/hero-skm.jpg');
 @endphp
 
 {{-- ✅ Marker agar JS tahu ini halaman Super Admin Dashboard --}}
@@ -28,10 +31,11 @@
 <div class="sa-dashboard-wrap">
 
     {{-- HERO --}}
-    <div class="ikm-hero sa-hero {{ $hasHeroImg ? '' : 'no-img' }}"
-         @if($hasHeroImg)
-            style="background-image: url('{{ asset('images/hero-skm.jpg') }}');"
-         @endif
+    <div
+        @class(['ikm-hero', 'sa-hero', 'no-img' => !$hasHeroImg])
+        @style([
+            "background-image: url($heroBg)" => $hasHeroImg,
+        ])
     >
         <div class="ikm-hero-overlay"></div>
 
@@ -104,45 +108,6 @@
                             <div class="v text-capitalize"><span id="saPeriodeAktif">{{ $periode }}</span></div>
                         </div>
                     </div>
-
-                    {{-- KPI row (opsional) --}}
-                    <div class="row g-3 mt-1">
-                        <div class="col-md-6">
-                            <div class="sa-card-clean h-100">
-                                <div class="p-3 d-flex gap-3">
-                                    <div class="sa-kpi-icon">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                            <path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                            <path d="M8 7h8M8 11h8M8 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small">Nilai IKM Antar Instansi</div>
-                                        <div class="fw-bold">Ringkasan & tren</div>
-                                        <div class="text-muted small">Siap dipasangkan dengan Chart.js.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="sa-card-clean h-100">
-                                <div class="p-3 d-flex gap-3">
-                                    <div class="sa-kpi-icon">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                            <path d="M3 12h18M7 12v7m5-7v7m5-7v7M6 5h12l1 4H5l1-4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small">Insight Cepat</div>
-                                        <div class="fw-bold">Top & Bottom Instansi</div>
-                                        <div class="text-muted small">Tambahkan highlight performa otomatis.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
             </div>
 
@@ -256,7 +221,6 @@ window.addEventListener('load', () => {
 
             console.log('API DATA:', d);
 
-
             /* =========================
                CARDS
             ========================= */
@@ -275,7 +239,6 @@ window.addEventListener('load', () => {
             document.getElementById('saUpdatedAt').textContent =
                 new Date().toLocaleString();
 
-
             /* =========================
                RING PROGRESS
                (IKM max 100)
@@ -288,7 +251,6 @@ window.addEventListener('load', () => {
             );
 
             ring.style.setProperty('--p', persen);
-
 
             /* =========================
                CHART
@@ -320,7 +282,6 @@ window.addEventListener('load', () => {
                 }
             });
 
-
             /* =========================
                TABLE INSTANSI
             ========================= */
@@ -351,7 +312,6 @@ window.addEventListener('load', () => {
                 });
             }
 
-
             errorBox.textContent = '';
 
         }
@@ -365,12 +325,10 @@ window.addEventListener('load', () => {
         }
     }
 
-
     /* =========================
        LOAD AWAL
     ========================= */
     loadDashboard();
-
 
     /* =========================
        FILTER PERIODE
