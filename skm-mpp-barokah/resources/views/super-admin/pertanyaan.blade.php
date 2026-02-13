@@ -85,7 +85,6 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <h5 class="modal-title fw-semibold">Tambah Pertanyaan</h5>
-                    <div class="text-muted small">Pastikan bahasa formal, jelas, dan mudah dipahami masyarakat.</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -100,7 +99,7 @@
                                   maxlength="250"
                                   placeholder="Contoh: Bagaimana pendapat Anda mengenai kecepatan pelayanan?"
                                   required></textarea>
-                        <div class="form-text">Maksimal 250 karakter. Hindari istilah teknis yang sulit dipahami.</div>
+                        <div class="form-text">Maksimal 250 karakter.</div>
                     </div>
 
                     <div class="row g-3">
@@ -142,7 +141,7 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <h5 class="modal-title fw-semibold">Edit Pertanyaan</h5>
-                    <div class="text-muted small">Perubahan akan langsung berdampak pada formulir publik.</div>
+                    <div class="text-muted small">Perubahan akan langsung berpengaruh pada formulir publik.</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

@@ -125,7 +125,6 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <h5 class="modal-title fw-semibold">Tambah Instansi</h5>
-                    <div class="text-muted small">Lengkapi informasi instansi dan daftar layanan.</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -167,7 +166,6 @@
 <div class="modal-header border-0 pb-0">
     <div>
         <h5 class="modal-title fw-semibold">Edit Instansi</h5>
-        <div class="text-muted small">Perubahan akan memengaruhi struktur pelaporan.</div>
     </div>
     <button class="btn-close" data-bs-dismiss="modal"></button>
 </div>
@@ -236,7 +234,6 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <h5 class="modal-title fw-semibold">Kelola Layanan</h5>
-                    <div class="text-muted small">Tambah, ubah, atau hapus layanan pada instansi terpilih.</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
