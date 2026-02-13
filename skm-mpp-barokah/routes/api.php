@@ -69,6 +69,7 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::delete('/pengguna/{id}', [PenggunaControllerSA::class, 'destroy']);
         Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
         Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
+        Route::get('/pengguna/instansi-list', [PenggunaControllerSA::class, 'instansiList']);
     });
 
 /*

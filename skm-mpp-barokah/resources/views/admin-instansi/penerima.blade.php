@@ -118,7 +118,7 @@
 
   {{-- TABLE --}}
   <div class="table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle" id="recipientsTable">
       <thead class="table-light">
         <tr>
           <th style="min-width:180px;">Nama</th>
@@ -152,7 +152,7 @@
             <td>{{ $r['filled_at'] ?? '-' }}</td>
           </tr>
         @empty
-          <tr>
+          <tr id="emptyRow">
             <td colspan="6" class="text-center text-muted py-5">
               <div class="fw-semibold mb-1">Tidak ada data penerima</div>
               <div class="small">Klik tombol “Tambah Penerima Baru” untuk menambahkan penerima survei.</div>
@@ -212,7 +212,7 @@
                 <div class="fw-semibold mb-1">Informasi Penting</div>
                 <ul class="mb-0 text-muted small">
                   <li>Link survei dibuat otomatis oleh backend (token unik).</li>
-                  <li>Pengiriman WhatsApp membutuhkan integrasi API (mis. WA Gateway).</li>
+                  <li>Pengiriman WhatsApp membutuhkan integrasi API (mis. WA Gateway / Fonnte).</li>
                 </ul>
               </div>
             </div>
@@ -274,11 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }[m]));
   }
 
-  // --- AJAX Submit (fitur baru) ---
-  // Catatan:
-  // - Route AJAX harus ada: admin-instansi.penerima.store.ajax
-  // - Controller harus punya method storeAjax()
-  // - Layout sebaiknya punya meta csrf-token, tapi fallback tetap ada
+  // --- AJAX Submit (kirim WA tanpa reload) ---
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -288,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.textContent = 'Mengirim...';
 
     try {
+      // ambil csrf dari meta (utama) atau dari input _token (fallback)
       const csrf =
         document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
         || form.querySelector('input[name="_token"]')?.value;
@@ -301,31 +298,40 @@ document.addEventListener('DOMContentLoaded', () => {
           "Accept": "application/json",
         },
         body: fd,
+        credentials: "same-origin", // ✅ penting agar cookie session ikut
       });
 
-      const data = await res.json().catch(() => ({}));
+      // kalau 419/HTML error, json() bisa gagal -> handle aman
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch (_) {}
 
       if (!res.ok || !data.ok) {
+        // validasi laravel biasanya {errors:{...}}
         if (data?.errors) {
           const firstKey = Object.keys(data.errors)[0];
           showAlert('danger', data.errors[firstKey]?.[0] || 'Terjadi kesalahan.');
         } else {
-          showAlert('danger', data.message || 'Pengiriman gagal.');
+          // kalau CSRF mismatch sering tampil HTML, maka data kosong
+          if (res.status === 419) {
+            showAlert('danger', 'CSRF token mismatch. Pastikan meta csrf-token ada di layout dan kamu tidak membuka dari domain berbeda (localhost vs 127.0.0.1).');
+          } else {
+            showAlert('danger', data.message || 'Pengiriman gagal.');
+          }
         }
-
         return;
       }
 
-      showAlert('success', data.message || 'Berhasil.');
+      showAlert('success', data.message || 'Penerima tersimpan & pesan WhatsApp terkirim.');
 
       // Tambah baris baru ke tabel (tanpa reload)
       const recipient = data.recipient;
       if (recipient) {
-        const tbody = document.querySelector('table tbody');
+        const tbody = document.querySelector('#recipientsTable tbody');
         const map = { sent: 'Sudah dikirim', not_filled: 'Belum diisi', filled: 'Sudah isi' };
 
-        // hapus row kosong "Tidak ada data" jika ada
-        const emptyRow = tbody.querySelector('td[colspan="6"]')?.parentElement;
+        // hapus row kosong jika ada
+        const emptyRow = document.getElementById('emptyRow');
         if (emptyRow) emptyRow.remove();
 
         const tr = document.createElement('tr');
