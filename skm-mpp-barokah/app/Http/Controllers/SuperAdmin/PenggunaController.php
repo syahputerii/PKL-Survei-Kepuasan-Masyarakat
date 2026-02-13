@@ -9,36 +9,48 @@ use Illuminate\Support\Facades\Schema;
 
 class PenggunaController extends Controller
 {
+    private string $tableAdmin = 'admin';
+    private string $pkAdmin    = 'id_pengguna';
+
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
         $perPage = (int) $request->query('per_page', 10);
         $perPage = ($perPage > 0 && $perPage <= 100) ? $perPage : 10;
 
-        // cek apakah kolom instansi_id & is_active sudah ada di users
-        $hasInstansiId = Schema::hasColumn('users', 'instansi_id');
-        $hasIsActive   = Schema::hasColumn('users', 'is_active');
-
-        $hasInstansiTable     = Schema::hasTable('instansi');
-        $hasNamaInstansiCol   = $hasInstansiTable && Schema::hasColumn('instansi', 'nama_instansi');
-        $hasNamaFallbackCol   = $hasInstansiTable && Schema::hasColumn('instansi', 'nama');
-
-        // base query
-        $query = DB::table('users')
-            ->select('users.id', 'users.name', 'users.email', 'users.created_at');
-
-        // select is_active (atau fallback = 1 biar blade aman)
-        if ($hasIsActive) {
-            $query->addSelect('users.is_active');
-        } else {
-            $query->addSelect(DB::raw('1 as is_active'));
+        // pastikan tabel admin ada
+        if (!Schema::hasTable($this->tableAdmin)) {
+            abort(500, 'Tabel admin tidak ditemukan.');
         }
 
-        // join instansi jika memungkinkan
-        if ($hasInstansiId && $hasInstansiTable) {
-            $query->leftJoin('instansi', 'users.instansi_id', '=', 'instansi.id_instansi');
+        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
 
-            // nama instansi
+        $hasInstansiTable   = Schema::hasTable('instansi');
+        $hasNamaInstansiCol = $hasInstansiTable && Schema::hasColumn('instansi', 'nama_instansi');
+        $hasNamaFallbackCol = $hasInstansiTable && Schema::hasColumn('instansi', 'nama');
+
+        // base query: tabel admin
+        $query = DB::table($this->tableAdmin)->select([
+            "{$this->tableAdmin}.{$this->pkAdmin} as id",
+            "{$this->tableAdmin}.nama_lengkap",
+            "{$this->tableAdmin}.username",
+            "{$this->tableAdmin}.email",
+            "{$this->tableAdmin}.created_at",
+        ]);
+
+        // status (fallback 'aktif' biar view aman)
+        if ($hasStatus) {
+            $query->addSelect("{$this->tableAdmin}.status");
+        } else {
+            $query->addSelect(DB::raw("'aktif' as status"));
+        }
+
+        // join instansi jika ada
+        if ($hasIdInstansi && $hasInstansiTable) {
+            $query->leftJoin('instansi', "{$this->tableAdmin}.id_instansi", '=', 'instansi.id_instansi');
+            $query->addSelect("{$this->tableAdmin}.id_instansi");
+
             if ($hasNamaInstansiCol) {
                 $query->addSelect('instansi.nama_instansi as nama_instansi');
             } elseif ($hasNamaFallbackCol) {
@@ -46,21 +58,19 @@ class PenggunaController extends Controller
             } else {
                 $query->addSelect(DB::raw('NULL as nama_instansi'));
             }
-
-            // instansi_id
-            $query->addSelect('users.instansi_id');
         } else {
             $query->addSelect(DB::raw('NULL as nama_instansi'));
+            $query->addSelect(DB::raw('NULL as id_instansi'));
         }
 
         // search
         if ($q !== '') {
-            $query->where(function ($w) use ($q, $hasInstansiId, $hasInstansiTable, $hasNamaInstansiCol, $hasNamaFallbackCol) {
-                $w->where('users.name', 'like', "%{$q}%")
-                  ->orWhere('users.email', 'like', "%{$q}%");
+            $query->where(function ($w) use ($q, $hasIdInstansi, $hasInstansiTable, $hasNamaInstansiCol, $hasNamaFallbackCol) {
+                $w->where("{$this->tableAdmin}.nama_lengkap", 'like', "%{$q}%")
+                  ->orWhere("{$this->tableAdmin}.username", 'like', "%{$q}%")
+                  ->orWhere("{$this->tableAdmin}.email", 'like', "%{$q}%");
 
-                // search nama instansi juga kalau join tersedia
-                if ($hasInstansiId && $hasInstansiTable) {
+                if ($hasIdInstansi && $hasInstansiTable) {
                     if ($hasNamaInstansiCol) {
                         $w->orWhere('instansi.nama_instansi', 'like', "%{$q}%");
                     } elseif ($hasNamaFallbackCol) {
@@ -70,27 +80,33 @@ class PenggunaController extends Controller
             });
         }
 
-        $users = $query->orderBy('users.id', 'asc')->paginate($perPage)->withQueryString();
+        // urutan: yang lebih dulu dibuat tetap di atas (ASC)
+        $admins = $query
+            ->orderBy("{$this->tableAdmin}.{$this->pkAdmin}", 'asc')
+            ->paginate($perPage)
+            ->withQueryString();
 
-        // hitung statistik berdasarkan DB (bukan asumsi)
-        $totalAdmin = $users->total();
+        // statistik (lebih aman hitung dari DB, bukan dari pagination)
+        $totalAdmin = (int) DB::table($this->tableAdmin)->count();
 
-        if ($hasIsActive) {
-            // hitung dari DB agar akurat walau pagination
-            $aktifAdmin = (int) DB::table('users')->where('is_active', 1)->count();
-            $nonaktifAdmin = (int) DB::table('users')->where('is_active', 0)->count();
+        if ($hasStatus) {
+            $aktifAdmin    = (int) DB::table($this->tableAdmin)->where('status', 'aktif')->count();
+            $nonaktifAdmin = (int) DB::table($this->tableAdmin)->where('status', 'nonaktif')->count();
         } else {
             $aktifAdmin = $totalAdmin;
             $nonaktifAdmin = 0;
         }
 
-        return view('super-admin.pengguna', compact(
-            'users',
-            'q',
-            'perPage',
-            'totalAdmin',
-            'aktifAdmin',
-            'nonaktifAdmin'
-        ));
+        // variabel yang dipakai view pengguna.blade.php versi JS biasanya pakai API,
+        // tapi kalau blade butuh pagination server-side, kita kirim $admins.
+        return view('super-admin.pengguna', [
+            'users' => $admins,     // biar view lama yang pakai $users tetap jalan
+            'admins' => $admins,    // tambahan, kalau kamu mau pakai nama $admins
+            'q' => $q,
+            'perPage' => $perPage,
+            'totalAdmin' => $totalAdmin,
+            'aktifAdmin' => $aktifAdmin,
+            'nonaktifAdmin' => $nonaktifAdmin,
+        ]);
     }
 }
