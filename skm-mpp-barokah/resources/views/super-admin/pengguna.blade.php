@@ -111,11 +111,6 @@
                    aria-label="Cari admin">
           </div>
         </form>
-
-        <button class="btn btn-light btn-sm btn-elev" type="button"
-                data-bs-toggle="modal" data-bs-target="#modalInfoFilter">
-          <i class="bi bi-funnel me-1"></i> Filter
-        </button>
       </div>
     </div>
   </div>
@@ -490,6 +485,23 @@ document.addEventListener("DOMContentLoaded", () => {
   ========================= */
   function renderAdminsTable(data){
     const tbody = document.getElementById("penggunaTableBody");
+        // ✅ Jika data kosong, tampilkan keterangan
+    if (!Array.isArray(data) || data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                    Tidak ada data pengguna.
+                </td>
+            </tr>
+        `;
+
+        // (opsional) reset badge statistik biar sesuai
+        document.getElementById("totalAdmin").innerText = 0;
+        document.getElementById("aktifAdmin").innerText = 0;
+        document.getElementById("nonaktifAdmin").innerText = 0;
+
+        return;
+    }
     tbody.innerHTML = "";
 
     let total = 0, aktif = 0, nonaktif = 0;
