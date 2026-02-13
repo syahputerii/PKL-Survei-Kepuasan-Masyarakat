@@ -12,7 +12,15 @@ use Illuminate\Validation\Rule;
 class PenggunaControllerSA extends Controller
 {
     /**
+     * Konfigurasi tabel & kolom untuk "admin instansi"
+     * Tabel utama: admin
+     */
+    private string $tableAdmin = 'admin';
+    private string $pkAdmin    = 'id_pengguna';
+
+    /**
      * GET /api/super-admin/pengguna?q=&per_page=
+     * Sumber data: tabel admin
      */
     public function index(Request $request)
     {
@@ -20,92 +28,134 @@ class PenggunaControllerSA extends Controller
         $perPage = (int) $request->query('per_page', 10);
         $perPage = ($perPage > 0 && $perPage <= 100) ? $perPage : 10;
 
-        $hasInstansiId = Schema::hasColumn('users', 'instansi_id');
-        $hasIsActive   = Schema::hasColumn('users', 'is_active');
+        $hasTableAdmin = Schema::hasTable($this->tableAdmin);
+        if (!$hasTableAdmin) {
+            return response()->json([
+                'message' => 'Tabel admin tidak ditemukan.',
+                'data' => null,
+            ], 500);
+        }
 
-        // Base query users
-        $base = DB::table('users')->select('users.id', 'users.name', 'users.email', 'users.created_at');
+        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
 
-        if ($hasInstansiId) {
-            $base->addSelect('users.instansi_id');
+        $base = DB::table($this->tableAdmin)->select([
+            "{$this->tableAdmin}.{$this->pkAdmin} as id",
+            "{$this->tableAdmin}.nama_lengkap",
+            "{$this->tableAdmin}.username",
+            "{$this->tableAdmin}.email",
+            "{$this->tableAdmin}.created_at",
+        ]);
 
-            // join agar bisa kirim nama instansi juga (biar frontend gampang)
+        if ($hasIdInstansi) {
+            $base->addSelect("{$this->tableAdmin}.id_instansi");
+
             $tableInstansi = $this->instansiTable();
             if (Schema::hasTable($tableInstansi)) {
                 $colNama = $this->instansiNameColumn();
-                $base->leftJoin($tableInstansi, 'users.instansi_id', '=', $tableInstansi . '.id_instansi')
-                     ->addSelect($tableInstansi . '.' . $colNama . ' as nama_instansi');
+                $base->leftJoin($tableInstansi, "{$this->tableAdmin}.id_instansi", '=', "{$tableInstansi}.id_instansi")
+                     ->addSelect("{$tableInstansi}.{$colNama} as nama_instansi");
+            } else {
+                $base->addSelect(DB::raw("NULL as nama_instansi"));
             }
+        } else {
+            $base->addSelect(DB::raw("NULL as nama_instansi"));
         }
 
-        if ($hasIsActive) {
-            $base->addSelect('users.is_active');
+        if ($hasStatus) {
+            $base->addSelect("{$this->tableAdmin}.status");
+        } else {
+            // fallback biar frontend aman
+            $base->addSelect(DB::raw("'aktif' as status"));
         }
 
-        // Search
         if ($q !== '') {
-            $base->where(function ($w) use ($q, $hasInstansiId) {
-                $w->where('users.name', 'like', "%{$q}%")
-                  ->orWhere('users.email', 'like', "%{$q}%");
+            $tableInstansi = $this->instansiTable();
+            $colNama = $this->instansiNameColumn();
 
-                // kalau sudah join instansi, bisa cari via nama instansi
-                if ($hasInstansiId && Schema::hasTable($this->instansiTable())) {
-                    $w->orWhere($this->instansiTable() . '.' . $this->instansiNameColumn(), 'like', "%{$q}%");
+            $base->where(function ($w) use ($q, $hasIdInstansi, $tableInstansi, $colNama) {
+                $w->where("{$this->tableAdmin}.nama_lengkap", 'like', "%{$q}%")
+                  ->orWhere("{$this->tableAdmin}.username", 'like', "%{$q}%")
+                  ->orWhere("{$this->tableAdmin}.email", 'like', "%{$q}%");
+
+                if ($hasIdInstansi && Schema::hasTable($tableInstansi)) {
+                    $w->orWhere("{$tableInstansi}.{$colNama}", 'like', "%{$q}%");
                 }
             });
         }
 
-       $data = $base->orderBy('users.id', 'asc')->paginate($perPage);
+        // Urutan: yang lebih dulu dibuat tetap di atas (ASC)
+        $data = $base->orderBy("{$this->tableAdmin}.{$this->pkAdmin}", 'asc')->paginate($perPage);
 
         return response()->json([
             'message' => 'OK',
             'data' => $data,
             'meta' => [
-                'has_instansi_id' => $hasInstansiId,
-                'has_is_active'   => $hasIsActive,
+                'table' => $this->tableAdmin,
+                'pk' => $this->pkAdmin,
+                'has_id_instansi' => $hasIdInstansi,
+                'has_status' => $hasStatus,
             ],
         ]);
     }
 
     /**
      * GET /api/super-admin/pengguna/{id}
+     * Sumber data: tabel admin
      */
     public function show($id)
     {
-        $hasInstansiId = Schema::hasColumn('users', 'instansi_id');
-        $hasIsActive   = Schema::hasColumn('users', 'is_active');
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
+        }
 
-        $q = DB::table('users')
-            ->where('users.id', $id)
-            ->select('users.id', 'users.name', 'users.email', 'users.created_at');
+        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
 
-        if ($hasInstansiId) {
-            $q->addSelect('users.instansi_id');
+        $q = DB::table($this->tableAdmin)
+            ->where("{$this->tableAdmin}.{$this->pkAdmin}", $id)
+            ->select([
+                "{$this->tableAdmin}.{$this->pkAdmin} as id",
+                "{$this->tableAdmin}.nama_lengkap",
+                "{$this->tableAdmin}.username",
+                "{$this->tableAdmin}.email",
+                "{$this->tableAdmin}.created_at",
+                "{$this->tableAdmin}.updated_at",
+            ]);
+
+        if ($hasIdInstansi) {
+            $q->addSelect("{$this->tableAdmin}.id_instansi");
 
             $tableInstansi = $this->instansiTable();
             if (Schema::hasTable($tableInstansi)) {
                 $colNama = $this->instansiNameColumn();
-                $q->leftJoin($tableInstansi, 'users.instansi_id', '=', $tableInstansi . '.id_instansi')
-                  ->addSelect($tableInstansi . '.' . $colNama . ' as nama_instansi');
+                $q->leftJoin($tableInstansi, "{$this->tableAdmin}.id_instansi", '=', "{$tableInstansi}.id_instansi")
+                  ->addSelect("{$tableInstansi}.{$colNama} as nama_instansi");
+            } else {
+                $q->addSelect(DB::raw("NULL as nama_instansi"));
             }
+        } else {
+            $q->addSelect(DB::raw("NULL as nama_instansi"));
         }
 
-        if ($hasIsActive) {
-            $q->addSelect('users.is_active');
+        if ($hasStatus) {
+            $q->addSelect("{$this->tableAdmin}.status");
+        } else {
+            $q->addSelect(DB::raw("'aktif' as status"));
         }
 
-        $user = $q->first();
+        $admin = $q->first();
 
-        if (!$user) {
-            return response()->json(['message' => 'User tidak ditemukan'], 404);
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
-        return response()->json(['message' => 'OK', 'data' => $user]);
+        return response()->json(['message' => 'OK', 'data' => $admin]);
     }
 
     /**
      * (OPSIONAL) GET /api/super-admin/pengguna/instansi-list?q=
-     * Dipakai untuk dropdown instansi jika ingin endpoint khusus.
+     * Dropdown instansi
      */
     public function instansiList(Request $request)
     {
@@ -123,7 +173,7 @@ class PenggunaControllerSA extends Controller
 
         $rows = DB::table($table)
             ->select('id_instansi as id', $col . ' as nama')
-            ->when($q !== '', fn($qq) => $qq->where($col, 'like', "%{$q}%"))
+            ->when($q !== '', fn ($qq) => $qq->where($col, 'like', "%{$q}%"))
             ->orderBy($col)
             ->get();
 
@@ -135,163 +185,235 @@ class PenggunaControllerSA extends Controller
 
     /**
      * POST /api/super-admin/pengguna
+     * Insert ke tabel admin
+     *
+     * Field yang diterima:
+     * - nama_lengkap (required)
+     * - username (required, unique)
+     * - email (required, unique)
+     * - kata_sandi (nullable) => default admin123
+     * - id_instansi (required)
+     * - status (nullable) => default aktif
+     * - role (nullable) => default admin_instansi
      */
     public function store(Request $request)
     {
-        $hasInstansiId = Schema::hasColumn('users', 'instansi_id');
-        $hasIsActive   = Schema::hasColumn('users', 'is_active');
-
-        $rules = [
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['nullable', 'string', 'min:6'],
-        ];
-
-        // ✅ karena kolom instansi_id sudah ada, kita wajibkan dipilih
-        if ($hasInstansiId) {
-            $rules['instansi_id'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
         }
 
-        if ($hasIsActive) {
-            $rules['is_active'] = ['nullable', 'boolean'];
+        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
+        $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
+
+        $rules = [
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'username'     => ['required', 'string', 'max:255', 'unique:' . $this->tableAdmin . ',username'],
+            'email'        => ['required', 'email', 'max:255', 'unique:' . $this->tableAdmin . ',email'],
+            'kata_sandi'   => ['nullable', 'string', 'min:6'],
+        ];
+
+        if ($hasIdInstansi) {
+            $rules['id_instansi'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
+        }
+
+        if ($hasStatus) {
+            // status string: aktif/nonaktif
+            $rules['status'] = ['nullable', 'string', Rule::in(['aktif', 'nonaktif'])];
+        }
+
+        if ($hasRole) {
+            $rules['role'] = ['nullable', 'string', 'max:100'];
         }
 
         $validated = $request->validate($rules);
 
-        $password = $validated['password'] ?? 'admin123';
+        $plainPass = $validated['kata_sandi'] ?? 'admin123';
 
         $payload = [
-            'name'       => $validated['name'],
-            'email'      => $validated['email'],
-            'password'   => Hash::make($password),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'nama_lengkap' => $validated['nama_lengkap'],
+            'username'     => $validated['username'],
+            'email'        => $validated['email'],
+            'kata_sandi'   => Hash::make($plainPass),
+            'created_at'   => now(),
+            'updated_at'   => now(),
         ];
 
-        if ($hasInstansiId) {
-            $payload['instansi_id'] = (int) $validated['instansi_id'];
+        if ($hasIdInstansi) {
+            $payload['id_instansi'] = (int) $validated['id_instansi'];
         }
 
-        if ($hasIsActive && array_key_exists('is_active', $validated)) {
-            $payload['is_active'] = (bool) $validated['is_active'];
+        if ($hasStatus) {
+            $payload['status'] = $validated['status'] ?? 'aktif';
         }
 
-        $id = DB::table('users')->insertGetId($payload);
+        if ($hasRole) {
+            $payload['role'] = $validated['role'] ?? 'admin_instansi';
+        }
+
+        $id = DB::table($this->tableAdmin)->insertGetId($payload);
 
         return response()->json([
-            'message' => 'User berhasil dibuat',
+            'message' => 'Admin berhasil dibuat',
             'data' => [
                 'id' => $id,
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'default_password' => ($validated['password'] ?? null) ? null : 'admin123',
-                'instansi_id_saved' => $hasInstansiId ? (int) $validated['instansi_id'] : null,
-                'is_active_saved'   => $hasIsActive ? ($validated['is_active'] ?? null) : null,
-            ],
-            'meta' => [
-                'has_instansi_id' => $hasInstansiId,
-                'has_is_active'   => $hasIsActive,
+                'nama_lengkap' => $payload['nama_lengkap'],
+                'username' => $payload['username'],
+                'email' => $payload['email'],
+                'id_instansi' => $payload['id_instansi'] ?? null,
+                'status' => $payload['status'] ?? 'aktif',
+                'role' => $payload['role'] ?? null,
+                'default_password' => ($validated['kata_sandi'] ?? null) ? null : 'admin123',
             ],
         ], 201);
     }
 
     /**
      * PUT /api/super-admin/pengguna/{id}
+     * Update tabel admin
      */
     public function update(Request $request, $id)
     {
-        $user = DB::table('users')->where('id', $id)->first();
-        if (!$user) return response()->json(['message' => 'User tidak ditemukan'], 404);
-
-        $hasInstansiId = Schema::hasColumn('users', 'instansi_id');
-        $hasIsActive   = Schema::hasColumn('users', 'is_active');
-
-        $rules = [
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
-            'password' => ['nullable', 'string', 'min:6'],
-        ];
-
-        if ($hasInstansiId) {
-            $rules['instansi_id'] = ['nullable', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
         }
 
-        if ($hasIsActive) {
-            $rules['is_active'] = ['nullable', 'boolean'];
+        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
+
+        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
+        $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
+
+        $rules = [
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'username'     => ['required', 'string', 'max:255', Rule::unique($this->tableAdmin, 'username')->ignore($id, $this->pkAdmin)],
+            'email'        => ['required', 'email', 'max:255', Rule::unique($this->tableAdmin, 'email')->ignore($id, $this->pkAdmin)],
+            'kata_sandi'   => ['nullable', 'string', 'min:6'],
+        ];
+
+        if ($hasIdInstansi) {
+            $rules['id_instansi'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
+        }
+
+        if ($hasStatus) {
+            $rules['status'] = ['nullable', 'string', Rule::in(['aktif', 'nonaktif'])];
+        }
+
+        if ($hasRole) {
+            $rules['role'] = ['nullable', 'string', 'max:100'];
         }
 
         $validated = $request->validate($rules);
 
         $payload = [
-            'name'       => $validated['name'],
-            'email'      => $validated['email'],
-            'updated_at' => now(),
+            'nama_lengkap' => $validated['nama_lengkap'],
+            'username'     => $validated['username'],
+            'email'        => $validated['email'],
+            'updated_at'   => now(),
         ];
 
-        if (!empty($validated['password'])) {
-            $payload['password'] = Hash::make($validated['password']);
+        if (!empty($validated['kata_sandi'])) {
+            $payload['kata_sandi'] = Hash::make($validated['kata_sandi']);
         }
 
-        if ($hasInstansiId && array_key_exists('instansi_id', $validated)) {
-            $payload['instansi_id'] = $validated['instansi_id'] !== null ? (int) $validated['instansi_id'] : null;
+        if ($hasIdInstansi) {
+            $payload['id_instansi'] = (int) $validated['id_instansi'];
         }
 
-        if ($hasIsActive && array_key_exists('is_active', $validated)) {
-            $payload['is_active'] = (bool) $validated['is_active'];
+        if ($hasStatus && array_key_exists('status', $validated)) {
+            $payload['status'] = $validated['status'] ?? 'aktif';
         }
 
-        DB::table('users')->where('id', $id)->update($payload);
+        if ($hasRole && array_key_exists('role', $validated)) {
+            $payload['role'] = $validated['role'] ?? ($admin->role ?? 'admin_instansi');
+        }
 
-        return response()->json(['message' => 'User berhasil diupdate']);
+        DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update($payload);
+
+        return response()->json(['message' => 'Admin berhasil diupdate']);
     }
 
     /**
      * DELETE /api/super-admin/pengguna/{id}
+     * Hapus dari tabel admin
      */
     public function destroy($id)
     {
-        $deleted = DB::table('users')->where('id', $id)->delete();
-        if (!$deleted) return response()->json(['message' => 'User tidak ditemukan'], 404);
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
+        }
 
-        return response()->json(['message' => 'User berhasil dihapus']);
+        $deleted = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->delete();
+        if (!$deleted) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
+
+        return response()->json(['message' => 'Admin berhasil dihapus']);
     }
 
     /**
      * PATCH /api/super-admin/pengguna/{id}/toggle-status
+     * Toggle status: aktif <-> nonaktif (tabel admin)
      */
     public function toggleStatus($id)
     {
-        if (!Schema::hasColumn('users', 'is_active')) {
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
+        }
+
+        if (!Schema::hasColumn($this->tableAdmin, 'status')) {
             return response()->json([
-                'message' => 'Fitur aktif/nonaktif belum tersedia karena tabel users tidak punya kolom is_active.',
+                'message' => 'Fitur aktif/nonaktif belum tersedia karena tabel admin tidak punya kolom status.',
             ], 422);
         }
 
-        $user = DB::table('users')->where('id', $id)->first();
-        if (!$user) return response()->json(['message' => 'User tidak ditemukan'], 404);
+        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
 
-        $new = !$user->is_active;
+        $current = strtolower((string) ($admin->status ?? 'aktif'));
+        $new = ($current === 'aktif') ? 'nonaktif' : 'aktif';
 
-        DB::table('users')->where('id', $id)->update([
-            'is_active' => $new,
+        DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update([
+            'status' => $new,
             'updated_at' => now(),
         ]);
 
-        return response()->json(['message' => 'Status berhasil diubah', 'data' => ['is_active' => $new]]);
+        return response()->json([
+            'message' => 'Status berhasil diubah',
+            'data' => ['status' => $new],
+        ]);
     }
 
     /**
      * POST /api/super-admin/pengguna/{id}/reset-password
+     * Reset kata_sandi menjadi admin123 (tabel admin)
      */
     public function resetPassword($id)
     {
-        $user = DB::table('users')->where('id', $id)->first();
-        if (!$user) return response()->json(['message' => 'User tidak ditemukan'], 404);
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
+        }
+
+        if (!Schema::hasColumn($this->tableAdmin, 'kata_sandi')) {
+            return response()->json([
+                'message' => 'Kolom kata_sandi tidak ditemukan pada tabel admin.',
+            ], 422);
+        }
+
+        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
 
         $newPass = 'admin123';
 
-        DB::table('users')->where('id', $id)->update([
-            'password' => Hash::make($newPass),
+        DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update([
+            'kata_sandi' => Hash::make($newPass),
             'updated_at' => now(),
         ]);
 
@@ -306,7 +428,6 @@ class PenggunaControllerSA extends Controller
      */
     private function instansiTable(): string
     {
-        // di DB kamu tabelnya: instansi
         return Schema::hasTable('instansi') ? 'instansi' : 'instansis';
     }
 
