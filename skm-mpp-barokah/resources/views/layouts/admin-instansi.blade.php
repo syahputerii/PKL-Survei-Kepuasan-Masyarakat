@@ -37,11 +37,22 @@
     </div>
 </div>
 
-{{-- Modal stack --}}
+{{-- =========================
+   GLOBAL MODALS (opsional tapi disarankan)
+   - Modal Profil Admin Instansi (klik pojok kanan)
+   ========================= --}}
+@includeIf('partials.admin-instansi.modal-profil')
+
+{{-- Modal stack (jika halaman lain butuh modal tambahan) --}}
 @stack('modals')
 
 {{-- Page scripts stack --}}
 @stack('scripts')
+
+{{-- Helper kecil untuk ambil CSRF di JS (opsional) --}}
+<script>
+  window.__CSRF__ = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+</script>
 
 </body>
 </html>
