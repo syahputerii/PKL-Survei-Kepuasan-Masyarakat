@@ -67,7 +67,7 @@
 <div class="page-header mb-3">
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
     <div>
-      <h4 class="mb-0 fw-semibold text-dark">Manajemen Pengguna (Admin Instansi)</h4>
+      <h4 class="mb-0 fw-semibold text-dark">Manajemen Pengguna</h4>
     </div>
 
     <div class="d-flex gap-2">

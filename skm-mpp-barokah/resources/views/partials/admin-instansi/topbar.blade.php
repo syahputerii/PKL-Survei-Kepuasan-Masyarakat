@@ -1,3 +1,4 @@
+{{-- resources/views/partials/admin-instansi/topbar.blade.php --}}
 <header class="sa-topbar d-flex align-items-center px-3 px-lg-4">
     <div class="d-flex align-items-center w-100 justify-content-between gap-3">
 
@@ -26,10 +27,30 @@
 
             <div class="sa-topbar-divider"></div>
 
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-person-circle"></i>
-                <span class="fw-semibold small">Admin Instansi</span>
-            </div>
+            @php
+                $namaInstansiTopbar = session('dummy.instansi_nama')
+                    ?? session('admin_instansi.nama_instansi')
+                    ?? '-';
+            @endphp
+
+            {{-- Klik untuk buka modal (tanpa dropdown/chevron) --}}
+            <button
+                type="button"
+                class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#modalProfilAdminInstansi"
+                aria-label="Buka profil admin instansi"
+                style="color: inherit;"
+            >
+                <i class="bi bi-person-circle fs-5"></i>
+
+                <div class="d-flex flex-column align-items-start lh-sm">
+                    <span class="fw-semibold small">Admin Instansi</span>
+                    <span class="text-muted" style="font-size: 12px;">
+                        {{ $namaInstansiTopbar }}
+                    </span>
+                </div>
+            </button>
         </div>
 
     </div>

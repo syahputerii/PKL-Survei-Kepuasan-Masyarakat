@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="mb-4 text-center">
-    {{-- Indikator langkah, silakan sesuaikan angkanya (mis. 4 dari 4) --}}
     <div class="form-step-label mb-1">
         Langkah 4 dari 4
     </div>
@@ -17,7 +16,7 @@
 
 {{-- Nama instansi --}}
 <div class="card card-hero mb-4">
-    <h5 class="text-center mb-0">[Nama Instansi]</h5>
+    <h5 class="text-center mb-0" id="namaInstansiText">Memuat instansi...</h5>
 </div>
 
 <form id="formKritikSaran" action="#" method="post">
@@ -93,7 +92,6 @@
         <div class="modal-content border-0 rounded-4">
             <div class="modal-body text-center p-4">
 
-                {{-- Icon centang hijau --}}
                 <div class="success-icon mb-3 mx-auto">
                     <span>✔</span>
                 </div>
@@ -124,6 +122,15 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+  // ====== NAMA INSTANSI (ambil dari sessionStorage) ======
+  const namaInstansiText = document.getElementById('namaInstansiText');
+  const namaInstansi = sessionStorage.getItem('nama_instansi'); // <-- pastikan ini diset saat pilih instansi
+
+  if (namaInstansiText) {
+    namaInstansiText.textContent = namaInstansi ? namaInstansi : 'Instansi belum dipilih';
+  }
+
   // ====== BINTANG KEPUASAN KESELURUHAN ======
   const starContainer = document.getElementById('overallRatingStars');
   const stars = starContainer ? starContainer.querySelectorAll('.star') : [];
@@ -210,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
       id_responden: idResponden,
       id_instansi: idInstansi,
       id_layanan: idLayanan,
-      ikm_keseluruhan: ratingValue,   // ✅ FIX: sebelumnya "ikm"
+      ikm_keseluruhan: ratingValue,
       kritik: kritik?.value || null,
       saran: saran?.value || null,
       jawaban: jawaban
@@ -234,7 +241,6 @@ document.addEventListener('DOMContentLoaded', function () {
       const json = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        // tampilkan pesan validasi kalau 422
         if (res.status === 422 && json?.errors) {
           const msg = Object.values(json.errors).flat().join('\n');
           alert(msg);
@@ -257,6 +263,7 @@ document.addEventListener('DOMContentLoaded', function () {
       btnKirim.textContent = 'Kirim Survei';
     }
   });
+
 });
 </script>
 @endsection
