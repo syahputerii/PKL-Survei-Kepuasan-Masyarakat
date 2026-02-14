@@ -1,6 +1,5 @@
 {{-- resources/views/partials/admin-instansi/modal-profil.blade.php --}}
 @php
-    // URL API profil (harus ada di routes/api.php)
     $API_PROFIL_SHOW = '/api/admin-instansi/profil';
     $API_PROFIL_PASS = '/api/admin-instansi/profil/password';
 @endphp
@@ -37,7 +36,7 @@
             <input type="text" id="profil_email" class="form-control form-control-modern" readonly>
           </div>
 
-          {{-- ✅ Tambahan: Instansi readonly --}}
+          {{-- Instansi readonly --}}
           <div class="col-12">
             <label class="form-label fw-semibold">Instansi</label>
             <input type="text" id="profil_instansi" class="form-control form-control-modern" readonly>
@@ -63,6 +62,7 @@
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
+              <div class="form-text">Masukkan password lama untuk keamanan.</div>
             </div>
 
             <div class="col-md-6">
@@ -116,73 +116,82 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function () {
 
-  const API_PROFIL_SHOW = @json($API_PROFIL_SHOW);
-  const API_PROFIL_PASS = @json($API_PROFIL_PASS);
+    var API_PROFIL_SHOW = "{{ $API_PROFIL_SHOW }}";
+    var API_PROFIL_PASS = "{{ $API_PROFIL_PASS }}";
 
-  const modalEl = document.getElementById('modalProfilAdminInstansi');
-  const alertEl = document.getElementById('profilAlert');
-  const btnSimpan = document.getElementById('btnSimpanPassword');
+  var modalEl = document.getElementById('modalProfilAdminInstansi');
+  if (!modalEl) return; // kalau modal tidak ada di halaman, stop
 
-  const inpNama = document.getElementById('profil_nama');
-  const inpUsername = document.getElementById('profil_username');
-  const inpEmail = document.getElementById('profil_email');
-  const inpInstansi = document.getElementById('profil_instansi');
+  var alertEl = document.getElementById('profilAlert');
+  var btnSimpan = document.getElementById('btnSimpanPassword');
 
-  const formPass = document.getElementById('formGantiPassword');
+  var inpNama = document.getElementById('profil_nama');
+  var inpUsername = document.getElementById('profil_username');
+  var inpEmail = document.getElementById('profil_email');
+  var inpInstansi = document.getElementById('profil_instansi');
+
+  var formPass = document.getElementById('formGantiPassword');
 
   function csrfToken(){
-    const meta = document.querySelector('meta[name="csrf-token"]');
+    var meta = document.querySelector('meta[name="csrf-token"]');
     return meta ? meta.getAttribute('content') : '';
   }
 
   function showAlert(type, message){
-    // type: success|danger|warning|info
+    if (!alertEl) return;
     alertEl.classList.remove('d-none','alert-success','alert-danger','alert-warning','alert-info');
     alertEl.classList.add('alert-' + (type || 'info'));
     alertEl.textContent = message || '';
   }
 
   function hideAlert(){
+    if (!alertEl) return;
     alertEl.classList.add('d-none');
     alertEl.textContent = '';
   }
 
   function setLoading(isLoading){
+    if (!btnSimpan) return;
     btnSimpan.disabled = !!isLoading;
     btnSimpan.innerHTML = isLoading
-      ? `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan...`
-      : `Simpan Password`;
+      ? '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan...'
+      : 'Simpan Password';
+  }
+
+  function pick(val, fallback){
+    return (val !== undefined && val !== null && String(val).trim() !== '') ? val : fallback;
   }
 
   async function loadProfil(){
     hideAlert();
 
-    // kosongkan dulu biar tidak nyangkut data lama
-    inpNama.value = '';
-    inpUsername.value = '';
-    inpEmail.value = '';
-    inpInstansi.value = '';
+    if (inpNama) inpNama.value = '';
+    if (inpUsername) inpUsername.value = '';
+    if (inpEmail) inpEmail.value = '';
+    if (inpInstansi) inpInstansi.value = '';
 
     try{
-      const res = await fetch(API_PROFIL_SHOW, {
+      var res = await fetch(API_PROFIL_SHOW, {
         method: 'GET',
         credentials: 'same-origin',
         headers: { 'Accept': 'application/json' }
       });
 
-      const json = await res.json().catch(() => ({}));
+      var json = await res.json().catch(function(){ return {}; });
+
       if(!res.ok){
-        throw new Error(json.message || `Gagal memuat profil (${res.status}).`);
+        throw new Error(json.message || ('Gagal memuat profil (' + res.status + ').'));
       }
 
-      const data = json.data || {};
-      // ✅ isi field readonly dari response API
-      inpNama.value = data.nama_lengkap ?? data.name ?? '-';
-      inpUsername.value = data.username ?? '-';
-      inpEmail.value = data.email ?? '-';
-      inpInstansi.value = data.nama_instansi ?? '-';
+      var data = json.data || {};
+
+      // ✅ tanpa operator ?? agar aman
+      if (inpNama) inpNama.value = pick(data.nama_lengkap, pick(data.name, '-'));
+      if (inpUsername) inpUsername.value = pick(data.username, '-');
+      if (inpEmail) inpEmail.value = pick(data.email, '-');
+      if (inpInstansi) inpInstansi.value = pick(data.nama_instansi, '-');
 
     }catch(err){
       console.error(err);
@@ -191,22 +200,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ketika modal dibuka: load profil
-  modalEl.addEventListener('show.bs.modal', () => {
-    formPass.reset();
+  modalEl.addEventListener('show.bs.modal', function () {
+    if (formPass) formPass.reset();
     hideAlert();
     setLoading(false);
     loadProfil();
   });
 
   // Toggle show/hide password
-  document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const sel = btn.getAttribute('data-toggle-pass');
-      const inp = document.querySelector(sel);
+  document.querySelectorAll('[data-toggle-pass]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sel = btn.getAttribute('data-toggle-pass');
+      var inp = document.querySelector(sel);
       if(!inp) return;
 
       inp.type = (inp.type === 'password') ? 'text' : 'password';
-      const icon = btn.querySelector('i');
+      var icon = btn.querySelector('i');
       if(icon){
         icon.className = (inp.type === 'password') ? 'bi bi-eye' : 'bi bi-eye-slash';
       }
@@ -214,59 +223,61 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // submit ganti password
-  formPass.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    hideAlert();
+  if (formPass) {
+    formPass.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      hideAlert();
 
-    const oldPass = document.getElementById('old_password').value || '';
-    const newPass = document.getElementById('new_password').value || '';
-    const newPassConf = document.getElementById('new_password_confirmation').value || '';
+      var oldPass = (document.getElementById('old_password') || {}).value || '';
+      var newPass = (document.getElementById('new_password') || {}).value || '';
+      var newPassConf = (document.getElementById('new_password_confirmation') || {}).value || '';
 
-    if(newPass.length < 6){
-      showAlert('warning', 'Password baru minimal 6 karakter.');
-      return;
-    }
-    if(newPass !== newPassConf){
-      showAlert('warning', 'Konfirmasi password baru tidak sama.');
-      return;
-    }
-
-    try{
-      setLoading(true);
-
-      const fd = new FormData(formPass);
-
-      const res = await fetch(API_PROFIL_PASS, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'X-CSRF-TOKEN': csrfToken(),
-          'Accept': 'application/json'
-        },
-        body: fd
-      });
-
-      const json = await res.json().catch(() => ({}));
-      if(!res.ok){
-        // tampilkan error validasi laravel jika ada
-        if(json.errors){
-          const firstKey = Object.keys(json.errors)[0];
-          const firstMsg = json.errors[firstKey]?.[0];
-          throw new Error(firstMsg || json.message || 'Gagal menyimpan password.');
-        }
-        throw new Error(json.message || 'Gagal menyimpan password.');
+      if(newPass.length < 6){
+        showAlert('warning', 'Password baru minimal 6 karakter.');
+        return;
+      }
+      if(newPass !== newPassConf){
+        showAlert('warning', 'Konfirmasi password baru tidak sama.');
+        return;
       }
 
-      showAlert('success', json.message || 'Password berhasil diperbarui.');
-      formPass.reset();
+      try{
+        setLoading(true);
 
-    }catch(err){
-      console.error(err);
-      showAlert('danger', err.message || 'Terjadi kesalahan saat menyimpan password.');
-    }finally{
-      setLoading(false);
-    }
-  });
+        var fd = new FormData(formPass);
+
+        var res = await fetch(API_PROFIL_PASS, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'X-CSRF-TOKEN': csrfToken(),
+            'Accept': 'application/json'
+          },
+          body: fd
+        });
+
+        var json = await res.json().catch(function(){ return {}; });
+
+        if(!res.ok){
+          if(json.errors){
+            var firstKey = Object.keys(json.errors)[0];
+            var firstMsg = json.errors[firstKey] && json.errors[firstKey][0];
+            throw new Error(firstMsg || json.message || 'Gagal menyimpan password.');
+          }
+          throw new Error(json.message || 'Gagal menyimpan password.');
+        }
+
+        showAlert('success', json.message || 'Password berhasil diperbarui.');
+        formPass.reset();
+
+      }catch(err){
+        console.error(err);
+        showAlert('danger', err.message || 'Terjadi kesalahan saat menyimpan password.');
+      }finally{
+        setLoading(false);
+      }
+    });
+  }
 
 });
 </script>

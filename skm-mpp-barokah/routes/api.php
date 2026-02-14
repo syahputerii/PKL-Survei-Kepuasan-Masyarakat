@@ -61,9 +61,9 @@ Route::middleware(['web', 'dummy:super_admin'])
         Route::patch('/pertanyaan/{id}/toggle-public', [PertanyaanControllerSA::class, 'togglePublic']);
         Route::post('/pertanyaan/reorder', [PertanyaanControllerSA::class, 'reorder']);
 
-        // ===== PENGGUNA (ADMIN INSTANSI) =====
+        // PENGGUNA (ADMIN INSTANSI)
         Route::get('/pengguna', [PenggunaControllerSA::class, 'index']);
-        Route::get('/pengguna/instansi-list', [PenggunaControllerSA::class, 'instansiList']); // <-- pindah ke atas
+        Route::get('/pengguna/instansi-list', [PenggunaControllerSA::class, 'instansiList']); // harus di atas /pengguna/{id}
 
         Route::get('/pengguna/{id}', [PenggunaControllerSA::class, 'show']);
         Route::post('/pengguna', [PenggunaControllerSA::class, 'store']);
@@ -83,14 +83,20 @@ Route::middleware(['web', 'dummy:super_admin'])
 */
 use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as LaporanControllerIns;
+use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::middleware(['web', 'dummy:admin_instansi'])
     ->prefix('admin-instansi')
     ->group(function () {
 
+        // DASHBOARD
         Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
 
-        // Export laporan (pdf/xlsx/csv)
+        // ✅ PROFIL (UNTUK MODAL PROFIL & GANTI PASSWORD)
+        Route::get('/profil', [ProfilControllerIns::class, 'show']);
+        Route::post('/profil/password', [ProfilControllerIns::class, 'updatePassword']);
+
+        // EXPORT LAPORAN
         Route::get('/laporan/export', [LaporanControllerIns::class, 'export']);
     });
 
