@@ -30,11 +30,13 @@ Route::post('/logout', [DummyLoginController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------
-| ROUTES MASYARAKAT
+| ROUTES MASYARAKAT (ROOT "/")
 |--------------------------------------------------------------------------
+| Dashboard masyarakat tetap di "/" seperti awal.
 */
 Route::name('masyarakat.')->group(function () {
     Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
+
     Route::get('/data-responden', [DataRespondenController::class, 'index'])->name('data-responden');
     Route::get('/pilih-instansi', [PilihInstansiController::class, 'index'])->name('pilih-instansi');
     Route::get('/survei', [SurveiController::class, 'index'])->name('survei');
@@ -70,7 +72,6 @@ Route::prefix('admin-instansi')
         Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
         Route::post('/penerima', [PenerimaController::class, 'store'])->name('penerima.store');
 
-        // ✅ TAMBAHAN UNTUK AJAX (JSON)
         Route::post('/penerima/ajax', [PenerimaController::class, 'storeAjax'])->name('penerima.store.ajax');
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');

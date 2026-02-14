@@ -8,8 +8,7 @@
 @php
     $periode = request('periode', 'bulanan');
 
-    // Semua nilai numerik akan diisi oleh API via JS
-    // Jadi di server hanya siapkan placeholder aman untuk render awal
+    // Placeholder aman untuk render awal
     $skorIkm = null;
     $totalSurvei = null;
     $totalResponden = null;
@@ -25,7 +24,7 @@
     $heroBg = asset('images/hero-skm.jpg');
 @endphp
 
-{{-- ✅ Marker agar JS tahu ini halaman Super Admin Dashboard --}}
+{{-- Marker agar JS tahu ini halaman Super Admin Dashboard --}}
 <div id="saDashboardMarker" class="d-none"></div>
 
 <div class="sa-dashboard-wrap">
@@ -48,17 +47,16 @@
                         Monitoring cepat performa layanan berdasarkan Survei Kepuasan Masyarakat sesuai periode yang dipilih.
                     </div>
 
-                    {{-- ✅ Tempat tampilkan error API (opsional) --}}
+                    {{-- Tempat tampilkan error API --}}
                     <div id="saDashboardError" class="small text-warning mt-2"></div>
                 </div>
 
-                {{-- FILTER PERIODE (chip kanan atas) --}}
+                {{-- FILTER PERIODE (tetap seperti semula) --}}
                 <form method="GET"
                       action="{{ route('superadmin.dashboard') }}"
                       class="sa-filter-chip d-flex align-items-center gap-2">
                     <span class="small text-white-50 d-none d-sm-inline">Periode</span>
 
-                    {{-- ✅ id untuk JS --}}
                     <select id="saPeriodeSelect" class="form-select form-select-sm">
                         <option value="harian"   {{ $periode === 'harian' ? 'selected' : '' }}>Harian</option>
                         <option value="bulanan"  {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
@@ -71,11 +69,9 @@
                 <div class="col-lg-5">
                     {{-- SCORE RING --}}
                     <div class="sa-score-wrap">
-                        {{-- Default p = 0, akan diganti JS --}}
                         <div class="sa-score-ring" style="--p: {{ $p }};"></div>
 
                         <div class="sa-score-center">
-                            {{-- ✅ Diisi oleh JS --}}
                             <div class="score"><span id="saSkorIKM">—</span></div>
                             <div class="label">Skor IKM</div>
                         </div>
@@ -86,7 +82,6 @@
                         <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
                     </div>
 
-                    {{-- ✅ Diisi oleh JS --}}
                     <div class="small mt-2 text-white-50">
                         Update terakhir: <span id="saUpdatedAt" class="text-white fw-semibold">—</span>
                     </div>
@@ -154,8 +149,19 @@
                             </div>
                             <div class="fw-bold">Daftar Instansi</div>
                         </div>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3">Export</button>
+
+                        {{-- ✅ EXPORT (tambahan saja) --}}
+                        <div class="d-flex gap-2 align-items-center">
+                            <select id="saExportFormat" class="form-select form-select-sm" style="width: 120px;">
+                                <option value="pdf">PDF</option>
+                                <option value="xlsx">XLSX</option>
+                                <option value="csv">CSV</option>
+                            </select>
+
+                            <button id="saExportBtn" type="button"
+                                    class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                Export
+                            </button>
                         </div>
                     </div>
 
@@ -172,7 +178,7 @@
                                 </tr>
                             </thead>
 
-                            {{-- ✅ tbody kosong: akan diisi API via JS --}}
+                            {{-- tbody kosong: diisi API via JS --}}
                             <tbody id="saTableInstansiBody">
                                 <tr>
                                     <td colspan="6" class="text-center text-muted py-4">
@@ -191,70 +197,52 @@
 
 </div>
 
-{{-- Chart.js --}}
 @push('scripts')
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 window.addEventListener('load', () => {
 
-    console.log('Super Admin Dashboard JS ready ✅');
-
     const periodeSelect = document.getElementById('saPeriodeSelect');
     const errorBox = document.getElementById('saDashboardError');
+
+    // export
+    const exportBtn = document.getElementById('saExportBtn');
+    const exportFormat = document.getElementById('saExportFormat');
 
     let chartInstance = null;
 
     async function loadDashboard() {
-
         try {
-
             const periode = periodeSelect.value;
 
-            console.log('FETCH →', periode);
+            // paksa bawa cookie session (dummy auth pakai web/session)
+            const res = await fetch(`/api/super-admin/dashboard?periode=${encodeURIComponent(periode)}`, {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            });
 
-            const res = await fetch(`/api/super-admin/dashboard?periode=${periode}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
             const json = await res.json();
+            const d = json.data || {};
 
-            const d = json.data;
-
-            console.log('API DATA:', d);
-
-            /* =========================
-               CARDS
-            ========================= */
-            document.getElementById('saTotalSurvei').textContent =
-                d.cards.total_survei ?? 0;
-
-            document.getElementById('saTotalResponden').textContent =
-                d.cards.total_responden ?? 0;
-
-            document.getElementById('saPeriodeAktif').textContent =
-                d.periode;
+            // CARDS
+            document.getElementById('saTotalSurvei').textContent = d.cards?.total_survei ?? 0;
+            document.getElementById('saTotalResponden').textContent = d.cards?.total_responden ?? 0;
+            document.getElementById('saPeriodeAktif').textContent = d.periode ?? periode;
 
             document.getElementById('saSkorIKM').textContent =
-                Number(d.cards.rata_rata_nilai ?? 0).toFixed(2);
+                Number(d.cards?.rata_rata_nilai ?? 0).toFixed(2);
 
-            document.getElementById('saUpdatedAt').textContent =
-                new Date().toLocaleString();
+            document.getElementById('saUpdatedAt').textContent = new Date().toLocaleString();
 
-            /* =========================
-               RING PROGRESS
-               (IKM max 100)
-            ========================= */
+            // RING PROGRESS (IKM max 100)
             const ring = document.querySelector('.sa-score-ring');
-
-            const persen = Math.min(
-                Number(d.cards.rata_rata_nilai ?? 0),
-                100
-            );
-
+            const persen = Math.min(Number(d.cards?.rata_rata_nilai ?? 0), 100);
             ring.style.setProperty('--p', persen);
 
-            /* =========================
-               CHART
-            ========================= */
+            // CHART
             const labels = (d.grafik || []).map(x => x.label);
             const values = (d.grafik || []).map(x => x.total);
 
@@ -276,37 +264,32 @@ window.addEventListener('load', () => {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true }
-                    }
+                    scales: { y: { beginAtZero: true } }
                 }
             });
 
-            /* =========================
-               TABLE INSTANSI
-            ========================= */
+            // TABLE INSTANSI
             const tbody = document.getElementById('saTableInstansiBody');
             tbody.innerHTML = '';
 
             if (!d.top_instansi || d.top_instansi.length === 0) {
-                tbody.innerHTML =
-                    `<tr>
+                tbody.innerHTML = `
+                    <tr>
                         <td colspan="6" class="text-center text-muted py-4">
                             Tidak ada data
                         </td>
-                    </tr>`;
-            }
-            else {
+                    </tr>
+                `;
+            } else {
                 d.top_instansi.forEach((row, i) => {
-
                     tbody.innerHTML += `
                         <tr>
                             <td>${i + 1}</td>
-                            <td>${row.nama_instansi}</td>
-                            <td>${row.rata_nilai}</td>
-                            <td>${row.total_survei}</td>
+                            <td>${row.nama_instansi ?? '-'}</td>
+                            <td>${row.rata_nilai ?? 0}</td>
+                            <td>${row.total_survei ?? 0}</td>
                             <td>Aktif</td>
-                            <td>${row.responden}</td>
+                            <td>${row.responden ?? 0}</td>
                         </tr>
                     `;
                 });
@@ -314,30 +297,31 @@ window.addEventListener('load', () => {
 
             errorBox.textContent = '';
 
-        }
-        catch (e) {
-
+        } catch (e) {
             console.error(e);
-
-            if (errorBox) {
-                errorBox.textContent = 'Gagal memuat data dashboard.';
-            }
+            if (errorBox) errorBox.textContent = 'Gagal memuat data dashboard.';
         }
     }
 
-    /* =========================
-       LOAD AWAL
-    ========================= */
+    // LOAD AWAL
     loadDashboard();
 
-    /* =========================
-       FILTER PERIODE
-    ========================= */
+    // FILTER PERIODE (tetap)
     periodeSelect.addEventListener('change', loadDashboard);
+
+    // EXPORT
+    exportBtn.addEventListener('click', () => {
+        const periode = periodeSelect.value;
+        const format = exportFormat.value;
+
+        // pastikan endpoint ini ada:
+        // GET /api/super-admin/laporan/export?format=pdf&periode=bulanan
+        const url = `/api/super-admin/laporan/export?format=${encodeURIComponent(format)}&periode=${encodeURIComponent(periode)}`;
+        window.open(url, '_blank');
+    });
 
 });
 </script>
-
 @endpush
 
 @endsection
