@@ -4,17 +4,26 @@ namespace App\Http\Controllers\Api\AdminInstansi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class DashboardControllerIns extends Controller
 {
     public function index()
     {
-        $idInstansi = session('dummy_id_instansi') ?? 2;
+        $user = Auth::user();
+
+        if (!$user || !$user->id_instansi) {
+            return response()->json([
+                'message' => 'Instansi tidak ditemukan untuk user ini'
+            ], 403);
+        }
+
+        $idInstansi = $user->id_instansi;
 
         /*
         =========================
-        TOTAL SURVEI DIKIRIM (WA)
+        TOTAL SURVEI DIKIRIM
         =========================
         */
         $totalSent = DB::table('penerima_survei')
@@ -28,11 +37,9 @@ class DashboardControllerIns extends Controller
             ->where('penerima_survei.created_at', '>=', now()->subWeek())
             ->count();
 
-
         /*
         =========================
         TOTAL RESPON MASUK
-        ⚠ HAPUS FILTER status_submit
         =========================
         */
         $totalResponses = DB::table('survei')
@@ -44,28 +51,28 @@ class DashboardControllerIns extends Controller
             ->where('created_at', '>=', now()->subWeek())
             ->count();
 
-
         /*
         =========================
-        RATA-RATA IKM
+        RATA-RATA IKM (0–100)
         =========================
         */
-        $avgIkm = DB::table('survei')
+        $avgIkmRaw = DB::table('survei')
             ->where('id_instansi', $idInstansi)
             ->avg('ikm_keseluruhan') ?? 0;
 
+        // konversi bintang (1–4) → IKM (0–100)
+        $avgIkm = round($avgIkmRaw * 25, 2);
 
         /*
         =========================
-        NOTIF IKM RENDAH
+        NOTIFIKASI IKM RENDAH
         =========================
         */
         $notification = null;
 
-        if ($avgIkm <= 3 && $avgIkm > 0) {
+        if ($avgIkm > 0 && $avgIkm < 65) {
             $notification = "⚠ Nilai IKM rendah. Perlu evaluasi layanan.";
         }
-
 
         /*
         =========================
@@ -94,7 +101,7 @@ class DashboardControllerIns extends Controller
             'sentDelta'        => $sentDelta,
             'totalResponses'   => $totalResponses,
             'responsesDelta'   => $responsesDelta,
-            'avgIkm'           => round($avgIkm, 2),
+            'avgIkm'           => $avgIkm,
             'notification'     => $notification,
             'chartLabels'      => $labels,
             'chartValues'      => $values
