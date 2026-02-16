@@ -92,12 +92,6 @@
           </div>
 
           <button class="btn-login" type="submit">Masuk</button>
-
-          <div class="dummy">
-            <b>Akun dummy:</b><br>
-            Admin Instansi: instansi@skm.go.id / admin123<br>
-            Super Admin: superadmin@skm.go.id / admin123
-          </div>
         </form>
       </div>
 
