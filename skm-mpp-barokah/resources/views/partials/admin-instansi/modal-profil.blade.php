@@ -62,7 +62,6 @@
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
-              <div class="form-text">Masukkan password lama untuk keamanan.</div>
             </div>
 
             <div class="col-md-6">
