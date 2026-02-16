@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\AdminInstansi;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\SendWhatsappJob;
-use App\Models\PenerimaSurvei;
 use App\Models\Layanan;
+use App\Models\PenerimaSurvei;
+use App\Services\FonnteService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class PenerimaController extends Controller
@@ -19,12 +22,12 @@ class PenerimaController extends Controller
         // Query penerima
         $query = PenerimaSurvei::query();
 
-        // Filter status
-        if ($request->filled('status')) {
+        // Filter status (opsional)
+        if ($request->filled('status') && $request->status !== 'Semua') {
             $query->where('status', $request->status);
         }
 
-        // Filter tanggal
+        // Filter tanggal (opsional)
         if ($request->filled('start_date')) {
             $query->whereDate('created_at', '>=', $request->start_date);
         }
@@ -55,6 +58,7 @@ class PenerimaController extends Controller
             ];
         });
 
+        // contoh link preview (token asli dibuat saat submit)
         $exampleSurveyUrl = url('/survei?token=contoh-token');
 
         return view('admin-instansi.penerima', compact(
@@ -66,9 +70,35 @@ class PenerimaController extends Controller
     }
 
     /**
-     * AJAX: simpan penerima + kirim WA lewat queue (lebih aman dari limit)
+     * Fallback non-AJAX (optional)
+     * Kalau form submit biasa (bukan fetch) tetap bisa jalan.
      */
-    public function storeAjax(Request $request)
+    public function store(Request $request, FonnteService $fonnte)
+    {
+        // Kamu bisa arahkan ke storeAjax agar logic satu pintu
+        $resp = $this->storeAjax($request, $fonnte);
+
+        // Jika storeAjax return JSON, untuk store biasa kita redirect
+        $data = $resp->getData(true);
+
+        if (!($data['ok'] ?? false)) {
+            return back()->withErrors(['wa' => $data['message'] ?? 'Gagal mengirim.'])->withInput();
+        }
+
+        return redirect()
+            ->route('admin-instansi.penerima')
+            ->with('success', $data['message'] ?? 'Berhasil.');
+    }
+
+    /**
+     * ✅ AJAX endpoint: route('admin-instansi.penerima.store.ajax')
+     * Kirim langsung TANPA queue, tapi minim spam:
+     * - lock per nomor (anti double click)
+     * - cooldown per nomor
+     * - rate limit global per menit & per jam
+     * - fonnte delay random + typing (di FonnteService)
+     */
+    public function storeAjax(Request $request, FonnteService $fonnte)
     {
         $data = $request->validate([
             'name'    => ['required', 'string', 'max:100'],
@@ -76,73 +106,148 @@ class PenerimaController extends Controller
             'service' => ['required', 'exists:layanan,id_layanan'],
         ]);
 
-        $phone = $this->normalizePhone($data['wa']);
+        $phone   = $this->normalizePhone($data['wa']);
         $layanan = Layanan::where('id_layanan', $data['service'])->firstOrFail();
 
-        // ✅ Rate limit per nomor: 1x / 5 menit (boleh kirim lagi setelah 5 menit)
-        $recentToSame = PenerimaSurvei::where('no_whatsapp', $phone)
-            ->whereNotNull('last_sent_at') // pakai last_sent_at biar jelas trackingnya
-            ->where('last_sent_at', '>=', now()->subMinutes(5))
-            ->exists();
+        // ✅ Lock per nomor (butuh cache driver yang mendukung lock; database cache OK kalau cache_locks ada)
+        $lock = Cache::lock("wa:lock:{$phone}", 20);
 
-        if ($recentToSame) {
+        if (!$lock->get()) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Nomor ini baru saja dikirimi. Coba lagi 5 menit lagi.',
+                'message' => 'Permintaan sedang diproses. Coba lagi sebentar.',
             ], 429);
         }
 
-        // Token unik untuk link survei
-        $token = Str::random(32);
+        try {
+            // ✅ Cooldown per nomor
+            $cooldownMinutes = (int) config('whatsapp.cooldown_minutes', 10);
 
-        // ✅ Link publik (masyarakat) — pastikan route masyarakat.survei menerima token
-        $link = route('masyarakat.survei', ['token' => $token]);
+            $recent = PenerimaSurvei::where('no_whatsapp', $phone)
+                ->where(function ($q) {
+                    // pakai last_sent_at kalau ada, kalau tidak pakai tanggal_kirim
+                    if (Schema::hasColumn('penerima_survei', 'last_sent_at')) {
+                        $q->whereNotNull('last_sent_at');
+                    } else {
+                        $q->whereNotNull('tanggal_kirim');
+                    }
+                })
+                ->where(function ($q) use ($cooldownMinutes) {
+                    if (Schema::hasColumn('penerima_survei', 'last_sent_at')) {
+                        $q->where('last_sent_at', '>=', now()->subMinutes($cooldownMinutes));
+                    } else {
+                        $q->where('tanggal_kirim', '>=', now()->subMinutes($cooldownMinutes));
+                    }
+                })
+                ->exists();
 
-        // Pesan (boleh kamu ganti ke template DB nanti)
-        $message =
-            "Halo! Kami mengundang Anda untuk mengisi survei kepuasan layanan \"{$layanan->nama_layanan}\" yang baru saja Anda terima.\n" .
-            "Klik link berikut: {$link}\n" .
-            "Terima kasih! 🙏\n\n" .
-            "Kode: {$token}"; // ✅ pembeda aman biar tidak identik terus
+            if ($recent) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => "Nomor ini baru saja dikirimi. Coba lagi {$cooldownMinutes} menit lagi.",
+                ], 429);
+            }
 
-        // Simpan penerima + status awal
-        $penerima = PenerimaSurvei::create([
-            'nama'        => $data['name'],
-            'no_whatsapp' => $phone,
-            'id_layanan'  => $layanan->id_layanan,
-            'token'       => $token,
-            'status'      => 'not_filled',
+            // ✅ Rate limit global
+            $perMinute = (int) config('whatsapp.quota_per_minute', 12);
+            $perHour   = (int) config('whatsapp.quota_per_hour', 120);
 
-            // tracking WA
-            'send_status' => 'queued',   // ✅ butuh kolom
-            'last_error'  => null,       // ✅ butuh kolom
-        ]);
+            if (RateLimiter::tooManyAttempts('wa:minute', $perMinute)) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Terlalu banyak pengiriman per menit. Coba lagi sebentar.',
+                ], 429);
+            }
 
-        // ✅ Dispatch job dengan delay 3-10 detik (acak) biar lebih natural
-        $delaySeconds = rand(3, 10);
-        SendWhatsappJob::dispatch($penerima->id_penerima, $message)->delay(now()->addSeconds($delaySeconds));
+            if (RateLimiter::tooManyAttempts('wa:hour', $perHour)) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Kuota pengiriman per jam habis. Coba lagi nanti.',
+                ], 429);
+            }
 
-        // Response cepat (UI tidak nunggu kirim WA)
-        return response()->json([
-            'ok' => true,
-            'message' => 'Penerima tersimpan. Pesan sedang dikirim...',
-            'recipient' => [
-                'name'      => $penerima->nama,
-                'wa'        => $penerima->no_whatsapp,
-                'service'   => $layanan->nama_layanan,
-                'sent_at'   => null,            // karena belum benar-benar terkirim
-                'status'    => $penerima->status,
-                'filled_at' => null,
-                'send_status' => 'queued',       // opsional kalau kamu mau tampilkan di UI
-            ],
-        ]);
+            RateLimiter::hit('wa:minute', 60);
+            RateLimiter::hit('wa:hour', 3600);
+
+            // Token unik untuk link survei
+            $token = Str::random(32);
+
+            // Route survei kamu: masyarakat.survei -> GET /survei
+            // Akan jadi /survei?token=xxx
+            $link = route('masyarakat.survei', ['token' => $token]);
+
+            // Pesan + opt-out (mengurangi report)
+            $message =
+                "Halo {$data['name']}!\n" .
+                "Mohon bantu isi survei kepuasan layanan \"{$layanan->nama_layanan}\".\n" .
+                "Link: {$link}\n" .
+                "Terima kasih 🙏\n\n" .
+                "Jika tidak berkenan menerima pesan ini, balas: STOP";
+
+            // Simpan penerima dulu
+            $penerima = PenerimaSurvei::create([
+                'nama'        => $data['name'],
+                'no_whatsapp' => $phone,
+                'id_layanan'  => $layanan->id_layanan,
+                'token'       => $token,
+                'status'      => 'not_filled',
+                'send_status' => 'pending',
+            ]);
+
+            // delay kecil random di server (opsional) biar tidak terlalu "robot instan"
+            usleep(random_int(200, 900) * 1000); // 0.2 - 0.9 detik
+
+            // Kirim via Fonnte
+            $result = $fonnte->sendMessage($phone, $message);
+
+            if ($result['ok']) {
+                $penerima->update([
+                    'send_status'   => 'sent',
+                    'status'        => 'sent',
+                    'tanggal_kirim' => now(),
+                    'last_sent_at'  => now(),
+                    'last_error'    => null,
+                ]);
+
+                return response()->json([
+                    'ok' => true,
+                    'message' => 'Penerima tersimpan dan pesan WhatsApp berhasil dikirim.',
+                    'recipient' => [
+                        'name' => $penerima->nama,
+                        'wa' => $penerima->no_whatsapp,
+                        'service' => $layanan->nama_layanan,
+                        'sent_at' => now()->format('Y-m-d H:i'),
+                        'status' => 'sent',
+                        'filled_at' => null,
+                    ],
+                ]);
+            }
+
+            // gagal kirim
+            $penerima->update([
+                'send_status' => 'failed',
+                'last_error'  => $result['message'] ?? 'Unknown error',
+            ]);
+
+            return response()->json([
+                'ok' => false,
+                'message' => 'Penerima tersimpan, tapi gagal mengirim WhatsApp: ' . ($result['message'] ?? '-'),
+            ], 500);
+
+        } finally {
+            optional($lock)->release();
+        }
     }
 
+    /**
+     * Normalisasi nomor:
+     * - hapus karakter non-digit
+     * - 08xxx -> 628xxx
+     */
     private function normalizePhone(string $phone): string
     {
         $p = preg_replace('/\D+/', '', $phone);
 
-        // 08xxx -> 628xxx
         if (str_starts_with($p, '08')) {
             $p = '62' . substr($p, 1);
         }
