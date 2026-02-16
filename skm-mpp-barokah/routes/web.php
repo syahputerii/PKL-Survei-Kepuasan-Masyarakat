@@ -19,6 +19,8 @@ use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
 
+use Illuminate\Support\Str;
+
 /*
 |--------------------------------------------------------------------------
 | AUTH ROUTES (LOGIN ASLI - DATABASE)
@@ -27,6 +29,49 @@ use App\Http\Controllers\SuperAdmin\PenggunaController;
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+
+Route::get('/captcha', function () {
+    // kode captcha: 6 karakter (hindari O/0, I/1)
+    $pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $code = '';
+    for ($i = 0; $i < 6; $i++) $code .= $pool[random_int(0, strlen($pool)-1)];
+
+    session(['captcha_code' => $code]);
+
+    $w = 160; $h = 50;
+    $img = imagecreatetruecolor($w, $h);
+
+    $bg = imagecolorallocate($img, 245, 245, 245);
+    imagefilledrectangle($img, 0, 0, $w, $h, $bg);
+
+    // noise titik
+    for ($i=0; $i<150; $i++){
+        $c = imagecolorallocate($img, random_int(120,200), random_int(120,200), random_int(120,200));
+        imagesetpixel($img, random_int(0,$w-1), random_int(0,$h-1), $c);
+    }
+
+    // garis acak
+    for ($i=0; $i<6; $i++){
+        $c = imagecolorallocate($img, random_int(80,160), random_int(80,160), random_int(80,160));
+        imageline($img, random_int(0,$w), random_int(0,$h), random_int(0,$w), random_int(0,$h), $c);
+    }
+
+    // tulis teks (font bawaan GD)
+    $textColor = imagecolorallocate($img, 30, 30, 30);
+    $x = 18; $y = 16;
+    for ($i=0; $i<strlen($code); $i++){
+        imagestring($img, 5, $x, $y + random_int(-4,4), $code[$i], $textColor);
+        $x += 22;
+    }
+
+    ob_start();
+    imagepng($img);
+    $png = ob_get_clean();
+    imagedestroy($img);
+
+    return response($png, 200)->header('Content-Type', 'image/png');
+})->name('captcha');
 
 /*
 |--------------------------------------------------------------------------
