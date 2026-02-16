@@ -5,6 +5,21 @@ use Illuminate\Support\Facades\DB;
 
 /*
 |--------------------------------------------------------------------------
+| API AUTH (TOKEN - SANCTUM)
+|--------------------------------------------------------------------------
+*/
+use App\Http\Controllers\Api\AuthController;
+
+Route::prefix('auth')->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/me', [AuthController::class, 'me']);
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
 | API MASYARAKAT (PUBLIC)
 |--------------------------------------------------------------------------
 */
@@ -22,12 +37,10 @@ Route::get('/pertanyaan', [MasyarakatPertanyaanController::class, 'index']);
 Route::get('/layanan/{id_instansi}', [MasyarakatLayananController::class, 'byInstansi']);
 Route::post('/survei/submit', [MasyarakatSurveiController::class, 'submit']);
 
-
 /*
 |--------------------------------------------------------------------------
-| API SUPER ADMIN (DUMMY AUTH - SESSION BASED)
+| API SUPER ADMIN (AUTH DB - TOKEN)
 |--------------------------------------------------------------------------
-| Penting: pakai middleware 'web' supaya session terbaca
 */
 use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
@@ -37,28 +50,23 @@ use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
 
 Route::prefix('super-admin')
-    ->middleware(['web', 'dummy:super_admin'])
+    ->middleware(['web', 'auth', 'role:super_admin'])
     ->group(function () {
 
-        // DASHBOARD
         Route::get('/dashboard', [SuperAdminDashboardController::class, 'index']);
 
-        // EXPORT LAPORAN
         Route::get('/laporan/export', [LaporanControllerSA::class, 'export']);
 
-        // INSTANSI
         Route::get('/instansi', [InstansiControllerSA::class, 'index']);
         Route::post('/instansi', [InstansiControllerSA::class, 'store']);
         Route::put('/instansi/{id}', [InstansiControllerSA::class, 'update']);
         Route::delete('/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
 
-        // LAYANAN
         Route::get('/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
         Route::post('/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
         Route::put('/layanan/{id}', [LayananControllerSA::class, 'update']);
         Route::delete('/layanan/{id}', [LayananControllerSA::class, 'destroy']);
 
-        // PERTANYAAN
         Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
         Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
         Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
@@ -67,9 +75,8 @@ Route::prefix('super-admin')
         Route::patch('/pertanyaan/{id}/toggle-public', [PertanyaanControllerSA::class, 'togglePublic']);
         Route::post('/pertanyaan/reorder', [PertanyaanControllerSA::class, 'reorder']);
 
-        // PENGGUNA (ADMIN INSTANSI)
         Route::get('/pengguna', [PenggunaControllerSA::class, 'index']);
-        Route::get('/pengguna/instansi-list', [PenggunaControllerSA::class, 'instansiList']); // harus di atas /pengguna/{id}
+        Route::get('/pengguna/instansi-list', [PenggunaControllerSA::class, 'instansiList']);
 
         Route::get('/pengguna/{id}', [PenggunaControllerSA::class, 'show']);
         Route::post('/pengguna', [PenggunaControllerSA::class, 'store']);
@@ -79,10 +86,9 @@ Route::prefix('super-admin')
         Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
     });
 
-
 /*
 |--------------------------------------------------------------------------
-| API ADMIN INSTANSI (DUMMY AUTH - SESSION BASED)
+| API ADMIN INSTANSI (AUTH DB - TOKEN)
 |--------------------------------------------------------------------------
 */
 use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
@@ -90,20 +96,16 @@ use App\Http\Controllers\Api\AdminInstansi\LaporanController as LaporanControlle
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::prefix('admin-instansi')
-    ->middleware(['web', 'dummy:admin_instansi'])
+    ->middleware(['web', 'auth', 'role:admin_instansi'])
     ->group(function () {
 
-        // DASHBOARD
         Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
 
-        // ✅ PROFIL (UNTUK MODAL PROFIL & GANTI PASSWORD)
         Route::get('/profil', [ProfilControllerIns::class, 'show']);
         Route::post('/profil/password', [ProfilControllerIns::class, 'updatePassword']);
 
-        // EXPORT LAPORAN
         Route::get('/laporan/export', [LaporanControllerIns::class, 'export']);
     });
-
 
 /*
 |--------------------------------------------------------------------------

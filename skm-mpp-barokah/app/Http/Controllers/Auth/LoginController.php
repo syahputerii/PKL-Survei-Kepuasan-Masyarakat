@@ -4,80 +4,49 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-class DummyLoginController extends Controller
+class LoginController extends Controller
 {
-    /**
-     * Tampilkan halaman login
-     */
     public function show()
     {
         return view('auth.login');
     }
 
-    /**
-     * Proses login dummy (tanpa DB)
-     */
     public function login(Request $request)
     {
-        $request->validate([
+        $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        /**
-         * ==========================
-         * DATA AKUN DUMMY
-         * ==========================
-         */
-        $dummyAccounts = [
-            'superadmin@skm.go.id' => [
-                'role'     => 'super_admin',
-                'password' => 'admin123',
-                'redirect' => 'superadmin.dashboard',
-            ],
-            'instansi@skm.go.id' => [
-                'role'     => 'admin_instansi',
-                'password' => 'admin123',
-                'redirect' => 'admin-instansi.dashboard',
-            ],
-        ];
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
 
-        $email    = $request->email;
-        $password = $request->password;
+            $user = Auth::user();
 
-        /**
-         * ==========================
-         * CEK LOGIN DUMMY
-         * ==========================
-         */
-        if (
-            isset($dummyAccounts[$email]) &&
-            $password === $dummyAccounts[$email]['password']
-        ) {
-            // simpan session dummy
-            session([
-                'dummy_login' => true,
-                'dummy_email' => $email,
-                'dummy_role'  => $dummyAccounts[$email]['role'],
-            ]);
+            if ($user->role === 'super_admin') {
+                return redirect()->route('superadmin.dashboard');
+            }
 
-            return redirect()->route($dummyAccounts[$email]['redirect']);
+            if ($user->role === 'admin_instansi') {
+                return redirect()->route('admin-instansi.dashboard');
+            }
+
+            return redirect()->route('masyarakat.dashboard');
         }
 
-        return back()
-            ->withErrors([
-                'email' => 'Login dummy gagal. Email atau password tidak sesuai.',
-            ])
-            ->onlyInput('email');
+        return back()->withErrors([
+            'email' => 'Email atau password salah.',
+        ])->onlyInput('email');
     }
 
-    /**
-     * Logout dummy
-     */
     public function logout(Request $request)
     {
-        $request->session()->flush();
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('login');
     }

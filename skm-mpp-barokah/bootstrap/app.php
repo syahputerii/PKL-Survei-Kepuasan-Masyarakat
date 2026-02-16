@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             // auth dummy + role dalam satu middleware
             'dummy' => \App\Http\Middleware\DummyAuth::class,
+            'role'  => \App\Http\Middleware\RoleMiddleware::class,
         ]);
 
     })
