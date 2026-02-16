@@ -2,47 +2,44 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    // ✅ Pakai tabel admin
+    protected $table = 'admin';
+
+    // ✅ Primary key kamu
+    protected $primaryKey = 'id_pengguna';
+
+    // Kalau primary key bukan auto increment integer, tambahkan:
+    // public $incrementing = true;
+    // protected $keyType = 'int';
+
     protected $fillable = [
-        'name',
+        'nama_lengkap',
+        'username',
         'email',
-        'password',
+        'kata_sandi',
+        'role',
+        'status',
+        'id_instansi',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
-        'password',
+        'kata_sandi',
         'remember_token',
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Laravel Auth akan memakai kolom ini sebagai password
      */
-    protected function casts(): array
+    public function getAuthPassword()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->kata_sandi;
     }
 }

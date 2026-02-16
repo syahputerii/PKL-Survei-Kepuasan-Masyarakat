@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\Auth\DummyLoginController;
+use App\Http\Controllers\Auth\LoginController;
 
 use App\Http\Controllers\Masyarakat\MasyarakatDashboardController;
 use App\Http\Controllers\Masyarakat\DataRespondenController;
@@ -21,18 +21,17 @@ use App\Http\Controllers\SuperAdmin\PenggunaController;
 
 /*
 |--------------------------------------------------------------------------
-| AUTH ROUTES (DUMMY LOGIN)
+| AUTH ROUTES (LOGIN ASLI - DATABASE)
 |--------------------------------------------------------------------------
 */
-Route::get('/login', [DummyLoginController::class, 'show'])->name('login');
-Route::post('/login', [DummyLoginController::class, 'login'])->name('login.perform');
-Route::post('/logout', [DummyLoginController::class, 'logout'])->name('logout');
+Route::get('/login', [LoginController::class, 'show'])->name('login');
+Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------
-| ROUTES MASYARAKAT (ROOT "/")
+| ROUTES MASYARAKAT (PUBLIC)
 |--------------------------------------------------------------------------
-| Dashboard masyarakat tetap di "/" seperti awal.
 */
 Route::name('masyarakat.')->group(function () {
     Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
@@ -45,13 +44,14 @@ Route::name('masyarakat.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| SUPER ADMIN (DUMMY - PROTECTED)
+| SUPER ADMIN (AUTH DB - PROTECTED)
 |--------------------------------------------------------------------------
 */
 Route::prefix('super-admin')
     ->as('superadmin.')
-    ->middleware('dummy:super_admin')
+    ->middleware(['auth', 'role:super_admin'])
     ->group(function () {
+
         Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
         Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
         Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan');
@@ -60,13 +60,14 @@ Route::prefix('super-admin')
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN INSTANSI (DUMMY - PROTECTED)
+| ADMIN INSTANSI (AUTH DB - PROTECTED)
 |--------------------------------------------------------------------------
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    ->middleware('dummy:admin_instansi')
+    ->middleware(['auth', 'role:admin_instansi'])
     ->group(function () {
+
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
