@@ -15,12 +15,33 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
+        // ✅ Tambah captcha ke validasi (fitur lain tetap sama)
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
+            'captcha'  => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        // ✅ Cek captcha dulu (sebelum Auth::attempt)
+        $inputCaptcha = strtoupper($request->captcha);
+        $sessionCaptcha = session('captcha_code');
+
+        if (!$sessionCaptcha || $inputCaptcha !== $sessionCaptcha) {
+            return back()
+                ->withErrors(['captcha' => 'Captcha tidak sesuai.'])
+                ->onlyInput('email');
+        }
+
+        // ✅ sekali pakai
+        $request->session()->forget('captcha_code');
+
+        // credentials untuk Auth::attempt hanya email+password
+        $authCredentials = [
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+        ];
+
+        if (Auth::attempt($authCredentials)) {
             $request->session()->regenerate();
 
             $user = Auth::user();
