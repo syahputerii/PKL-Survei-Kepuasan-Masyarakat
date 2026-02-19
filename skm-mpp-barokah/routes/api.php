@@ -2,19 +2,30 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 /*
 |--------------------------------------------------------------------------
-| API AUTH (TOKEN - SANCTUM)
+| API AUTH (mengarah ke LoginController WEB yang sudah ada)
 |--------------------------------------------------------------------------
+| Catatan:
+| - Controller ini aslinya untuk web (redirect + captcha + session)
+| - Kalau dipanggil via /api, response-nya bisa tidak ideal untuk API.
 */
-use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Auth\LoginController as ApiLoginController;
 
 Route::prefix('auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::post('/logout', [AuthController::class, 'logout']);
-        Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/login', [ApiLoginController::class, 'login']);
+    Route::post('/logout', [ApiLoginController::class, 'logout']);
+
+    // ✅ gunakan Auth facade agar Intelephense tidak error
+    Route::get('/me', function () {
+        $user = Auth::guard('admin')->user() ?? Auth::user();
+
+        return response()->json([
+            'message' => 'OK',
+            'data' => $user,
+        ]);
     });
 });
 
@@ -39,7 +50,7 @@ Route::post('/survei/submit', [MasyarakatSurveiController::class, 'submit']);
 
 /*
 |--------------------------------------------------------------------------
-| API SUPER ADMIN (AUTH DB - TOKEN)
+| API SUPER ADMIN (AUTH DB - SESSION)
 |--------------------------------------------------------------------------
 */
 use App\Http\Controllers\Api\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -50,7 +61,7 @@ use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
 
 Route::prefix('super-admin')
-    ->middleware(['web', 'auth', 'role:super_admin'])
+    ->middleware(['web', 'auth:admin', 'role:super_admin'])
     ->group(function () {
 
         Route::get('/dashboard', [SuperAdminDashboardController::class, 'index']);
@@ -88,7 +99,7 @@ Route::prefix('super-admin')
 
 /*
 |--------------------------------------------------------------------------
-| API ADMIN INSTANSI (AUTH DB - TOKEN)
+| API ADMIN INSTANSI (AUTH DB - SESSION)
 |--------------------------------------------------------------------------
 */
 use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
@@ -96,15 +107,18 @@ use App\Http\Controllers\Api\AdminInstansi\LaporanController as LaporanControlle
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::prefix('admin-instansi')
-    ->middleware(['web', 'auth', 'role:admin_instansi'])
+    ->middleware(['web', 'auth:admin', 'role:admin_instansi'])
     ->group(function () {
 
-        Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
-
+        // Profil & ganti password: tetap boleh walau belum verified
         Route::get('/profil', [ProfilControllerIns::class, 'show']);
         Route::post('/profil/password', [ProfilControllerIns::class, 'updatePassword']);
 
-        Route::get('/laporan/export', [LaporanControllerIns::class, 'export']);
+        // Dashboard & export: wajib verified
+        Route::middleware(['verified'])->group(function () {
+            Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
+            Route::get('/laporan/export', [LaporanControllerIns::class, 'export']);
+        });
     });
 
 /*

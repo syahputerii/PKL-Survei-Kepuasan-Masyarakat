@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 
+// ✅ Tambahan: model Admin untuk kirim email verifikasi
+use App\Models\Admin;
+
 class PenggunaControllerSA extends Controller
 {
     /**
@@ -232,6 +235,9 @@ class PenggunaControllerSA extends Controller
         $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
         $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
 
+        // ✅ tambahan: cek kolom email_verified_at jika sudah kamu tambahkan di DB
+        $hasEmailVerifiedAt = Schema::hasColumn($this->tableAdmin, 'email_verified_at');
+
         $rules = [
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'username'     => ['required', 'string', 'max:255', 'unique:' . $this->tableAdmin . ',username'],
@@ -277,7 +283,29 @@ class PenggunaControllerSA extends Controller
             $payload['role'] = $validated['role'] ?? 'admin_instansi';
         }
 
+        // ✅ set email_verified_at = null ketika akun dibuat (agar dipaksa verifikasi)
+        if ($hasEmailVerifiedAt) {
+            $payload['email_verified_at'] = null;
+        }
+
         $id = DB::table($this->tableAdmin)->insertGetId($payload);
+
+        // ✅ KIRIM EMAIL VERIFIKASI (tanpa mengganggu proses pembuatan akun)
+        // Syarat:
+        // - Model App\Models\Admin sudah dibuat (implements MustVerifyEmail)
+        // - Guard/provider admin sudah di-set di config/auth.php
+        // - Mail config .env sudah benar
+        if ($id) {
+            try {
+                $adminModel = Admin::find($id);
+                if ($adminModel && method_exists($adminModel, 'sendEmailVerificationNotification')) {
+                    $adminModel->sendEmailVerificationNotification();
+                }
+            } catch (\Throwable $e) {
+                // opsional: bisa log error, tapi jangan gagalkan pembuatan akun
+                // \Log::error('Gagal kirim email verifikasi admin: ' . $e->getMessage());
+            }
+        }
 
         return response()->json([
             'message' => 'Admin berhasil dibuat',
@@ -290,6 +318,7 @@ class PenggunaControllerSA extends Controller
                 'status' => $payload['status'] ?? 'aktif',
                 'role' => $payload['role'] ?? null,
                 'default_password' => ($validated['kata_sandi'] ?? null) ? null : 'admin123',
+                'email_verified_at' => $hasEmailVerifiedAt ? null : null,
             ],
         ], 201);
     }
@@ -479,10 +508,6 @@ class PenggunaControllerSA extends Controller
     /**
      * POST /api/super-admin/pengguna/{id}/send-reset-link
      * Kirim email link reset password (Laravel Password Broker)
-     *
-     * Catatan:
-     * - Agar ini bekerja untuk tabel "admin", kamu perlu menyiapkan provider/broker yang mengarah ke model Admin.
-     * - Jika belum, setidaknya endpoint ini sudah tersedia; tinggal sesuaikan broker di config/auth.php.
      */
     public function sendResetLink($id)
     {
@@ -499,6 +524,8 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Email admin tidak tersedia.'], 422);
         }
 
+        // Jika kamu sudah menambahkan broker admins di config/auth.php,
+        // lebih tepat pakai: Password::broker('admins')->sendResetLink([...])
         $status = Password::sendResetLink(['email' => $admin->email]);
 
         if ($status === Password::RESET_LINK_SENT) {

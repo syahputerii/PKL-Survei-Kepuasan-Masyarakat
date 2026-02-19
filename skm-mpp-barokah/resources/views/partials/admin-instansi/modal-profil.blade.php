@@ -31,9 +31,12 @@
             <label class="form-label fw-semibold">Username</label>
             <input type="text" id="profil_username" class="form-control form-control-modern" readonly>
           </div>
+
           <div class="col-12">
             <label class="form-label fw-semibold">Email</label>
-            <input type="text" id="profil_email" class="form-control form-control-modern" readonly>
+            {{-- ✅ Email: bisa diubah jika belum verifikasi (akan di-set via JS) --}}
+            <input type="email" id="profil_email" class="form-control form-control-modern">
+            <small class="text-muted d-block mt-1" id="emailHint"></small>
           </div>
 
           {{-- Instansi readonly --}}
@@ -117,8 +120,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    var API_PROFIL_SHOW = "{{ $API_PROFIL_SHOW }}";
-    var API_PROFIL_PASS = "{{ $API_PROFIL_PASS }}";
+  var API_PROFIL_SHOW = "{{ $API_PROFIL_SHOW }}";
+  var API_PROFIL_PASS = "{{ $API_PROFIL_PASS }}";
 
   var modalEl = document.getElementById('modalProfilAdminInstansi');
   if (!modalEl) return; // kalau modal tidak ada di halaman, stop
@@ -130,6 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var inpUsername = document.getElementById('profil_username');
   var inpEmail = document.getElementById('profil_email');
   var inpInstansi = document.getElementById('profil_instansi');
+  var emailHint = document.getElementById('emailHint');
 
   var formPass = document.getElementById('formGantiPassword');
 
@@ -170,6 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (inpUsername) inpUsername.value = '';
     if (inpEmail) inpEmail.value = '';
     if (inpInstansi) inpInstansi.value = '';
+    if (emailHint) emailHint.textContent = '';
 
     try{
       var res = await fetch(API_PROFIL_SHOW, {
@@ -186,11 +191,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var data = json.data || {};
 
-      // ✅ tanpa operator ?? agar aman
+      // isi field
       if (inpNama) inpNama.value = pick(data.nama_lengkap, pick(data.name, '-'));
       if (inpUsername) inpUsername.value = pick(data.username, '-');
       if (inpEmail) inpEmail.value = pick(data.email, '-');
       if (inpInstansi) inpInstansi.value = pick(data.nama_instansi, '-');
+
+      // ✅ kunci email jika sudah verifikasi, kalau belum boleh edit email
+      var verifiedAt = data.email_verified_at || null;
+      if (verifiedAt) {
+        if (inpEmail) inpEmail.readOnly = true;
+        if (emailHint) emailHint.textContent = 'Email sudah terverifikasi, tidak bisa diubah.';
+      } else {
+        if (inpEmail) inpEmail.readOnly = false;
+        if (emailHint) emailHint.textContent = 'Email belum terverifikasi, kamu boleh mengubah email sebelum verifikasi.';
+      }
 
     }catch(err){
       console.error(err);
@@ -221,13 +236,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // submit ganti password
+  // submit ganti password (+ kirim email bila belum verified)
   if (formPass) {
     formPass.addEventListener('submit', async function (e) {
       e.preventDefault();
       hideAlert();
 
-      var oldPass = (document.getElementById('old_password') || {}).value || '';
       var newPass = (document.getElementById('new_password') || {}).value || '';
       var newPassConf = (document.getElementById('new_password_confirmation') || {}).value || '';
 
@@ -244,6 +258,11 @@ document.addEventListener('DOMContentLoaded', function () {
         setLoading(true);
 
         var fd = new FormData(formPass);
+
+        // ✅ kalau email bisa diubah (belum verified), ikut kirim ke backend
+        if (inpEmail && !inpEmail.readOnly) {
+          fd.append('email', inpEmail.value || '');
+        }
 
         var res = await fetch(API_PROFIL_PASS, {
           method: 'POST',
@@ -268,6 +287,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         showAlert('success', json.message || 'Password berhasil diperbarui.');
         formPass.reset();
+
+        // setelah update, refresh profil (biar hint email/readonly ikut update kalau backend mengubah)
+        loadProfil();
 
       }catch(err){
         console.error(err);
