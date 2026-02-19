@@ -51,7 +51,7 @@
             <label class="label">Email</label>
             <input type="email" name="email" class="input"
               value="{{ old('email') }}"
-              placeholder="contoh@instansi.go.id" required>
+              placeholder="Masukkan Email" required>
           </div>
 
           <div class="field">
