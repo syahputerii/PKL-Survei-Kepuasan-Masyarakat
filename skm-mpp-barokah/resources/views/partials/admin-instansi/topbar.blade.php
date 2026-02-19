@@ -1,4 +1,36 @@
 {{-- resources/views/partials/admin-instansi/topbar.blade.php --}}
+@php
+    use Illuminate\Support\Facades\Auth;
+    use Illuminate\Support\Facades\DB;
+
+    $admin = Auth::guard('admin')->user();
+
+    // default
+    $namaInstansiTopbar = '-';
+
+    // Kalau masih ada session dummy lama, tetap hormati (tidak mengubah fitur lama)
+    $namaInstansiTopbar =
+        session('dummy.instansi_nama')
+        ?? session('admin_instansi.nama_instansi')
+        ?? $namaInstansiTopbar;
+
+    // Kalau login DB guard admin, ambil dari tabel instansi berdasarkan id_instansi
+    if ($namaInstansiTopbar === '-' && $admin && !empty($admin->id_instansi)) {
+        // coba kolom umum: nama_instansi, fallback: nama
+        $namaInstansiTopbar = DB::table('instansi')
+            ->where('id_instansi', $admin->id_instansi)
+            ->value('nama_instansi');
+
+        if (empty($namaInstansiTopbar)) {
+            $namaInstansiTopbar = DB::table('instansi')
+                ->where('id_instansi', $admin->id_instansi)
+                ->value('nama');
+        }
+
+        $namaInstansiTopbar = $namaInstansiTopbar ?: '-';
+    }
+@endphp
+
 <header class="sa-topbar d-flex align-items-center px-3 px-lg-4">
     <div class="d-flex align-items-center w-100 justify-content-between gap-3">
 
@@ -26,12 +58,6 @@
             </div>
 
             <div class="sa-topbar-divider"></div>
-
-            @php
-                $namaInstansiTopbar = session('dummy.instansi_nama')
-                    ?? session('admin_instansi.nama_instansi')
-                    ?? '-';
-            @endphp
 
             {{-- Klik untuk buka modal (tanpa dropdown/chevron) --}}
             <button

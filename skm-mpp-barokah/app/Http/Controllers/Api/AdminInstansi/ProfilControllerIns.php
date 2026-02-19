@@ -14,17 +14,15 @@ class ProfilControllerIns extends Controller
      * GET /api/admin-instansi/profil
      * Ambil profil admin instansi (readonly) + nama_instansi (hasil join tabel instansi)
      *
-     * NOTE:
-     * - Project kamu pakai dummy auth (middleware dummy:admin_instansi).
-     * - Asumsi data login admin instansi disimpan di session:
-     *   session('dummy_admin_instansi') atau session('dummy_user') berisi id_pengguna.
-     * - Kalau key session kamu berbeda, tinggal ganti fungsi getAdminIdFromSession().
+     * NOTE (update):
+     * - Sekarang pakai guard auth:admin, bukan dummy session.
+     * - Data login diambil dari auth('admin')->user().
      */
     public function show(Request $request)
     {
-        $adminId = $this->getAdminIdFromSession($request);
+        $admin = auth('admin')->user();
 
-        if (!$adminId) {
+        if (!$admin) {
             return response()->json([
                 'message' => 'Tidak ada sesi admin instansi.',
             ], 401);
@@ -47,7 +45,7 @@ class ProfilControllerIns extends Controller
         }
 
         $q = DB::table('admin')
-            ->where('admin.id_pengguna', $adminId)
+            ->where('admin.id_pengguna', $admin->id_pengguna)
             ->select([
                 'admin.id_pengguna',
                 'admin.nama_lengkap',
@@ -59,6 +57,13 @@ class ProfilControllerIns extends Controller
                 'admin.created_at',
                 'admin.updated_at',
             ]);
+
+        // ✅ kirim email_verified_at kalau ada kolomnya
+        if (Schema::hasColumn('admin', 'email_verified_at')) {
+            $q->addSelect('admin.email_verified_at');
+        } else {
+            $q->addSelect(DB::raw('NULL as email_verified_at'));
+        }
 
         // join instansi untuk nama_instansi
         if ($instansiTable && $instansiNameCol && Schema::hasColumn('admin', 'id_instansi')) {
@@ -91,12 +96,13 @@ class ProfilControllerIns extends Controller
      * - old_password
      * - new_password
      * - new_password_confirmation
+     * - email (opsional) => hanya boleh diubah kalau email_verified_at masih null
      */
     public function updatePassword(Request $request)
     {
-        $adminId = $this->getAdminIdFromSession($request);
+        $adminAuth = auth('admin')->user();
 
-        if (!$adminId) {
+        if (!$adminAuth) {
             return response()->json([
                 'message' => 'Tidak ada sesi admin instansi.',
             ], 401);
@@ -105,9 +111,10 @@ class ProfilControllerIns extends Controller
         $request->validate([
             'old_password' => ['required', 'string'],
             'new_password' => ['required', 'string', 'min:6', 'confirmed'], // butuh new_password_confirmation
+            'email'        => ['nullable', 'email', 'max:255'],
         ]);
 
-        $admin = DB::table('admin')->where('id_pengguna', $adminId)->first();
+        $admin = DB::table('admin')->where('id_pengguna', $adminAuth->id_pengguna)->first();
 
         if (!$admin) {
             return response()->json([
@@ -129,13 +136,34 @@ class ProfilControllerIns extends Controller
             ], 422);
         }
 
-        // update password baru
+        $payload = [
+            'kata_sandi' => Hash::make($request->new_password),
+            'updated_at' => now(),
+        ];
+
+        // ✅ jika belum verified, boleh ubah email (opsional)
+        $hasEmailVerifiedAt = Schema::hasColumn('admin', 'email_verified_at');
+        $isVerified = $hasEmailVerifiedAt ? !empty($admin->email_verified_at) : false;
+
+        if (!$isVerified && !empty($request->email)) {
+            // cek unik email
+            $exists = DB::table('admin')
+                ->where('email', $request->email)
+                ->where('id_pengguna', '!=', $adminAuth->id_pengguna)
+                ->exists();
+
+            if ($exists) {
+                return response()->json([
+                    'message' => 'Email sudah digunakan.',
+                ], 422);
+            }
+
+            $payload['email'] = $request->email;
+        }
+
         DB::table('admin')
-            ->where('id_pengguna', $adminId)
-            ->update([
-                'kata_sandi' => Hash::make($request->new_password),
-                'updated_at' => now(),
-            ]);
+            ->where('id_pengguna', $adminAuth->id_pengguna)
+            ->update($payload);
 
         return response()->json([
             'message' => 'Password berhasil diperbarui.',
@@ -144,15 +172,10 @@ class ProfilControllerIns extends Controller
 
     /**
      * Ambil id admin instansi dari session dummy login.
-     * Silakan sesuaikan key session sesuai implementasi DummyLoginController kamu.
+     * (DIPERTAHANKAN agar tidak menghapus fungsi lama, tapi tidak dipakai lagi.)
      */
     private function getAdminIdFromSession(Request $request): ?int
     {
-        /**
-         * Contoh yang umum:
-         * session('dummy_admin_instansi') = ['id_pengguna' => 1, ...]
-         * atau session('dummy_user') = ['id_pengguna' => 1, 'role' => 'admin_instansi', ...]
-         */
         $s1 = $request->session()->get('dummy_admin_instansi');
         if (is_array($s1) && isset($s1['id_pengguna'])) {
             return (int) $s1['id_pengguna'];
@@ -169,7 +192,6 @@ class ProfilControllerIns extends Controller
             return (int) $s2->id_pengguna;
         }
 
-        // fallback lain (kalau kamu simpan langsung integer)
         $s3 = $request->session()->get('admin_instansi_id');
         if (!empty($s3)) {
             return (int) $s3;
