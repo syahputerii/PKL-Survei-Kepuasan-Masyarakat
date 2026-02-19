@@ -15,15 +15,15 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        // ✅ Tambah captcha ke validasi (fitur lain tetap sama)
+        // ✅ Tambah captcha ke validasi
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
             'captcha'  => ['required', 'string'],
         ]);
 
-        // ✅ Cek captcha dulu (sebelum Auth::attempt)
-        $inputCaptcha = strtoupper($request->captcha);
+        // ✅ Cek captcha dulu
+        $inputCaptcha   = strtoupper($request->captcha);
         $sessionCaptcha = session('captcha_code');
 
         if (!$sessionCaptcha || $inputCaptcha !== $sessionCaptcha) {
@@ -37,7 +37,7 @@ class LoginController extends Controller
 
         // credentials untuk Auth::attempt hanya email+password
         $authCredentials = [
-            'email' => $credentials['email'],
+            'email'    => $credentials['email'],
             'password' => $credentials['password'],
         ];
 
@@ -46,6 +46,20 @@ class LoginController extends Controller
 
             $user = Auth::user();
 
+            // ✅ BLOKIR kalau status nonaktif (khusus admin instansi & super admin)
+            if (in_array($user->role, ['super_admin', 'admin_instansi'], true)) {
+                if (($user->status ?? '') !== 'aktif') {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    return back()
+                        ->withErrors(['email' => 'Akun Anda sedang nonaktif. Hubungi Super Admin.'])
+                        ->onlyInput('email');
+                }
+            }
+
+            // Redirect sesuai role
             if ($user->role === 'super_admin') {
                 return redirect()->route('superadmin.dashboard');
             }
