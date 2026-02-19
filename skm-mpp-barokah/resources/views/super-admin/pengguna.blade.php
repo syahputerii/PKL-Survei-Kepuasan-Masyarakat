@@ -334,12 +334,12 @@
       </div>
       <div class="modal-body pt-2">
         <div class="alert alert-warning border-0 rounded-3 mb-0">
-          Reset password untuk <span class="fw-semibold" id="reset_name">Admin</span> menjadi <b>admin123</b>?
+          Kirim link reset password untuk <span class="fw-semibold" id="reset_name">Admin</span> ke email terdaftar?
         </div>
       </div>
       <div class="modal-footer border-0">
         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-warning btn-elev" id="btnConfirmResetPassword">Ya, Reset</button>
+        <button type="button" class="btn btn-warning btn-elev" id="btnConfirmResetPassword">Ya, Kirim</button>
       </div>
     </div>
   </div>
@@ -389,6 +389,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // ✅ ENDPOINT API versi tabel admin (pastikan route ini ada)
   const API_ADMINS   = "/api/super-admin/pengguna";     // <<< WAJIB: sesuaikan dengan route kamu
   const API_INSTANSI = "/api/super-admin/instansi";
+  // ✅ Reset via email (link reset). Jika backend kamu masih pakai /reset-password,
+  //    kamu bisa ubah SUFFIX di bawah ini kembali ke "/reset-password".
+  const RESET_EMAIL_SUFFIX = "/send-reset-link";
+
   const CSRF = "{{ csrf_token() }}";
 
   let ADMINS_CACHE = [];
@@ -485,7 +489,8 @@ document.addEventListener("DOMContentLoaded", () => {
   ========================= */
   function renderAdminsTable(data){
     const tbody = document.getElementById("penggunaTableBody");
-        // ✅ Jika data kosong, tampilkan keterangan
+
+    // ✅ Jika data kosong, tampilkan keterangan
     if (!Array.isArray(data) || data.length === 0) {
         tbody.innerHTML = `
             <tr>
@@ -502,6 +507,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return;
     }
+
     tbody.innerHTML = "";
 
     let total = 0, aktif = 0, nonaktif = 0;
@@ -519,6 +525,69 @@ document.addEventListener("DOMContentLoaded", () => {
       const avatar = (nama || "Admin").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "A";
 
       const id = a.id_pengguna ?? a.id; // jaga-jaga kalau API kamu pakai `id`
+
+      // ✅ Tambahan: deteksi role super_admin untuk membatasi aksi di UI
+      const role = (a.role || "").toLowerCase();
+      const isSuperAdmin = role === "super_admin";
+
+      // ✅ Dropdown item: Super Admin hanya Reset Password
+      const dropdownMenuHtml = isSuperAdmin
+        ? `
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li>
+              <button class="dropdown-item btn-reset"
+                data-id="${id}"
+                data-name="${encodeHTML(nama)}"
+                data-email="${encodeHTML(email)}">
+                <i class="bi bi-key me-2"></i> Reset Password
+              </button>
+            </li>
+          </ul>
+        `
+        : `
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li>
+              <button class="dropdown-item btn-edit"
+                data-id="${id}"
+                data-nama="${encodeHTML(nama)}"
+                data-username="${encodeHTML(username)}"
+                data-email="${encodeHTML(email)}"
+                data-instansi="${a.id_instansi ?? ''}"
+                data-role="${encodeHTML(a.role ?? 'admin_instansi')}"
+                data-status="${encodeHTML(status)}">
+                <i class="bi bi-pencil-square me-2"></i> Edit
+              </button>
+            </li>
+
+            <li>
+              <button class="dropdown-item btn-toggle"
+                data-id="${id}"
+                data-name="${encodeHTML(nama)}">
+                <i class="bi bi-arrow-repeat me-2"></i>
+                ${status === "aktif" ? 'Nonaktifkan' : 'Aktifkan'}
+              </button>
+            </li>
+
+            <li>
+              <button class="dropdown-item btn-reset"
+                data-id="${id}"
+                data-name="${encodeHTML(nama)}"
+                data-email="${encodeHTML(email)}">
+                <i class="bi bi-key me-2"></i> Reset Password
+              </button>
+            </li>
+
+            <li><hr class="dropdown-divider"></li>
+
+            <li>
+              <button class="dropdown-item text-danger btn-hapus"
+                data-id="${id}"
+                data-name="${encodeHTML(nama)}">
+                <i class="bi bi-trash3 me-2"></i> Hapus
+              </button>
+            </li>
+          </ul>
+        `;
 
       tbody.innerHTML += `
         <tr>
@@ -544,48 +613,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <button class="btn btn-light btn-sm btn-icon" data-bs-toggle="dropdown">
                 <i class="bi bi-three-dots-vertical"></i>
               </button>
-
-              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                <li>
-                  <button class="dropdown-item btn-edit"
-                    data-id="${id}"
-                    data-nama="${encodeHTML(nama)}"
-                    data-username="${encodeHTML(username)}"
-                    data-email="${encodeHTML(email)}"
-                    data-instansi="${a.id_instansi ?? ''}"
-                    data-role="${encodeHTML(a.role ?? 'admin_instansi')}"
-                    data-status="${encodeHTML(status)}">
-                    <i class="bi bi-pencil-square me-2"></i> Edit
-                  </button>
-                </li>
-
-                <li>
-                  <button class="dropdown-item btn-toggle"
-                    data-id="${id}"
-                    data-name="${encodeHTML(nama)}">
-                    <i class="bi bi-arrow-repeat me-2"></i>
-                    ${status === "aktif" ? 'Nonaktifkan' : 'Aktifkan'}
-                  </button>
-                </li>
-
-                <li>
-                  <button class="dropdown-item btn-reset"
-                    data-id="${id}"
-                    data-name="${encodeHTML(nama)}">
-                    <i class="bi bi-key me-2"></i> Reset Password
-                  </button>
-                </li>
-
-                <li><hr class="dropdown-divider"></li>
-
-                <li>
-                  <button class="dropdown-item text-danger btn-hapus"
-                    data-id="${id}"
-                    data-name="${encodeHTML(nama)}">
-                    <i class="bi bi-trash3 me-2"></i> Hapus
-                  </button>
-                </li>
-              </ul>
+              ${dropdownMenuHtml}
             </div>
           </td>
         </tr>`;
@@ -652,7 +680,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     });
 
-    // RESET
+    // RESET (kirim link via email)
     document.querySelectorAll(".btn-reset").forEach(btn => {
       btn.onclick = () => {
         resetTargetId = btn.dataset.id;
@@ -789,22 +817,22 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* =========================
-     CONFIRM RESET PASSWORD
+     CONFIRM RESET PASSWORD (KIRIM LINK EMAIL)
   ========================= */
   document.getElementById("btnConfirmResetPassword").addEventListener("click", async ()=>{
     if(!resetTargetId) return;
 
     try{
-      const res = await fetch(`${API_ADMINS}/${resetTargetId}/reset-password`, {
+      const res = await fetch(`${API_ADMINS}/${resetTargetId}${RESET_EMAIL_SUFFIX}`, {
         method:"POST",
         headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" }
       });
 
       const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal reset password. (${res.status})`);
+      if(!res.ok) throw new Error(json.message || `Gagal mengirim link reset password. (${res.status})`);
 
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetPassword")).hide();
-      showNotif("success", "Berhasil", "Password berhasil direset menjadi admin123.");
+      showNotif("success", "Berhasil", "Link reset password sudah dikirim ke email terdaftar.");
       resetTargetId = null;
     }catch(err){
       console.error(err);

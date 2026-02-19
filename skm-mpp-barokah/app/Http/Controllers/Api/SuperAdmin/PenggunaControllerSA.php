@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 
 class PenggunaControllerSA extends Controller
@@ -17,6 +18,14 @@ class PenggunaControllerSA extends Controller
      */
     private string $tableAdmin = 'admin';
     private string $pkAdmin    = 'id_pengguna';
+
+    /**
+     * Helper: cek row adalah super_admin
+     */
+    private function isSuperAdminRow($row): bool
+    {
+        return isset($row->role) && strtolower((string) $row->role) === 'super_admin';
+    }
 
     /**
      * GET /api/super-admin/pengguna?q=&per_page=
@@ -38,6 +47,7 @@ class PenggunaControllerSA extends Controller
 
         $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
         $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
+        $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
 
         $base = DB::table($this->tableAdmin)->select([
             "{$this->tableAdmin}.{$this->pkAdmin} as id",
@@ -46,6 +56,13 @@ class PenggunaControllerSA extends Controller
             "{$this->tableAdmin}.email",
             "{$this->tableAdmin}.created_at",
         ]);
+
+        // ✅ tambahkan role untuk frontend (deteksi super_admin)
+        if ($hasRole) {
+            $base->addSelect("{$this->tableAdmin}.role");
+        } else {
+            $base->addSelect(DB::raw("NULL as role"));
+        }
 
         if ($hasIdInstansi) {
             $base->addSelect("{$this->tableAdmin}.id_instansi");
@@ -95,6 +112,7 @@ class PenggunaControllerSA extends Controller
                 'pk' => $this->pkAdmin,
                 'has_id_instansi' => $hasIdInstansi,
                 'has_status' => $hasStatus,
+                'has_role' => $hasRole,
             ],
         ]);
     }
@@ -111,6 +129,7 @@ class PenggunaControllerSA extends Controller
 
         $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
         $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
+        $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
 
         $q = DB::table($this->tableAdmin)
             ->where("{$this->tableAdmin}.{$this->pkAdmin}", $id)
@@ -122,6 +141,13 @@ class PenggunaControllerSA extends Controller
                 "{$this->tableAdmin}.created_at",
                 "{$this->tableAdmin}.updated_at",
             ]);
+
+        // ✅ tambahkan role untuk frontend (deteksi super_admin)
+        if ($hasRole) {
+            $q->addSelect("{$this->tableAdmin}.role");
+        } else {
+            $q->addSelect(DB::raw("NULL as role"));
+        }
 
         if ($hasIdInstansi) {
             $q->addSelect("{$this->tableAdmin}.id_instansi");
@@ -283,6 +309,13 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
+        // ✅ proteksi: super_admin tidak boleh diedit lewat fitur ini
+        if ($this->isSuperAdminRow($admin)) {
+            return response()->json([
+                'message' => 'Super Admin tidak boleh diedit melalui fitur ini.',
+            ], 403);
+        }
+
         $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
         $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
         $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
@@ -346,6 +379,17 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
         }
 
+        // ✅ ambil dulu untuk proteksi super_admin
+        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
+
+        // ✅ proteksi: super_admin tidak boleh dihapus
+        if ($this->isSuperAdminRow($admin)) {
+            return response()->json(['message' => 'Super Admin tidak boleh dihapus.'], 403);
+        }
+
         $deleted = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->delete();
         if (!$deleted) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
@@ -375,6 +419,13 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
+        // ✅ proteksi: super_admin tidak boleh toggle status
+        if ($this->isSuperAdminRow($admin)) {
+            return response()->json([
+                'message' => 'Super Admin tidak boleh di-nonaktifkan/diaktifkan melalui fitur ini.',
+            ], 403);
+        }
+
         $current = strtolower((string) ($admin->status ?? 'aktif'));
         $new = ($current === 'aktif') ? 'nonaktif' : 'aktif';
 
@@ -392,6 +443,8 @@ class PenggunaControllerSA extends Controller
     /**
      * POST /api/super-admin/pengguna/{id}/reset-password
      * Reset kata_sandi menjadi admin123 (tabel admin)
+     *
+     * (Tetap dipertahankan agar fungsi lama tidak hilang)
      */
     public function resetPassword($id)
     {
@@ -421,6 +474,41 @@ class PenggunaControllerSA extends Controller
             'message' => 'Password berhasil direset',
             'data' => ['new_password' => $newPass],
         ]);
+    }
+
+    /**
+     * POST /api/super-admin/pengguna/{id}/send-reset-link
+     * Kirim email link reset password (Laravel Password Broker)
+     *
+     * Catatan:
+     * - Agar ini bekerja untuk tabel "admin", kamu perlu menyiapkan provider/broker yang mengarah ke model Admin.
+     * - Jika belum, setidaknya endpoint ini sudah tersedia; tinggal sesuaikan broker di config/auth.php.
+     */
+    public function sendResetLink($id)
+    {
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
+        }
+
+        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
+
+        if (empty($admin->email)) {
+            return response()->json(['message' => 'Email admin tidak tersedia.'], 422);
+        }
+
+        $status = Password::sendResetLink(['email' => $admin->email]);
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return response()->json(['message' => 'Link reset password berhasil dikirim.']);
+        }
+
+        return response()->json([
+            'message' => 'Gagal mengirim link reset password.',
+            'error' => __($status),
+        ], 422);
     }
 
     /**
