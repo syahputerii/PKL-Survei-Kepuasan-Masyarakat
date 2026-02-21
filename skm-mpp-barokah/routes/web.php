@@ -218,3 +218,105 @@ Route::prefix('admin-instansi')
 
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
+
+/*
+|--------------------------------------------------------------------------
+| INTERNAL JSON API - MASYARAKAT (PUBLIC)
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Api\Masyarakat\DashboardController as ApiMasyarakatDashboard;
+use App\Http\Controllers\Api\Masyarakat\RespondenController as ApiMasyarakatResponden;
+use App\Http\Controllers\Api\Masyarakat\InstansiController as ApiMasyarakatInstansi;
+use App\Http\Controllers\Api\Masyarakat\PertanyaanController as ApiMasyarakatPertanyaan;
+use App\Http\Controllers\Api\Masyarakat\LayananController as ApiMasyarakatLayanan;
+use App\Http\Controllers\Api\Masyarakat\SurveiController as ApiMasyarakatSurvei;
+
+Route::prefix('api')->group(function () {
+
+    Route::get('/dashboard', [ApiMasyarakatDashboard::class, 'index']);
+    Route::post('/responden', [ApiMasyarakatResponden::class, 'store']);
+    Route::get('/instansi', [ApiMasyarakatInstansi::class, 'index']);
+    Route::get('/pertanyaan', [ApiMasyarakatPertanyaan::class, 'index']);
+    Route::get('/layanan/{id_instansi}', [ApiMasyarakatLayanan::class, 'byInstansi']);
+    Route::post('/survei/submit', [ApiMasyarakatSurvei::class, 'submit']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| INTERNAL JSON API - SUPER ADMIN
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Api\SuperAdmin\DashboardController as ApiSuperDashboard;
+use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
+
+Route::prefix('api/super-admin')
+    ->middleware(['auth:admin', 'role:super_admin'])
+    ->group(function () {
+
+        Route::get('/dashboard', [ApiSuperDashboard::class, 'index']);
+        Route::get('/laporan/export', [LaporanControllerSA::class, 'export']);
+
+        Route::get('/instansi', [InstansiControllerSA::class, 'index']);
+        Route::post('/instansi', [InstansiControllerSA::class, 'store']);
+        Route::put('/instansi/{id}', [InstansiControllerSA::class, 'update']);
+        Route::delete('/instansi/{id}', [InstansiControllerSA::class, 'destroy']);
+
+        Route::get('/instansi/{id}/layanan', [LayananControllerSA::class, 'byInstansi']);
+        Route::post('/instansi/{id}/layanan', [LayananControllerSA::class, 'store']);
+        Route::put('/layanan/{id}', [LayananControllerSA::class, 'update']);
+        Route::delete('/layanan/{id}', [LayananControllerSA::class, 'destroy']);
+
+        Route::get('/pertanyaan', [PertanyaanControllerSA::class, 'index']);
+        Route::get('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'show']);
+        Route::post('/pertanyaan', [PertanyaanControllerSA::class, 'store']);
+        Route::put('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'update']);
+        Route::delete('/pertanyaan/{id}', [PertanyaanControllerSA::class, 'destroy']);
+        Route::patch('/pertanyaan/{id}/toggle-public', [PertanyaanControllerSA::class, 'togglePublic']);
+        Route::post('/pertanyaan/reorder', [PertanyaanControllerSA::class, 'reorder']);
+
+        Route::get('/pengguna', [PenggunaControllerSA::class, 'index']);
+        Route::post('/pengguna', [PenggunaControllerSA::class, 'store']);
+        Route::put('/pengguna/{id}', [PenggunaControllerSA::class, 'update']);
+        Route::delete('/pengguna/{id}', [PenggunaControllerSA::class, 'destroy']);
+        Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| INTERNAL JSON API - ADMIN INSTANSI
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
+use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
+use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
+
+Route::prefix('api/admin-instansi')
+    ->middleware(['auth:admin', 'role:admin_instansi'])
+    ->group(function () {
+
+        Route::get('/profil', [ProfilControllerIns::class, 'show']);
+        Route::post('/profil/password', [ProfilControllerIns::class, 'updatePassword']);
+
+        Route::middleware('verified')->group(function () {
+            Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
+            Route::get('/laporan/export', [ApiLaporanIns::class, 'export']);
+        });
+    });
+
+if (app()->environment('local')) {
+    Route::get('/debug-db', function () {
+        return [
+            'survei'    => \DB::table('survei')->count(),
+            'responden' => \DB::table('responden')->count(),
+            'instansi'  => \DB::table('instansi')->count(),
+        ];
+    });
+}

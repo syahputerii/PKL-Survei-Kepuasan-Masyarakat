@@ -16,32 +16,31 @@ class DashboardController extends Controller
 
         /*
         =================================
-        🔥 BASE QUERY (WAJIB pakai prefix tabel)
+        BASE QUERY (WAJIB CLONEABLE)
         =================================
         */
         $base = DB::table('survei')
             ->where('survei.status_submit', 1);
 
-
         /*
         =================================
-        🔥 FILTER PERIODE (FIXED)
+        FILTER PERIODE
         =================================
         */
-        if ($periode === 'harian') {
+        switch ($periode) {
+            case 'harian':
+                $base->whereDate('survei.created_at', now()->toDateString());
+                break;
 
-            $base->whereDate('survei.created_at', today());
+            case 'triwulan':
+                $base->where('survei.created_at', '>=', now()->subMonths(3));
+                break;
 
-        } elseif ($periode === 'triwulan') {
-
-            $base->where('survei.created_at', '>=', now()->subMonths(3));
-
-        } else {
-
-            $base->whereMonth('survei.created_at', now()->month)
-                 ->whereYear('survei.created_at', now()->year);
+            default: // bulanan
+                $base->whereMonth('survei.created_at', now()->month)
+                     ->whereYear('survei.created_at', now()->year);
+                $periode = 'bulanan';
         }
-
 
         /*
         =================================
@@ -56,14 +55,12 @@ class DashboardController extends Controller
 
         $totalInstansi = DB::table('instansi')->count();
 
-
         /*
         =================================
-        🔥 IKM (pakai filter periode)
+        IKM (0–100)
         =================================
         */
         $avgNilai = IkmService::hitungIKM(clone $base);
-
 
         /*
         =================================
@@ -76,7 +73,11 @@ class DashboardController extends Controller
                 ->selectRaw("HOUR(survei.created_at) as label, COUNT(*) as total")
                 ->groupBy('label')
                 ->orderBy('label')
-                ->get();
+                ->get()
+                ->map(fn ($r) => [
+                    'label' => sprintf('%02d:00', $r->label),
+                    'total' => $r->total
+                ]);
 
         } elseif ($periode === 'triwulan') {
 
@@ -95,7 +96,6 @@ class DashboardController extends Controller
                 ->get();
         }
 
-
         /*
         =================================
         TABLE INSTANSI
@@ -105,15 +105,19 @@ class DashboardController extends Controller
             ->join('instansi', 'instansi.id_instansi', '=', 'survei.id_instansi')
             ->selectRaw("
                 instansi.nama_instansi,
-                ROUND(AVG(survei.ikm_keseluruhan),2) as rata_nilai,
-                COUNT(*) as total_survei,
-                COUNT(DISTINCT survei.id_responden) as responden
+                ROUND(AVG(survei.ikm_keseluruhan), 2) AS rata_nilai,
+                COUNT(*) AS total_survei,
+                COUNT(DISTINCT survei.id_responden) AS responden
             ")
             ->groupBy('instansi.nama_instansi')
             ->orderByDesc('rata_nilai')
             ->get();
 
-
+        /*
+        =================================
+        RESPONSE FINAL (STABIL UNTUK JS)
+        =================================
+        */
         return response()->json([
             'message' => 'OK',
             'data' => [
@@ -125,7 +129,7 @@ class DashboardController extends Controller
                     'rata_rata_nilai' => $avgNilai,
                 ],
                 'grafik' => $grafik,
-                'top_instansi' => $topInstansi
+                'top_instansi' => $topInstansi,
             ],
         ]);
     }

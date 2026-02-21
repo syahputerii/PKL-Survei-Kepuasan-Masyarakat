@@ -184,9 +184,10 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const res = await fetch('/api/responden', {
                 method: 'POST',
+                credentials: 'same-origin', // 🔥 TAMBAH INI
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json', // ✅ penting
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value
                 },
                 body: JSON.stringify(data)

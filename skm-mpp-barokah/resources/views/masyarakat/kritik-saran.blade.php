@@ -229,13 +229,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     try {
       const res = await fetch('/api/survei/submit', {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          ...(getCsrfToken() ? { 'X-CSRF-TOKEN': getCsrfToken() } : {})
-        },
-        body: JSON.stringify(payload)
+          method: 'POST',
+          credentials: 'same-origin', // 🔥 PENTING
+          headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              ...(getCsrfToken() ? { 'X-CSRF-TOKEN': getCsrfToken() } : {})
+          },
+          body: JSON.stringify(payload)
       });
 
       const json = await res.json().catch(() => ({}));

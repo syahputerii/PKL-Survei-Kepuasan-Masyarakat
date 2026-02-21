@@ -288,7 +288,7 @@ window.addEventListener('load', () => {
                             <td>${row.nama_instansi ?? '-'}</td>
                             <td>${row.rata_nilai ?? 0}</td>
                             <td>${row.total_survei ?? 0}</td>
-                            <td>Aktif</td>
+                            <td><span class="badge bg-success">Aktif</span></td>
                             <td>${row.responden ?? 0}</td>
                         </tr>
                     `;
