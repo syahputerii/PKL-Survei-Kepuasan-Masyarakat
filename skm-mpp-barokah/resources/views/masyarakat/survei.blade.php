@@ -119,7 +119,9 @@ document.addEventListener('DOMContentLoaded', async function(){
     // LOAD LAYANAN
     // =====================
     async function loadLayanan(){
-        const res = await fetch(`/api/layanan/${instansiId}`);
+        const res = await fetch('/api/instansi', {
+            credentials: 'same-origin'
+        });
         const json = await res.json();
 
         layananSelect.innerHTML = `<option value="">Pilih layanan</option>`;
@@ -133,7 +135,9 @@ document.addEventListener('DOMContentLoaded', async function(){
     // LOAD PERTANYAAN
     // =====================
     async function loadQuestions(){
-        const res = await fetch('/api/pertanyaan');
+        fetch(`/api/layanan/${instansiId}`, {
+            credentials: 'same-origin'
+        });
         const json = await res.json();
 
         totalQuestions = json.total;

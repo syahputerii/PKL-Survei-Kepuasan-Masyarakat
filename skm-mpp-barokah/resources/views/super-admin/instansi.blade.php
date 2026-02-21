@@ -397,7 +397,7 @@ function renderInstansiTable(data){
         <tr>
             <td>${i+1}</td>
             <td>${item.nama_instansi}</td>
-            <td>${item.total_layanan}</td>
+            <td>${item.total_layanan ?? 0}</td>
 
             <td>
                 <span class="badge ${item.status==='aktif'?'bg-success':'bg-secondary'}">
@@ -405,7 +405,7 @@ function renderInstansiTable(data){
                 </span>
             </td>
 
-            <td>${item.total_survei}</td>
+            <td>${item.total_survei ?? 0}</td>
 
             <td class="text-end">
                 <div class="dropdown">
@@ -482,12 +482,9 @@ function applyInstansiFilter(){
 async function loadInstansi() {
 
     const res = await fetch(API, { credentials:"same-origin" });
-    const { data } = await res.json();
+    const json = await res.json();
 
-    // ✅ simpan cache untuk kebutuhan filter
-    INSTANSI_CACHE = Array.isArray(data) ? data : [];
-
-    // ✅ render sesuai kondisi search saat ini
+    INSTANSI_CACHE = Array.isArray(json.data) ? json.data : [];
     applyInstansiFilter();
 }
 
@@ -540,12 +537,10 @@ document.getElementById("formTambahInstansi")
 /* ======================================================
    EDIT INSTANSI
 ====================================================== */
-async function openEdit(id){
+function openEdit(id){
 
-    const res = await fetch(API);
-    const { data } = await res.json();
-
-    const row = data.find(x=>x.id_instansi==id);
+    const row = INSTANSI_CACHE.find(x => x.id_instansi == id);
+    if(!row) return;
 
     edit_id.value = id;
     edit_nama.value = row.nama_instansi;

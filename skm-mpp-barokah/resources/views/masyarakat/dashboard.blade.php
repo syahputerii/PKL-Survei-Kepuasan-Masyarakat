@@ -131,7 +131,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // ambil data dashboard dari API
     try {
-        const res = await fetch('/api/dashboard');
+        const res = await fetch('/api/dashboard', {
+            credentials: 'same-origin'
+        });
         const data = await res.json();
 
         document.getElementById('ikmValue').innerText = data.ikm ?? '-';
