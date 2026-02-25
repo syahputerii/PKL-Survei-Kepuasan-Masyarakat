@@ -60,9 +60,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function loadInstansi() {
         try {
-            fetch(`/api/layanan/${instansiId}`, {
+
+            const res = await fetch('/api/instansi', {
                 credentials: 'same-origin'
             });
+
+            if (!res.ok) {
+                throw new Error('Server error: ' + res.status);
+            }
+
             const json = await res.json();
 
             if (!json.success) {
