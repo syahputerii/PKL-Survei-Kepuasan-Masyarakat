@@ -119,15 +119,27 @@ document.addEventListener('DOMContentLoaded', async function(){
     // LOAD LAYANAN
     // =====================
     async function loadLayanan(){
-        const res = await fetch('/api/instansi', {
+        if(!instansiId) return;
+
+        const res = await fetch(`/api/layanan/${instansiId}`, {
             credentials: 'same-origin'
         });
+
+        if(!res.ok){
+            console.error('Gagal load layanan');
+            return;
+        }
+
         const json = await res.json();
 
         layananSelect.innerHTML = `<option value="">Pilih layanan</option>`;
 
         json.data.forEach(l=>{
-            layananSelect.innerHTML += `<option value="${l.id_layanan}">${l.nama_layanan}</option>`;
+            layananSelect.innerHTML += `
+                <option value="${l.id_layanan}">
+                    ${l.nama_layanan}
+                </option>
+            `;
         });
     }
 
@@ -135,9 +147,16 @@ document.addEventListener('DOMContentLoaded', async function(){
     // LOAD PERTANYAAN
     // =====================
     async function loadQuestions(){
-        fetch(`/api/layanan/${instansiId}`, {
+
+        const res = await fetch('/api/pertanyaan', {
             credentials: 'same-origin'
         });
+
+        if(!res.ok){
+            console.error('Gagal load pertanyaan');
+            return;
+        }
+
         const json = await res.json();
 
         totalQuestions = json.total;
@@ -146,13 +165,20 @@ document.addEventListener('DOMContentLoaded', async function(){
         json.data.forEach((q, index)=>{
             container.insertAdjacentHTML('beforeend', `
                 <div class="card card-hero survey-question-card">
-                    <div class="mb-2 fw-semibold">${index+1}. ${q.teks}</div>
-
-                    <div class="star-rating" data-id="${q.id_pertanyaan}">
-                        ${[1,2,3,4,5].map(v=>`<span class="star" data-value="${v}">★</span>`).join('')}
+                    <div class="mb-2 fw-semibold">
+                        ${index+1}. ${q.teks}
                     </div>
 
-                    <input type="hidden" class="rating-input" data-id="${q.id_pertanyaan}" value="0">
+                    <div class="star-rating" data-id="${q.id_pertanyaan}">
+                        ${[1,2,3,4,5].map(v=>
+                            `<span class="star" data-value="${v}">★</span>`
+                        ).join('')}
+                    </div>
+
+                    <input type="hidden"
+                        class="rating-input"
+                        data-id="${q.id_pertanyaan}"
+                        value="0">
                 </div>
             `);
         });
