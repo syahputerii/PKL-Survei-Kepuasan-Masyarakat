@@ -44,6 +44,12 @@
           </div>
         @endif
 
+        @if (session('status'))
+          <div class="errorbox" style="background:#ecfdf3;color:#065f46;border-color:#a7f3d0;">
+            {{ session('status') }}
+          </div>
+        @endif
+
        @if (request('expired') == '1')
           <div class="errorbox">Sesi login habis. Silakan login kembali.</div>
         @endif
@@ -115,9 +121,9 @@
 
           <div class="row">
             <label class="remember">
-              <input type="checkbox"> Ingat saya
+              <input type="checkbox" name="remember" value="1"> Ingat saya
             </label>
-            <a href="#" class="forgot">Lupa password?</a>
+            <a href="{{ route('password.request') }}" class="forgot">Lupa password?</a>
           </div>
 
           <button class="btn-login" type="submit">Masuk</button>

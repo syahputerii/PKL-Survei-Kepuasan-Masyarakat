@@ -41,33 +41,32 @@ class LoginController extends Controller
             'password' => $credentials['password'],
         ];
 
+        // ✅ ambil checkbox remember (name="remember" value="1" di blade)
+        $remember = $request->boolean('remember');
+
         /*
-         |--------------------------------------------------------------------------
-         | 1) Coba login sebagai ADMIN (tabel admin, guard: admin)
-         |--------------------------------------------------------------------------
-         | Ini untuk role: super_admin & admin_instansi (dan data ada di tabel admin)
+         |----------------------------------------------------------------------
+         | Login hanya untuk ADMIN (guard: admin) => super_admin & admin_instansi
+         |----------------------------------------------------------------------
          */
-        if (Auth::guard('admin')->attempt($authCredentials)) {
+        if (Auth::guard('admin')->attempt($authCredentials, $remember)) {
             $request->session()->regenerate();
 
             $user = Auth::guard('admin')->user();
 
-            // ✅ BLOKIR kalau status nonaktif (khusus admin instansi & super admin)
-            if (in_array($user->role, ['super_admin', 'admin_instansi'], true)) {
-                if (($user->status ?? '') !== 'aktif') {
-                    Auth::guard('admin')->logout();
-                    $request->session()->invalidate();
-                    $request->session()->regenerateToken();
+            // ✅ BLOKIR kalau status nonaktif
+            if (($user->status ?? '') !== 'aktif') {
+                Auth::guard('admin')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
 
-                    return back()
-                        ->withErrors(['email' => 'Akun Anda sedang nonaktif. Hubungi Super Admin.'])
-                        ->onlyInput('email');
-                }
+                return back()
+                    ->withErrors(['email' => 'Akun Anda sedang nonaktif. Hubungi Super Admin.'])
+                    ->onlyInput('email');
             }
 
-            // ✅ Kalau admin instansi belum verifikasi email -> arahkan ke halaman verifikasi
+            // ✅ Admin instansi wajib verifikasi email
             if ($user->role === 'admin_instansi') {
-                // kolom email_verified_at harus ada di tabel admin
                 $verifiedAt = $user->email_verified_at ?? null;
 
                 if (empty($verifiedAt)) {
@@ -82,52 +81,17 @@ class LoginController extends Controller
                 return redirect()->route('superadmin.dashboard');
             }
 
-            // fallback: kalau ada role lain di tabel admin
-            return redirect()->route('masyarakat.dashboard');
+            // ✅ Jika role tidak dikenali, logout & kembali login (aman)
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'Role akun tidak dikenali. Hubungi Super Admin.'])
+                ->onlyInput('email');
         }
 
-        /*
-         |--------------------------------------------------------------------------
-         | 2) Kalau bukan admin, coba login sebagai USER biasa (guard default/web)
-         |--------------------------------------------------------------------------
-         */
-        if (Auth::attempt($authCredentials)) {
-            $request->session()->regenerate();
-
-            $user = Auth::user();
-
-            // ✅ BLOKIR kalau status nonaktif (khusus admin instansi & super admin)
-            // (ini untuk jaga-jaga kalau role admin tersimpan di tabel users pada implementasi lama)
-            if (in_array($user->role ?? null, ['super_admin', 'admin_instansi'], true)) {
-                if (($user->status ?? '') !== 'aktif') {
-                    Auth::logout();
-                    $request->session()->invalidate();
-                    $request->session()->regenerateToken();
-
-                    return back()
-                        ->withErrors(['email' => 'Akun Anda sedang nonaktif. Hubungi Super Admin.'])
-                        ->onlyInput('email');
-                }
-            }
-
-            // Redirect sesuai role (untuk pengguna lama yang mungkin masih di users)
-            if (($user->role ?? null) === 'super_admin') {
-                return redirect()->route('superadmin.dashboard');
-            }
-
-            if (($user->role ?? null) === 'admin_instansi') {
-                // Jika ternyata admin_instansi login lewat web, tetap paksa verify kalau ada kolomnya
-                $verifiedAt = $user->email_verified_at ?? null;
-                if (empty($verifiedAt)) {
-                    return redirect()->route('admin-instansi.verification.notice');
-                }
-
-                return redirect()->route('admin-instansi.dashboard');
-            }
-
-            return redirect()->route('masyarakat.dashboard');
-        }
-
+        // Jika gagal login admin
         return back()->withErrors([
             'email' => 'Email atau password salah.',
         ])->onlyInput('email');
@@ -135,13 +99,11 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        // ✅ Logout kedua guard agar aman (yang aktif akan logout)
         Auth::guard('admin')->logout();
-        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with('status', 'Anda berhasil logout.');
     }
 }

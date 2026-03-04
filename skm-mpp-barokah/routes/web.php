@@ -9,6 +9,8 @@ use Illuminate\Auth\Events\Verified;
 use App\Models\Admin;
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\AdminForgotPasswordController;
+use App\Http\Controllers\Auth\AdminResetPasswordController;
 
 use App\Http\Controllers\Masyarakat\MasyarakatDashboardController;
 use App\Http\Controllers\Masyarakat\DataRespondenController;
@@ -33,6 +35,19 @@ use App\Http\Controllers\SuperAdmin\PenggunaController;
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+Route::get('/forgot-password', [AdminForgotPasswordController::class, 'show'])
+    ->name('password.request');
+
+Route::post('/forgot-password', [AdminForgotPasswordController::class, 'send'])
+    ->middleware(['throttle:6,1'])
+    ->name('password.email');
+
+Route::get('/reset-password/{token}', [AdminResetPasswordController::class, 'show'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [AdminResetPasswordController::class, 'update'])
+    ->name('password.update');
 
 /*
 |--------------------------------------------------------------------------
@@ -154,7 +169,6 @@ Route::name('masyarakat.')->group(function () {
 */
 Route::prefix('super-admin')
     ->as('superadmin.')
-    // Perbaikan: sebutkan guard untuk role middleware
     ->middleware(['auth:admin', 'role:super_admin,admin'])
     ->group(function () {
 
@@ -174,7 +188,6 @@ Route::prefix('super-admin')
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    // Perbaikan: sebutkan guard untuk role middleware
     ->middleware(['auth:admin', 'role:admin_instansi,admin'])
     ->group(function () {
 
@@ -207,7 +220,6 @@ Route::prefix('admin-instansi')
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    // Perbaikan: sebutkan guard untuk role middleware
     ->middleware(['auth:admin', 'role:admin_instansi,admin', 'verified'])
     ->group(function () {
 
@@ -259,7 +271,6 @@ use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
 
 Route::prefix('api/super-admin')
-    // Perbaikan: sebutkan guard untuk role middleware
     ->middleware(['auth:admin', 'role:super_admin,admin'])
     ->group(function () {
 
@@ -303,7 +314,6 @@ use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::prefix('api/admin-instansi')
-    // Perbaikan: sebutkan guard untuk role middleware
     ->middleware(['auth:admin', 'role:admin_instansi,admin'])
     ->group(function () {
 
