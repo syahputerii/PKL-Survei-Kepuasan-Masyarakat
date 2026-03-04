@@ -44,6 +44,10 @@
           </div>
         @endif
 
+       @if (request('expired') == '1')
+          <div class="errorbox">Sesi login habis. Silakan login kembali.</div>
+        @endif
+
         <form method="POST" action="{{ route('login.perform') }}">
           @csrf
 

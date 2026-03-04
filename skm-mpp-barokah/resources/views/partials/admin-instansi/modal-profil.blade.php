@@ -201,10 +201,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var verifiedAt = data.email_verified_at || null;
       if (verifiedAt) {
         if (inpEmail) inpEmail.readOnly = true;
-        if (emailHint) emailHint.textContent = 'Email sudah terverifikasi, tidak bisa diubah.';
       } else {
         if (inpEmail) inpEmail.readOnly = false;
-        if (emailHint) emailHint.textContent = 'Email belum terverifikasi, kamu boleh mengubah email sebelum verifikasi.';
       }
 
     }catch(err){

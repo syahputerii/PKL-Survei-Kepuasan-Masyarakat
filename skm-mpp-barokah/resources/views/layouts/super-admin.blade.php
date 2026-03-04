@@ -54,10 +54,6 @@
     </div>
 </div>
 
-
-
-
-
 {{-- ===============================
      Sidebar script (aman sekarang)
    =============================== --}}
@@ -94,7 +90,47 @@ function closeSidebar() {
 })();
 </script>
 
+{{-- Page scripts stack --}}
 @stack('scripts')
+
+{{-- =========================
+   AUTO LOGOUT JIKA IDLE (120 menit) — BENAR-BENAR LOGOUT
+   - Jika tidak ada aktivitas user selama 120 menit:
+     1) POST /logout (mengakhiri session)
+     2) Redirect ke /login?expired=1 (agar login menampilkan pesan)
+   ========================= --}}
+<script>
+(function () {
+  const IDLE_MINUTES = 120;
+  const IDLE_MS = IDLE_MINUTES * 60 * 1000;
+
+  let timer;
+
+  function doLogoutExpired() {
+    fetch("{{ route('logout') }}", {
+      method: "POST",
+      headers: {
+        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+        "Accept": "application/json"
+      },
+      credentials: "same-origin"
+    }).finally(() => {
+      window.location.href = "{{ route('login') }}?expired=1";
+    });
+  }
+
+  function reset() {
+    clearTimeout(timer);
+    timer = setTimeout(doLogoutExpired, IDLE_MS);
+  }
+
+  ["mousemove","mousedown","click","scroll","keypress","touchstart"].forEach(evt => {
+    window.addEventListener(evt, reset, { passive: true });
+  });
+
+  reset();
+})();
+</script>
 
 </body>
 </html>

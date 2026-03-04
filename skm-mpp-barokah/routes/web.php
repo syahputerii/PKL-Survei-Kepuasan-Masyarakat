@@ -154,7 +154,8 @@ Route::name('masyarakat.')->group(function () {
 */
 Route::prefix('super-admin')
     ->as('superadmin.')
-    ->middleware(['auth:admin', 'role:super_admin'])
+    // Perbaikan: sebutkan guard untuk role middleware
+    ->middleware(['auth:admin', 'role:super_admin,admin'])
     ->group(function () {
 
         Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
@@ -173,7 +174,8 @@ Route::prefix('super-admin')
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    ->middleware(['auth:admin', 'role:admin_instansi'])
+    // Perbaikan: sebutkan guard untuk role middleware
+    ->middleware(['auth:admin', 'role:admin_instansi,admin'])
     ->group(function () {
 
         // Halaman notice verifikasi
@@ -205,7 +207,8 @@ Route::prefix('admin-instansi')
 */
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    ->middleware(['auth:admin', 'role:admin_instansi', 'verified'])
+    // Perbaikan: sebutkan guard untuk role middleware
+    ->middleware(['auth:admin', 'role:admin_instansi,admin', 'verified'])
     ->group(function () {
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -256,7 +259,8 @@ use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
 
 Route::prefix('api/super-admin')
-    ->middleware(['auth:admin', 'role:super_admin'])
+    // Perbaikan: sebutkan guard untuk role middleware
+    ->middleware(['auth:admin', 'role:super_admin,admin'])
     ->group(function () {
 
         Route::get('/dashboard', [ApiSuperDashboard::class, 'index']);
@@ -299,7 +303,8 @@ use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::prefix('api/admin-instansi')
-    ->middleware(['auth:admin', 'role:admin_instansi'])
+    // Perbaikan: sebutkan guard untuk role middleware
+    ->middleware(['auth:admin', 'role:admin_instansi,admin'])
     ->group(function () {
 
         Route::get('/profil', [ProfilControllerIns::class, 'show']);
