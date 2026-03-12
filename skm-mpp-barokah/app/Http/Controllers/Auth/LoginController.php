@@ -5,56 +5,96 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 
 class LoginController extends Controller
 {
-    public function show()
+    private int $maxAttempts = 3;
+    private int $decaySeconds = 300; // 5 menit
+
+    public function show(Request $request)
     {
-        return view('auth.login');
+        // Kalau masih terkunci, kirim sisa detik ke blade (untuk countdown)
+        $lockSeconds = 0;
+        $key = $this->throttleKey($request);
+
+        if ($key && RateLimiter::tooManyAttempts($key, $this->maxAttempts)) {
+            $lockSeconds = RateLimiter::availableIn($key);
+            // agar tampilan mulai dari 04:59 saat awal lock (300 => tampil 299)
+            $lockSeconds = max($lockSeconds - 1, 0);
+        }
+
+        return view('auth.login', [
+            'lockSeconds' => $lockSeconds,
+        ]);
     }
 
     public function login(Request $request)
     {
-        // ✅ Tambah captcha ke validasi
+        // 1) Cek lock dulu (biar refresh tetap terkunci)
+        $key = $this->throttleKey($request);
+
+        if ($key && RateLimiter::tooManyAttempts($key, $this->maxAttempts)) {
+            $lockSeconds = RateLimiter::availableIn($key);
+            $lockSeconds = max($lockSeconds - 1, 0);
+
+            return back()
+                ->withErrors(['email' => 'Terlalu banyak percobaan login. Akun sementara dikunci.'])
+                ->withInput($request->only('email'))
+                ->with('lock_seconds', $lockSeconds);
+        }
+
+        // 2) Validasi input
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
             'captcha'  => ['required', 'string'],
         ]);
 
-        // ✅ Cek captcha dulu
-        $inputCaptcha   = strtoupper($request->captcha);
-        $sessionCaptcha = session('captcha_code');
+        // 3) Cek captcha (CAPTCHA salah juga dihitung sebagai percobaan)
+        $inputCaptcha   = strtoupper((string) $request->captcha);
+        $sessionCaptcha = (string) session('captcha_code');
 
-        if (!$sessionCaptcha || $inputCaptcha !== $sessionCaptcha) {
+        if (!$sessionCaptcha || $inputCaptcha !== strtoupper($sessionCaptcha)) {
+            if ($key) {
+                RateLimiter::hit($key, $this->decaySeconds);
+
+                // kalau setelah hit jadi terkunci, kirim lock_seconds
+                if (RateLimiter::tooManyAttempts($key, $this->maxAttempts)) {
+                    $lockSeconds = RateLimiter::availableIn($key);
+                    $lockSeconds = max($lockSeconds - 1, 0);
+
+                    return back()
+                        ->withErrors(['captcha' => 'Captcha tidak sesuai.'])
+                        ->withInput($request->only('email'))
+                        ->with('lock_seconds', $lockSeconds);
+                }
+            }
+
             return back()
                 ->withErrors(['captcha' => 'Captcha tidak sesuai.'])
-                ->onlyInput('email');
+                ->withInput($request->only('email'));
         }
 
-        // ✅ sekali pakai
+        // captcha sekali pakai
         $request->session()->forget('captcha_code');
 
-        // credentials untuk Auth::attempt hanya email+password
+        // 4) Attempt login admin
         $authCredentials = [
             'email'    => $credentials['email'],
             'password' => $credentials['password'],
         ];
 
-        // ✅ ambil checkbox remember (name="remember" value="1" di blade)
         $remember = $request->boolean('remember');
 
-        /*
-         |----------------------------------------------------------------------
-         | Login hanya untuk ADMIN (guard: admin) => super_admin & admin_instansi
-         |----------------------------------------------------------------------
-         */
         if (Auth::guard('admin')->attempt($authCredentials, $remember)) {
-            $request->session()->regenerate();
+            // sukses: reset counter throttle
+            if ($key) RateLimiter::clear($key);
 
+            $request->session()->regenerate();
             $user = Auth::guard('admin')->user();
 
-            // ✅ BLOKIR kalau status nonaktif
+            // blokir nonaktif
             if (($user->status ?? '') !== 'aktif') {
                 Auth::guard('admin')->logout();
                 $request->session()->invalidate();
@@ -65,23 +105,20 @@ class LoginController extends Controller
                     ->onlyInput('email');
             }
 
-            // ✅ Admin instansi wajib verifikasi email
+            // admin instansi wajib verifikasi email
             if ($user->role === 'admin_instansi') {
-                $verifiedAt = $user->email_verified_at ?? null;
-
-                if (empty($verifiedAt)) {
+                if (empty($user->email_verified_at ?? null)) {
                     return redirect()->route('admin-instansi.verification.notice');
                 }
-
                 return redirect()->route('admin-instansi.dashboard');
             }
 
-            // ✅ Super admin langsung ke dashboard super admin
+            // super admin
             if ($user->role === 'super_admin') {
                 return redirect()->route('superadmin.dashboard');
             }
 
-            // ✅ Jika role tidak dikenali, logout & kembali login (aman)
+            // role tidak dikenal
             Auth::guard('admin')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -91,10 +128,24 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
-        // Jika gagal login admin
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+        // 5) Password salah juga dihitung
+        if ($key) {
+            RateLimiter::hit($key, $this->decaySeconds);
+
+            if (RateLimiter::tooManyAttempts($key, $this->maxAttempts)) {
+                $lockSeconds = RateLimiter::availableIn($key);
+                $lockSeconds = max($lockSeconds - 1, 0);
+
+                return back()
+                    ->withErrors(['email' => 'Email atau password salah. Akun sementara dikunci.'])
+                    ->withInput($request->only('email'))
+                    ->with('lock_seconds', $lockSeconds);
+            }
+        }
+
+        return back()
+            ->withErrors(['email' => 'Email atau password salah.'])
+            ->withInput($request->only('email'));
     }
 
     public function logout(Request $request)
@@ -105,5 +156,16 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('status', 'Anda berhasil logout.');
+    }
+
+    private function throttleKey(Request $request): ?string
+    {
+        $email = trim(strtolower((string) $request->input('email', '')));
+        $ip    = (string) $request->ip();
+
+        // kalau email kosong (misalnya GET /login), jangan bikin key
+        if ($email === '') return null;
+
+        return $email . '|' . $ip;
     }
 }

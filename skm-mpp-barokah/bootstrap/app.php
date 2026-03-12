@@ -4,6 +4,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
+use Illuminate\Http\Request;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Session\TokenMismatchException;
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -34,13 +38,21 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
-        /**
-         * ✅ Tangani 419 / CSRF TokenMismatch (biasanya terjadi saat sesi habis)
-         * Agar user langsung diarahkan ke login + pesan yang jelas.
-         */
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+        // ✅ Tangani 419 / CSRF TokenMismatch (biasanya terjadi saat sesi habis)
+        $exceptions->render(function (TokenMismatchException $e, Request $request) {
             return redirect()->route('login')
-                ->with('error', 'Sesi login habis. Silakan login kembali.');
+                ->with('error', 'Sesi login habis. Silakan login kembali.')
+                ->with('expired', 1);
+        });
+
+        // ✅ Tangani 429 Too Many Requests (throttle login)
+        // Catatan: session retry_after ini opsional kalau kamu sudah pakai localStorage di blade.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            $retryAfter = (int) ($e->getHeaders()['Retry-After'] ?? 0);
+
+            return redirect()->route('login')
+                ->with('error', 'Terlalu banyak percobaan login. Silakan tunggu beberapa menit.')
+                ->with('retry_after', $retryAfter);
         });
 
     })
