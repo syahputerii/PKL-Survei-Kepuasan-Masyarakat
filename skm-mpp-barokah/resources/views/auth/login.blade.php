@@ -8,67 +8,51 @@
   @vite('resources/css/auth.css')
 
   <style>
-    /* ====== FIX: selalu center dan tidak kepotong ====== */
-    .wrap{
-      min-height: calc(100vh - 70px);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding: 16px 18px 22px;
+    /* Hilangkan garis biru */
+    .line { display: none !important; }
+
+    /* Buat layout lebih "fit" */
+    .wrap { padding: 18px 18px 22px; }
+    .panel { padding: 34px 36px; }
+
+    /* Kalau tinggi layar kecil, kurangi padding supaya tombol tidak ketutup */
+    @media (max-height: 760px) {
+      .panel { padding: 26px 26px; }
+      .grid { min-height: 480px; }
     }
 
-    /* shell jangan lebih tinggi dari layar */
-    .shell{
-      max-height: calc(100vh - 92px); /* topbar + padding */
+    /* Saat lock: semua input disabled terlihat jelas */
+    .is-locked .btn-login { opacity: .55; cursor: not-allowed; }
+    .is-locked input, .is-locked button.pwbtn { opacity: .7; cursor: not-allowed; }
+    .is-locked a.forgot { pointer-events: none; opacity: .6; }
+
+    /* Box lock warna khusus */
+    .errorbox.lockbox{
+      background:#fff7ed;
+      color:#9a3412;
+      border-color:#fed7aa;
     }
 
-    /* kalau konten agak tinggi (ada errorbox), izinkan scroll DI DALAM panel */
-    .panel{
-      max-height: calc(100vh - 92px);
-      overflow:auto;
-    }
-
-    /* ====== LOCK UI ====== */
-    .is-locked .line { display:none !important; }
-    .is-locked .btn-login { opacity:.55; cursor:not-allowed; }
-    .is-locked input, .is-locked button.pwbtn { opacity:.7; cursor:not-allowed; }
-    .is-locked a.forgot { pointer-events:none; opacity:.6; }
-
-    /* tombol disabled terlihat jelas */
-    .btn-login:disabled{
-      opacity:.55;
-      cursor:not-allowed;
-      filter: grayscale(25%);
-    }
-
-    /* jika layar sangat pendek, biar tetap bisa scroll halaman (daripada tombol ketutup) */
-    @media (max-height: 720px){
-      body{ overflow:auto !important; }
-      .shell{ max-height: none; }
-      .panel{ max-height: none; overflow: visible; }
-    }
+    /* Biar tombol tidak "ketutup" kalau ada overflow kecil */
+    .panel { overflow: hidden; }
+    .panel-inner { height: 100%; display: flex; flex-direction: column; }
+    form { display:flex; flex-direction:column; gap: 0; }
+    .btn-login { margin-top: 8px; }
   </style>
 </head>
 <body>
 
 @php
-  // dari controller show()
-  $lockSecondsFromServer = (int) ($lockSeconds ?? 0);
-
-  // dari redirect login() (kalau lock baru terjadi)
-  $lockSecondsFlash = (int) (session('lock_seconds') ?? 0);
-
-  $lockSeconds = max($lockSecondsFlash, $lockSecondsFromServer);
+  // retryAfter dikirim dari controller (atau session saat POST balik)
+  $retryAfter = (int) (session('retry_after') ?? ($retryAfter ?? 0));
 @endphp
 
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <img
-        src="{{ asset('img/logo-dpmptsp.png') }}"
-        alt="Logo DPMPTSP Kabupaten Banjar"
-        style="height:34px;width:auto;margin-right:10px;vertical-align:middle;"
-      >
+      <img src="{{ asset('img/logo-dpmptsp.png') }}"
+           alt="Logo DPMPTSP Kabupaten Banjar"
+           style="height:34px;width:auto;margin-right:10px;vertical-align:middle;">
       <span class="brand-title">Survei Kepuasan Masyarakat</span>
     </div>
     <div class="topbar-date">
@@ -79,101 +63,107 @@
 
 <main class="wrap">
   <section class="shell">
-    <div class="grid">
+    <div class="grid" id="loginWrap">
       <div class="panel" id="loginPanel">
-        <h1 class="title">LOGIN PORTAL ADMIN</h1>
-        <p class="subtitle">
-          Silakan login menggunakan akun <b>Super Admin</b> atau <b>Admin Instansi</b>.
-        </p>
-        <div class="line"></div>
+        <div class="panel-inner">
+          <h1 class="title">LOGIN PORTAL ADMIN</h1>
+          <p class="subtitle">
+            Silakan login menggunakan akun <b>Super Admin</b> atau <b>Admin Instansi</b>.
+          </p>
 
-        {{-- ✅ Pesan error SATU area saja (jadi captcha/password tidak dobel) --}}
-        @if ($errors->any())
-          <div class="errorbox">
-            {{ $errors->first() }}
+          {{-- ✅ Error cukup SEKALI di atas --}}
+          @if ($errors->any())
+            <div class="errorbox">
+              {{ $errors->first() }}
+            </div>
+          @endif
+
+          @if (session('status'))
+            <div class="errorbox" style="background:#ecfdf3;color:#065f46;border-color:#a7f3d0;">
+              {{ session('status') }}
+            </div>
+          @endif
+
+          @if (request('expired') == '1' || session('expired') == 1)
+            <div class="errorbox">Sesi login habis. Silakan login kembali.</div>
+          @endif
+
+          {{-- ✅ Lock box (muncul via JS / kalau server kirim retry_after) --}}
+          <div class="errorbox lockbox" id="lockBox" style="display:none;">
+            Terlalu banyak percobaan login. Silakan tunggu
+            <b><span id="lockTimer">04:59</span></b>
+            untuk mencoba lagi.
           </div>
-        @endif
 
-        @if (session('status'))
-          <div class="errorbox" style="background:#ecfdf3;color:#065f46;border-color:#a7f3d0;">
-            {{ session('status') }}
-          </div>
-        @endif
+          <form method="POST" action="{{ route('login.perform') }}" id="loginForm">
+            @csrf
 
-        {{-- Box lock --}}
-        <div class="errorbox lockbox" id="lockBox" style="display:none;">
-          Terlalu banyak percobaan login. Silakan tunggu
-          <b><span id="lockTimer">00:00</span></b>
-          untuk mencoba lagi.
+            <div class="field">
+              <label class="label">Email</label>
+              <input type="email" name="email" class="input"
+                value="{{ old('email') }}"
+                placeholder="Masukkan Email" required
+                id="inpEmail">
+            </div>
+
+            <div class="field">
+              <label class="label">Password</label>
+              <div class="pwbox">
+                <input id="password" type="password" name="password"
+                  class="input input-pw" placeholder="Masukkan password" required>
+
+                <button type="button" class="pwbtn" id="togglePw" aria-label="Tampilkan password">
+                  <span class="icon-eye" id="iconEyeOpen">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                  <span class="icon-eye" id="iconEyeClosed" style="display:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-6.88"></path>
+                      <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-4.2 5.94"></path>
+                      <path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"></path>
+                      <path d="M1 1l22 22"></path>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label">Captcha</label>
+
+              <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                <img id="captchaImg"
+                     src="{{ route('captcha') }}"
+                     alt="captcha"
+                     style="height:50px;border-radius:10px;border:1px solid #e5e7eb;">
+
+                <button type="button" class="pwbtn" id="reloadCaptcha"
+                        aria-label="Refresh captcha" style="height:50px;">
+                  ↻
+                </button>
+              </div>
+
+              <input type="text" name="captcha" class="input"
+                     placeholder="Ketik teks pada captcha" required id="inpCaptcha">
+              {{-- ❌ sengaja tidak ada @error('captcha') di sini supaya tidak dobel --}}
+            </div>
+
+            <div class="row">
+              <label class="remember">
+                <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
+                Ingat saya
+              </label>
+              <a href="{{ route('password.request') }}" class="forgot">Lupa password?</a>
+            </div>
+
+            <button class="btn-login" type="submit" id="btnLogin">Masuk</button>
+          </form>
         </div>
-
-        <form method="POST" action="{{ route('login.perform') }}" id="loginForm">
-          @csrf
-
-          <div class="field">
-            <label class="label">Email</label>
-            <input type="email" name="email" class="input"
-              value="{{ old('email') }}"
-              placeholder="Masukkan Email" required
-              id="inpEmail">
-          </div>
-
-          <div class="field">
-            <label class="label">Password</label>
-            <div class="pwbox">
-              <input id="password" type="password" name="password"
-                class="input input-pw" placeholder="Masukkan password" required>
-
-              <button type="button" class="pwbtn" id="togglePw" aria-label="Tampilkan password">
-                <span class="icon-eye" id="iconEyeOpen">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </span>
-
-                <span class="icon-eye" id="iconEyeClosed" style="display:none;">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-6.88"></path>
-                    <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-4.2 5.94"></path>
-                    <path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"></path>
-                    <path d="M1 1l22 22"></path>
-                  </svg>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="label">Captcha</label>
-
-            <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-              <img id="captchaImg"
-                   src="{{ route('captcha') }}"
-                   alt="captcha"
-                   style="height:50px;border-radius:10px;border:1px solid #e5e7eb;">
-
-              <button type="button" class="pwbtn" id="reloadCaptcha" aria-label="Refresh captcha" style="height:50px;">
-                ↻
-              </button>
-            </div>
-
-            <input type="text" name="captcha" class="input"
-                   placeholder="Ketik teks pada captcha" required id="inpCaptcha">
-          </div>
-
-          <div class="row">
-            <label class="remember">
-              <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
-              Ingat saya
-            </label>
-            <a href="{{ route('password.request') }}" class="forgot">Lupa password?</a>
-          </div>
-
-          <button class="btn-login" type="submit" id="btnLogin">Masuk</button>
-        </form>
       </div>
 
       <aside class="side">
@@ -202,7 +192,7 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  // Toggle show/hide password
+  // Toggle password
   const pw = document.getElementById('password');
   const btn = document.getElementById('togglePw');
   const eyeOpen = document.getElementById('iconEyeOpen');
@@ -212,10 +202,8 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener('click', () => {
       const isHidden = pw.type === 'password';
       pw.type = isHidden ? 'text' : 'password';
-
       eyeOpen.style.display = isHidden ? 'none' : 'inline-flex';
       eyeClosed.style.display = isHidden ? 'inline-flex' : 'none';
-
       btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
     });
   }
@@ -223,7 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Refresh captcha
   const capImg = document.getElementById("captchaImg");
   const capBtn = document.getElementById("reloadCaptcha");
-
   function refreshCaptcha(){
     if (!capImg) return;
     capImg.src = "{{ route('captcha') }}" + "?t=" + Date.now();
@@ -234,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
     capImg.addEventListener("click", refreshCaptcha);
   }
 
-  // ===== LOCK TIMER (persist via localStorage) =====
+  // Lock timer
   const loginPanel = document.getElementById('loginPanel');
   const lockBox = document.getElementById('lockBox');
   const lockTimer = document.getElementById('lockTimer');
@@ -244,14 +231,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const inpCaptcha = document.getElementById('inpCaptcha');
 
   function setDisabled(disabled) {
-    btnLogin.disabled = disabled;
-    inpEmail.disabled = disabled;
-    pw.disabled = disabled;
-    inpCaptcha.disabled = disabled;
-    capBtn.disabled = disabled;
-    btn.disabled = disabled;
+    if (btnLogin) btnLogin.disabled = disabled;
+    if (inpEmail) inpEmail.disabled = disabled;
+    if (pw) pw.disabled = disabled;
+    if (inpCaptcha) inpCaptcha.disabled = disabled;
+    if (capBtn) capBtn.disabled = disabled;
+    if (btn) btn.disabled = disabled;
 
-    loginPanel.classList.toggle('is-locked', disabled);
+    if (loginPanel) loginPanel.classList.toggle('is-locked', disabled);
   }
 
   function formatMMSS(totalSeconds) {
@@ -260,12 +247,12 @@ document.addEventListener("DOMContentLoaded", () => {
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  // server kirim sisa detik (sudah diset start dari 04:59)
-  let lockSecondsFromServer = {{ (int) $lockSeconds }};
+  // retryAfter dari server (detik)
+  let retryAfterFromServer = {{ (int) $retryAfter }};
 
-  // kalau server bilang lock aktif, set lockUntil baru (presisi)
-  if (lockSecondsFromServer > 0) {
-    const lockUntil = Date.now() + (lockSecondsFromServer * 1000);
+  // kalau ada retry_after, set lockUntil agar refresh tetap konsisten
+  if (retryAfterFromServer > 0) {
+    const lockUntil = Date.now() + (retryAfterFromServer * 1000);
     localStorage.setItem('login_lock_until', String(lockUntil));
   }
 
@@ -274,24 +261,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const lockUntil = raw ? parseInt(raw, 10) : 0;
 
     if (!lockUntil) {
-      lockBox.style.display = 'none';
+      if (lockBox) lockBox.style.display = 'none';
       setDisabled(false);
       return;
     }
 
     const tick = () => {
-      const remaining = Math.ceil((lockUntil - Date.now()) / 1000);
+      // ✅ pakai floor supaya awalnya 04:59 (bukan 05:00)
+      const remaining = Math.floor((lockUntil - Date.now()) / 1000);
 
       if (remaining <= 0) {
         localStorage.removeItem('login_lock_until');
-        lockBox.style.display = 'none';
+        if (lockBox) lockBox.style.display = 'none';
         setDisabled(false);
         return;
       }
 
-      lockBox.style.display = 'block';
+      if (lockBox) lockBox.style.display = 'block';
       setDisabled(true);
-      lockTimer.textContent = formatMMSS(remaining);
+      if (lockTimer) lockTimer.textContent = formatMMSS(remaining);
 
       setTimeout(tick, 1000);
     };
