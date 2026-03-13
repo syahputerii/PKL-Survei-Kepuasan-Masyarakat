@@ -27,11 +27,6 @@ use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
 
-/*
-|--------------------------------------------------------------------------
-| AUTH ROUTES (LOGIN ASLI - DATABASE)
-|--------------------------------------------------------------------------
-*/
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -49,11 +44,7 @@ Route::get('/reset-password/{token}', [AdminResetPasswordController::class, 'sho
 Route::post('/reset-password', [AdminResetPasswordController::class, 'update'])
     ->name('password.update');
 
-/*
-|--------------------------------------------------------------------------
-| CAPTCHA
-|--------------------------------------------------------------------------
-*/
+
 Route::get('/captcha', function () {
     // kode captcha: 6 karakter (hindari O/0, I/1)
     $pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -96,18 +87,6 @@ Route::get('/captcha', function () {
     return response($png, 200)->header('Content-Type', 'image/png');
 })->name('captcha');
 
-
-/*
-|--------------------------------------------------------------------------
-| EMAIL VERIFICATION (FIX UNTUK ADMIN GUARD)
-|--------------------------------------------------------------------------
-| Ini WAJIB supaya link dari email yang mengarah ke:
-| /email/verify/{id}/{hash}?expires=...&signature=...
-| tidak error "getKey() on null" (karena user admin belum ter-load oleh guard web).
-|
-| Route name HARUS "verification.verify" karena Laravel memakai ini saat membuat link.
-|--------------------------------------------------------------------------
-*/
 Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) {
 
     // Pastikan signature valid
@@ -145,12 +124,6 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
 })->middleware(['signed'])->name('verification.verify');
 
 
-
-/*
-|--------------------------------------------------------------------------
-| ROUTES MASYARAKAT (PUBLIC)
-|--------------------------------------------------------------------------
-*/
 Route::name('masyarakat.')->group(function () {
     Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
 
@@ -160,13 +133,6 @@ Route::name('masyarakat.')->group(function () {
     Route::get('/kritik-saran', [KritikSaranController::class, 'index'])->name('kritik-saran');
 });
 
-
-/*
-|--------------------------------------------------------------------------
-| SUPER ADMIN (AUTH DB - PROTECTED)
-|--------------------------------------------------------------------------
-| ✅ Pakai auth:admin karena super admin ada di tabel admin
-*/
 Route::prefix('super-admin')
     ->as('superadmin.')
     ->middleware(['auth:admin', 'role:super_admin,admin'])
@@ -178,14 +144,6 @@ Route::prefix('super-admin')
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
     });
 
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN INSTANSI - EMAIL VERIFICATION ROUTES (NOTICE + RESEND)
-|--------------------------------------------------------------------------
-| ✅ Bisa diakses setelah login admin-instansi walau belum verified
-| ✅ Guard: admin
-*/
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
     ->middleware(['auth:admin', 'role:admin_instansi,admin'])
@@ -211,13 +169,6 @@ Route::prefix('admin-instansi')
         })->middleware(['throttle:6,1'])->name('verification.send');
     });
 
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN INSTANSI (AUTH DB - PROTECTED + VERIFIED)
-|--------------------------------------------------------------------------
-| ✅ Semua menu inti wajib verified
-*/
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
     ->middleware(['auth:admin', 'role:admin_instansi,admin', 'verified'])
@@ -234,18 +185,13 @@ Route::prefix('admin-instansi')
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
 
-/*
-|--------------------------------------------------------------------------
-| INTERNAL JSON API - MASYARAKAT (PUBLIC)
-|--------------------------------------------------------------------------
-*/
-
 use App\Http\Controllers\Api\Masyarakat\DashboardController as ApiMasyarakatDashboard;
 use App\Http\Controllers\Api\Masyarakat\RespondenController as ApiMasyarakatResponden;
 use App\Http\Controllers\Api\Masyarakat\InstansiController as ApiMasyarakatInstansi;
 use App\Http\Controllers\Api\Masyarakat\PertanyaanController as ApiMasyarakatPertanyaan;
 use App\Http\Controllers\Api\Masyarakat\LayananController as ApiMasyarakatLayanan;
 use App\Http\Controllers\Api\Masyarakat\SurveiController as ApiMasyarakatSurvei;
+use App\Http\Controllers\Api\Masyarakat\DraftSurveiController as ApiMasyarakatDraftSurvei;
 
 Route::prefix('api')->group(function () {
 
@@ -256,12 +202,6 @@ Route::prefix('api')->group(function () {
     Route::get('/layanan/{id_instansi}', [ApiMasyarakatLayanan::class, 'byInstansi']);
     Route::post('/survei/submit', [ApiMasyarakatSurvei::class, 'submit']);
 });
-
-/*
-|--------------------------------------------------------------------------
-| INTERNAL JSON API - SUPER ADMIN
-|--------------------------------------------------------------------------
-*/
 
 use App\Http\Controllers\Api\SuperAdmin\DashboardController as ApiSuperDashboard;
 use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
@@ -302,13 +242,6 @@ Route::prefix('api/super-admin')
         Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
     });
 
-
-/*
-|--------------------------------------------------------------------------
-| INTERNAL JSON API - ADMIN INSTANSI
-|--------------------------------------------------------------------------
-*/
-
 use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
@@ -335,3 +268,8 @@ if (app()->environment('local')) {
         ];
     });
 }
+
+Route::get('/draft-survei/load', [ApiMasyarakatDraftSurvei::class, 'load']);
+Route::post('/draft-survei/save', [ApiMasyarakatDraftSurvei::class, 'save']);
+Route::post('/draft-survei/submit', [ApiMasyarakatDraftSurvei::class, 'submit']);
+Route::post('/draft-survei/reset', [ApiMasyarakatDraftSurvei::class, 'reset']);

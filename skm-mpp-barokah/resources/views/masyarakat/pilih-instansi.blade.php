@@ -50,17 +50,35 @@
 
 @section('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
 
     const tbody = document.getElementById('instansiBody');
     const totalEl = document.getElementById('totalInstansi');
     const searchInput = document.getElementById('searchInstansi');
 
     let instansiData = [];
+    let selectedInstansiId = null;
+
+    async function initDraftData() {
+        try {
+            const result = await loadDraft();
+
+            if (result.success && result.data && result.data.id_instansi) {
+                selectedInstansiId = Number(result.data.id_instansi);
+                sessionStorage.setItem('id_instansi', result.data.id_instansi);
+            } else {
+                const sessionInstansi = sessionStorage.getItem('id_instansi');
+                selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
+            }
+        } catch (err) {
+            console.error('Gagal memuat draft instansi', err);
+            const sessionInstansi = sessionStorage.getItem('id_instansi');
+            selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
+        }
+    }
 
     async function loadInstansi() {
         try {
-
             const res = await fetch('/api/instansi', {
                 credentials: 'same-origin'
             });
@@ -91,11 +109,19 @@ document.addEventListener('DOMContentLoaded', function () {
         tbody.innerHTML = '';
 
         data.forEach((item, index) => {
+            const isSelected = selectedInstansiId === Number(item.id_instansi);
+
             const tr = document.createElement('tr');
+            if (isSelected) {
+                tr.classList.add('table-active');
+            }
 
             tr.innerHTML = `
                 <td class="text-center">${index + 1}</td>
-                <td>${item.nama_instansi}</td>
+                <td>
+                    ${item.nama_instansi}
+                    ${isSelected ? '<div class="small text-success mt-1">Instansi terpilih sebelumnya</div>' : ''}
+                </td>
                 <td>
                     <span class="badge-chip">
                         ${item.singkatan ?? '-'}
@@ -103,34 +129,71 @@ document.addEventListener('DOMContentLoaded', function () {
                 </td>
                 <td>${item.jenis_pelayanan}</td>
                 <td>
-                    <a href="/survei"
-                    class="btn btn-survey"
-                    onclick="
-                        sessionStorage.setItem('id_instansi', '${item.id_instansi}');
-                        sessionStorage.setItem('nama_instansi', '${item.nama_instansi}');
-                    ">
-                        Isi Survei
-                    </a>
+                    <button type="button"
+                            class="btn btn-survey"
+                            data-id="${item.id_instansi}"
+                            data-nama="${escapeHtml(item.nama_instansi)}">
+                        ${isSelected ? 'Lanjut Isi Survei' : 'Isi Survei'}
+                    </button>
                 </td>
             `;
 
             tbody.appendChild(tr);
         });
+
+        bindInstansiButtons();
     }
 
+    function bindInstansiButtons() {
+        document.querySelectorAll('.btn-survey').forEach(button => {
+            button.addEventListener('click', async function () {
+                const idInstansi = Number(this.dataset.id);
+                const namaInstansi = this.dataset.nama;
+
+                try {
+                    const result = await saveDraft({
+                        last_step: 2,
+                        id_instansi: idInstansi
+                    });
+
+                    if (!result.success) {
+                        alert(result.message || 'Gagal menyimpan pilihan instansi.');
+                        return;
+                    }
+
+                    selectedInstansiId = idInstansi;
+
+                    sessionStorage.setItem('id_instansi', idInstansi);
+                    sessionStorage.setItem('nama_instansi', namaInstansi);
+
+                    window.location.href = "{{ route('masyarakat.survei') }}";
+                } catch (err) {
+                    console.error(err);
+                    alert('Terjadi kesalahan saat menyimpan pilihan instansi.');
+                }
+            });
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text ?? '';
+        return div.innerHTML;
+    }
 
     // search
     searchInput.addEventListener('keyup', function () {
-        const keyword = this.value.toLowerCase();
+        const keyword = this.value.toLowerCase().trim();
 
         const filtered = instansiData.filter(item =>
-            item.nama_instansi.toLowerCase().includes(keyword)
+            (item.nama_instansi || '').toLowerCase().includes(keyword)
         );
 
         renderTable(filtered);
     });
 
-    loadInstansi();
+    await initDraftData();
+    await loadInstansi();
 });
 </script>
 @endsection

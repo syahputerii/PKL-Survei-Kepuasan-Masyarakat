@@ -130,7 +130,7 @@
 
 @section('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
     const form = document.getElementById('formDataResponden');
     const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan','alamat'];
 
@@ -144,7 +144,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const wrapper = el.closest('.col-md-6') || el.closest('.mb-3');
             const fb = wrapper ? wrapper.querySelector('.invalid-feedback') : null;
 
-            if (fb && fb.dataset.default) fb.textContent = fb.dataset.default;
+            if (fb && fb.dataset.default) {
+                fb.textContent = fb.dataset.default;
+            }
         });
     }
 
@@ -157,74 +159,104 @@ document.addEventListener('DOMContentLoaded', function () {
         const wrapper = el.closest('.col-md-6') || el.closest('.mb-3');
         const fb = wrapper ? wrapper.querySelector('.invalid-feedback') : null;
 
-        if (fb && message) fb.textContent = message;
+        if (fb && message) {
+            fb.textContent = message;
+        }
     }
+
+    function normalizeInput(value) {
+        return String(value || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function fillForm(data) {
+        if (!data) return;
+
+        document.getElementById('nama').value = data.nama_lengkap ?? '';
+        document.getElementById('umur').value = data.usia ?? '';
+        document.getElementById('jenis_kelamin').value = data.jenis_kelamin ?? '';
+        document.getElementById('pendidikan').value = data.pendidikan_terakhir ?? '';
+        document.getElementById('pekerjaan').value = data.pekerjaan ?? '';
+        document.getElementById('alamat').value = data.alamat ?? '';
+    }
+
+    async function loadExistingDraft() {
+        try {
+            const result = await loadDraft();
+
+            if (result.success && result.data) {
+                fillForm(result.data);
+            }
+        } catch (err) {
+            console.error('Gagal memuat draft responden', err);
+        }
+    }
+
+    await loadExistingDraft();
 
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
         resetErrors();
 
         const data = {
-            nama: document.getElementById('nama').value.trim(),
-            umur: document.getElementById('umur').value,
+            nama_lengkap: normalizeInput(document.getElementById('nama').value),
+            usia: document.getElementById('umur').value,
             jenis_kelamin: document.getElementById('jenis_kelamin').value,
-            pendidikan: document.getElementById('pendidikan').value,
-            pekerjaan: document.getElementById('pekerjaan').value.trim(),
-            alamat: document.getElementById('alamat').value.trim()
+            pendidikan_terakhir: document.getElementById('pendidikan').value,
+            pekerjaan: normalizeInput(document.getElementById('pekerjaan').value),
+            alamat: normalizeInput(document.getElementById('alamat').value)
         };
 
         // validasi frontend cepat
-        if (!data.nama) { setError('nama', 'Nama lengkap wajib diisi.'); return; }
-        if (!data.umur || Number(data.umur) <= 0) { setError('umur', 'Umur wajib diisi dengan angka yang valid.'); return; }
-        if (!data.jenis_kelamin) { setError('jenis_kelamin', 'Jenis kelamin wajib dipilih.'); return; }
-        if (!data.pendidikan) { setError('pendidikan', 'Pendidikan terakhir wajib dipilih.'); return; }
-        if (!data.pekerjaan) { setError('pekerjaan', 'Pekerjaan wajib diisi.'); return; }
-        if (!data.alamat) { setError('alamat', 'Alamat wajib diisi.'); return; }
+        if (!data.nama_lengkap) {
+            setError('nama', 'Nama lengkap wajib diisi.');
+            return;
+        }
+
+        if (!data.usia || Number(data.usia) < 17 || Number(data.usia) > 100) {
+            setError('umur', 'Umur harus diisi antara 17 sampai 100 tahun.');
+            return;
+        }
+
+        if (!data.jenis_kelamin) {
+            setError('jenis_kelamin', 'Jenis kelamin wajib dipilih.');
+            return;
+        }
+
+        if (!data.pendidikan_terakhir) {
+            setError('pendidikan', 'Pendidikan terakhir wajib dipilih.');
+            return;
+        }
+
+        if (!data.pekerjaan) {
+            setError('pekerjaan', 'Pekerjaan wajib diisi.');
+            return;
+        }
+
+        if (!data.alamat) {
+            setError('alamat', 'Alamat wajib diisi.');
+            return;
+        }
 
         try {
-            const res = await fetch('/api/responden', {
-                method: 'POST',
-                credentials: 'same-origin', // 🔥 TAMBAH INI
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value
-                },
-                body: JSON.stringify(data)
+            const result = await saveDraft({
+                last_step: 1,
+                nama_lengkap: data.nama_lengkap,
+                usia: Number(data.usia),
+                jenis_kelamin: data.jenis_kelamin,
+                pendidikan_terakhir: data.pendidikan_terakhir,
+                pekerjaan: data.pekerjaan,
+                alamat: data.alamat
             });
 
-            let json = {};
-            try { json = await res.json(); } catch (_) { json = {}; }
-
-            // validasi backend 422 → tampilkan di field (merah + alasan)
-            if (res.status === 422) {
-                const errors = json.errors || {};
-                const order = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan','alamat'];
-
-                order.forEach(key => {
-                    if (errors[key] && errors[key].length) {
-                        setError(key, errors[key][0]);
-                    }
-                });
-
-                const firstKey = order.find(k => errors[k] && errors[k].length);
-                if (firstKey) document.getElementById(firstKey)?.focus();
+            if (!result.success) {
+                alert(result.message || 'Gagal menyimpan draft data responden.');
                 return;
             }
 
-            // error lain
-            if (!res.ok) {
-                alert(json.message || 'Terjadi kesalahan. Silakan coba lagi.');
-                return;
-            }
+            // simpan ringan ke sessionStorage untuk bantu tampilan step berikutnya
+            sessionStorage.setItem('nama_responden', data.nama_lengkap);
 
-            // sukses
-            if (json.success) {
-                sessionStorage.setItem('id_responden', json.id_responden);
-                window.location.href = "{{ route('masyarakat.pilih-instansi') }}";
-            } else {
-                alert(json.message || 'Gagal menyimpan data responden');
-            }
+            window.location.href = "{{ route('masyarakat.pilih-instansi') }}";
 
         } catch (err) {
             console.error(err);

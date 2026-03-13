@@ -110,7 +110,8 @@
                 </div>
 
                 <a href="{{ route('masyarakat.dashboard') }}"
-                   class="btn btn-primary-main w-100">
+                   class="btn btn-primary-main w-100"
+                   id="btnTutupSuccess">
                     Tutup
                 </a>
             </div>
@@ -121,150 +122,186 @@
 
 @section('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
 
-  // ====== NAMA INSTANSI (ambil dari sessionStorage) ======
-  const namaInstansiText = document.getElementById('namaInstansiText');
-  const namaInstansi = sessionStorage.getItem('nama_instansi'); // <-- pastikan ini diset saat pilih instansi
+    const namaInstansiText = document.getElementById('namaInstansiText');
 
-  if (namaInstansiText) {
-    namaInstansiText.textContent = namaInstansi ? namaInstansi : 'Instansi belum dipilih';
-  }
+    const starContainer = document.getElementById('overallRatingStars');
+    const stars = starContainer ? starContainer.querySelectorAll('.star') : [];
+    const ratingInput = document.getElementById('overallRatingInput');
+    const overallError = document.getElementById('overallError');
 
-  // ====== BINTANG KEPUASAN KESELURUHAN ======
-  const starContainer = document.getElementById('overallRatingStars');
-  const stars = starContainer ? starContainer.querySelectorAll('.star') : [];
-  const ratingInput = document.getElementById('overallRatingInput');
-  const overallError = document.getElementById('overallError');
+    const kritik = document.getElementById('kritik');
+    const saran = document.getElementById('saran');
+    const kritikCounter = document.getElementById('kritikCounter');
+    const saranCounter = document.getElementById('saranCounter');
 
-  function setOverallRating(value) {
-    stars.forEach(star => {
-      const v = Number(star.dataset.value);
-      star.classList.toggle('active', v <= value);
-    });
-    ratingInput.value = value;
-  }
+    const btnKirim = document.getElementById('btnKirimSurvei');
+    const btnTutupSuccess = document.getElementById('btnTutupSuccess');
 
-  stars.forEach(star => {
-    star.addEventListener('click', function () {
-      const value = Number(this.dataset.value);
-      setOverallRating(value);
-      overallError.classList.add('d-none');
-    });
-  });
+    const modalEl = document.getElementById('successModal');
+    const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl) : null;
 
-  // ====== COUNTER ======
-  const maxChars = 500;
-  const kritik = document.getElementById('kritik');
-  const saran = document.getElementById('saran');
-  const kritikCounter = document.getElementById('kritikCounter');
-  const saranCounter = document.getElementById('saranCounter');
+    const maxChars = 500;
 
-  function updateCounter(textarea, counterEl, label) {
-    if (!textarea || !counterEl) return;
-    let val = textarea.value || '';
-    if (val.length > maxChars) {
-      val = val.substring(0, maxChars);
-      textarea.value = val;
-    }
-    counterEl.textContent = `${label} ${val.length}/${maxChars} karakter`;
-  }
+    function setOverallRating(value) {
+        stars.forEach(star => {
+            const v = Number(star.dataset.value);
+            star.classList.toggle('active', v <= value);
+        });
 
-  kritik?.addEventListener('input', () => updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional'));
-  saran?.addEventListener('input', () => updateCounter(saran, saranCounter, 'Saran bersifat opsional'));
-  updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
-  updateCounter(saran, saranCounter, 'Saran bersifat opsional');
-
-  // ====== SUBMIT ======
-  const btnKirim = document.getElementById('btnKirimSurvei');
-  const modalEl = document.getElementById('successModal');
-  const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl) : null;
-
-  function getCsrfToken() {
-    const meta = document.querySelector('meta[name="csrf-token"]');
-    return meta ? meta.content : null;
-  }
-
-  btnKirim?.addEventListener('click', async function () {
-    const ratingValue = Number(ratingInput.value || 0);
-
-    // validasi rating wajib
-    if (!ratingValue) {
-      overallError.classList.remove('d-none');
-      starContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
+        ratingInput.value = value;
     }
 
-    // ambil data dari sessionStorage
-    const jawaban = JSON.parse(sessionStorage.getItem('jawaban') || '[]');
+    function updateCounter(textarea, counterEl, label) {
+        if (!textarea || !counterEl) return;
 
-    const idLayanan = Number(sessionStorage.getItem('id_layanan'));
-    const idInstansi = Number(sessionStorage.getItem('id_instansi'));
-    const idResponden = Number(sessionStorage.getItem('id_responden'));
-
-    if (!idResponden || !idInstansi || !idLayanan) {
-      alert('Data responden/instansi/layanan tidak ditemukan. Ulangi dari awal.');
-      return;
-    }
-
-    if (!Array.isArray(jawaban) || jawaban.length === 0) {
-      alert('Jawaban kosong. Ulangi dari halaman survei.');
-      return;
-    }
-
-    // payload HARUS sesuai validasi backend
-    const payload = {
-      id_responden: idResponden,
-      id_instansi: idInstansi,
-      id_layanan: idLayanan,
-      ikm_keseluruhan: ratingValue,
-      kritik: kritik?.value || null,
-      saran: saran?.value || null,
-      jawaban: jawaban
-    };
-
-    // disable tombol biar tidak double submit
-    btnKirim.disabled = true;
-    btnKirim.textContent = 'Mengirim...';
-
-    try {
-      const res = await fetch('/api/survei/submit', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify(payload)
-    });
-
-      const json = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        if (res.status === 422 && json?.errors) {
-          const msg = Object.values(json.errors).flat().join('\n');
-          alert(msg);
-          return;
+        let val = textarea.value || '';
+        if (val.length > maxChars) {
+            val = val.substring(0, maxChars);
+            textarea.value = val;
         }
-        alert(json?.message || 'Gagal mengirim survei.');
-        console.log('Response error:', json);
-        return;
-      }
 
-      // sukses
-      sessionStorage.clear();
-      bootstrapModal?.show();
-
-    } catch (err) {
-      console.error(err);
-      alert('Terjadi kesalahan jaringan/server.');
-    } finally {
-      btnKirim.disabled = false;
-      btnKirim.textContent = 'Kirim Survei';
+        counterEl.textContent = `${label} ${val.length}/${maxChars} karakter`;
     }
-  });
 
+    function hideOverallError() {
+        overallError.classList.add('d-none');
+    }
+
+    function showOverallError() {
+        overallError.classList.remove('d-none');
+    }
+
+    async function saveFinalDraft() {
+        return await saveDraft({
+            last_step: 4,
+            ikm_keseluruhan: Number(ratingInput.value || 0) || null,
+            kritik: kritik?.value?.trim() || null,
+            saran: saran?.value?.trim() || null
+        });
+    }
+
+    async function initDraftData() {
+        try {
+            const result = await loadDraft();
+
+            let namaInstansi = sessionStorage.getItem('nama_instansi');
+
+            if (result.success && result.data) {
+                const d = result.data;
+
+                if (d.ikm_keseluruhan) {
+                    setOverallRating(Number(d.ikm_keseluruhan));
+                }
+
+                if (kritik) {
+                    kritik.value = d.kritik ?? '';
+                }
+
+                if (saran) {
+                    saran.value = d.saran ?? '';
+                }
+            }
+
+            namaInstansiText.textContent = namaInstansi ? namaInstansi : 'Instansi belum dipilih';
+        } catch (err) {
+            console.error('Gagal memuat draft kritik-saran', err);
+
+            const namaInstansi = sessionStorage.getItem('nama_instansi');
+            namaInstansiText.textContent = namaInstansi ? namaInstansi : 'Instansi belum dipilih';
+        }
+    }
+
+    // ====== STAR HANDLER ======
+    stars.forEach(star => {
+        star.addEventListener('click', async function () {
+            const value = Number(this.dataset.value);
+            setOverallRating(value);
+            hideOverallError();
+
+            try {
+                await saveFinalDraft();
+            } catch (err) {
+                console.error('Gagal autosave rating keseluruhan', err);
+            }
+        });
+    });
+
+    // ====== COUNTER ======
+    kritik?.addEventListener('input', debounce(async () => {
+        updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
+
+        try {
+            await saveFinalDraft();
+        } catch (err) {
+            console.error('Gagal autosave kritik', err);
+        }
+    }, 500));
+
+    saran?.addEventListener('input', debounce(async () => {
+        updateCounter(saran, saranCounter, 'Saran bersifat opsional');
+
+        try {
+            await saveFinalDraft();
+        } catch (err) {
+            console.error('Gagal autosave saran', err);
+        }
+    }, 500));
+
+    updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
+    updateCounter(saran, saranCounter, 'Saran bersifat opsional');
+
+    // ====== SUBMIT FINAL DARI DRAFT ======
+    btnKirim?.addEventListener('click', async function () {
+        const ratingValue = Number(ratingInput.value || 0);
+
+        if (!ratingValue) {
+            showOverallError();
+            starContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        btnKirim.disabled = true;
+        btnKirim.textContent = 'Mengirim...';
+
+        try {
+            // simpan draft terakhir dulu
+            await saveFinalDraft();
+
+            // submit dari draft
+            const result = await submitDraft();
+
+            if (!result.success) {
+                alert(result.message || 'Gagal mengirim survei.');
+                return;
+            }
+
+            // bersihkan token & session
+            clearDraftToken();
+            sessionStorage.removeItem('id_instansi');
+            sessionStorage.removeItem('nama_instansi');
+            sessionStorage.removeItem('id_layanan');
+            sessionStorage.removeItem('jawaban');
+            sessionStorage.removeItem('nama_responden');
+
+            bootstrapModal?.show();
+
+        } catch (err) {
+            console.error(err);
+            alert('Terjadi kesalahan jaringan/server.');
+        } finally {
+            btnKirim.disabled = false;
+            btnKirim.textContent = 'Kirim Survei';
+        }
+    });
+
+    btnTutupSuccess?.addEventListener('click', function () {
+        clearDraftToken();
+        sessionStorage.clear();
+    });
+
+    await initDraftData();
 });
 </script>
 @endsection

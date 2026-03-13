@@ -29,14 +29,14 @@
         <label class="form-label mb-1" for="layananSelect">
             Jenis Layanan yang Anda Terima <span class="text-danger">*</span>
         </label>
-        <select class="form-select" name="layanan" id="layananSelect"></select>
+        <select class="form-select" name="layanan" id="layananSelect">
+            <option value="">Pilih layanan</option>
+        </select>
 
-        {{-- teks bantuan normal --}}
         <div class="survey-help-text mt-1" id="layananHelp">
             Pilih jenis layanan yang paling sesuai dengan keperluan Anda.
         </div>
 
-        {{-- pesan error khusus field layanan --}}
         <div id="layananError" class="survey-field-error d-none">
             Silakan pilih jenis layanan terlebih dahulu.
         </div>
@@ -86,10 +86,8 @@
     </div>
 </div>
 
-{{-- pesan error global (tanpa pop-up) --}}
-<div id="surveyError" class="form-error-global text-center d-none">
-    {{-- diisi via JavaScript --}}
-</div>
+{{-- pesan error global --}}
+<div id="surveyError" class="form-error-global text-center d-none"></div>
 
 <div class="text-center mt-3 mb-5">
     <a href="{{ route('masyarakat.kritik-saran') }}"
@@ -100,32 +98,113 @@
 </div>
 @endsection
 
-{{-- SCRIPT FRONT-END --}}
 @section('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', async function(){
-
-    const instansiId = sessionStorage.getItem('id_instansi');
-    const instansiNama = sessionStorage.getItem('nama_instansi');
-
+document.addEventListener('DOMContentLoaded', async function () {
     const container = document.getElementById('questionContainer');
     const layananSelect = document.getElementById('layananSelect');
-
-    document.getElementById('namaInstansi').innerText = instansiNama ?? '-';
+    const btnNextSurvey = document.getElementById('btnNextSurvey');
+    const surveyError = document.getElementById('surveyError');
+    const layananError = document.getElementById('layananError');
+    const namaInstansiEl = document.getElementById('namaInstansi');
 
     let totalQuestions = 0;
+    let instansiId = null;
+    let instansiNama = '-';
+    let jawabanDraft = [];
 
-    // =====================
-    // LOAD LAYANAN
-    // =====================
-    async function loadLayanan(){
-        if(!instansiId) return;
+    function showGlobalError(message) {
+        surveyError.classList.remove('d-none');
+        surveyError.innerText = message;
+    }
+
+    function hideGlobalError() {
+        surveyError.classList.add('d-none');
+        surveyError.innerText = '';
+    }
+
+    function showLayananError() {
+        layananError.classList.remove('d-none');
+    }
+
+    function hideLayananError() {
+        layananError.classList.add('d-none');
+    }
+
+    async function initDraftData() {
+        try {
+            const result = await loadDraft();
+
+            if (result.success && result.data) {
+                const d = result.data;
+
+                instansiId = d.id_instansi ?? sessionStorage.getItem('id_instansi');
+                instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
+
+                if (d.id_instansi) {
+                    sessionStorage.setItem('id_instansi', d.id_instansi);
+                }
+
+                if (d.id_layanan) {
+                    sessionStorage.setItem('id_layanan', d.id_layanan);
+                }
+
+                if (d.jawaban_json && Array.isArray(d.jawaban_json)) {
+                    jawabanDraft = d.jawaban_json;
+                    sessionStorage.setItem('jawaban', JSON.stringify(jawabanDraft));
+                } else {
+                    const jawabanSession = sessionStorage.getItem('jawaban');
+                    if (jawabanSession) {
+                        try {
+                            jawabanDraft = JSON.parse(jawabanSession);
+                        } catch (e) {
+                            jawabanDraft = [];
+                        }
+                    }
+                }
+            } else {
+                instansiId = sessionStorage.getItem('id_instansi');
+                instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
+
+                const jawabanSession = sessionStorage.getItem('jawaban');
+                if (jawabanSession) {
+                    try {
+                        jawabanDraft = JSON.parse(jawabanSession);
+                    } catch (e) {
+                        jawabanDraft = [];
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Gagal load draft', error);
+
+            instansiId = sessionStorage.getItem('id_instansi');
+            instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
+
+            const jawabanSession = sessionStorage.getItem('jawaban');
+            if (jawabanSession) {
+                try {
+                    jawabanDraft = JSON.parse(jawabanSession);
+                } catch (e) {
+                    jawabanDraft = [];
+                }
+            }
+        }
+
+        namaInstansiEl.innerText = instansiNama ?? '-';
+    }
+
+    async function loadLayanan() {
+        if (!instansiId) {
+            console.warn('id_instansi tidak ditemukan');
+            return;
+        }
 
         const res = await fetch(`/api/layanan/${instansiId}`, {
             credentials: 'same-origin'
         });
 
-        if(!res.ok){
+        if (!res.ok) {
             console.error('Gagal load layanan');
             return;
         }
@@ -134,25 +213,26 @@ document.addEventListener('DOMContentLoaded', async function(){
 
         layananSelect.innerHTML = `<option value="">Pilih layanan</option>`;
 
-        json.data.forEach(l=>{
+        json.data.forEach(l => {
             layananSelect.innerHTML += `
                 <option value="${l.id_layanan}">
                     ${l.nama_layanan}
                 </option>
             `;
         });
+
+        const selectedLayanan = sessionStorage.getItem('id_layanan');
+        if (selectedLayanan) {
+            layananSelect.value = selectedLayanan;
+        }
     }
 
-    // =====================
-    // LOAD PERTANYAAN
-    // =====================
-    async function loadQuestions(){
-
+    async function loadQuestions() {
         const res = await fetch('/api/pertanyaan', {
             credentials: 'same-origin'
         });
 
-        if(!res.ok){
+        if (!res.ok) {
             console.error('Gagal load pertanyaan');
             return;
         }
@@ -162,23 +242,26 @@ document.addEventListener('DOMContentLoaded', async function(){
         totalQuestions = json.total;
         container.innerHTML = '';
 
-        json.data.forEach((q, index)=>{
+        json.data.forEach((q, index) => {
+            const jawabanExisting = jawabanDraft.find(j => Number(j.id_pertanyaan) === Number(q.id_pertanyaan));
+            const nilaiExisting = jawabanExisting ? Number(jawabanExisting.nilai) : 0;
+
             container.insertAdjacentHTML('beforeend', `
                 <div class="card card-hero survey-question-card">
                     <div class="mb-2 fw-semibold">
-                        ${index+1}. ${q.teks}
+                        ${index + 1}. ${q.teks}
                     </div>
 
                     <div class="star-rating" data-id="${q.id_pertanyaan}">
-                        ${[1,2,3,4,5].map(v=>
-                            `<span class="star" data-value="${v}">★</span>`
+                        ${[1,2,3,4,5].map(v =>
+                            `<span class="star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}">★</span>`
                         ).join('')}
                     </div>
 
                     <input type="hidden"
                         class="rating-input"
                         data-id="${q.id_pertanyaan}"
-                        value="0">
+                        value="${nilaiExisting}">
                 </div>
             `);
         });
@@ -187,76 +270,121 @@ document.addEventListener('DOMContentLoaded', async function(){
         updateProgress();
     }
 
-    // =====================
-    // STAR HANDLER
-    // =====================
-    function initStars(){
-        document.querySelectorAll('.star-rating').forEach(box=>{
+    function getAllJawaban() {
+        return [...document.querySelectorAll('.rating-input')].map(r => ({
+            id_pertanyaan: Number(r.dataset.id),
+            nilai: Number(r.value)
+        }));
+    }
+
+    async function saveSurveyDraft() {
+        const jawaban = getAllJawaban();
+
+        jawabanDraft = jawaban;
+
+        sessionStorage.setItem('jawaban', JSON.stringify(jawaban));
+        if (instansiId) {
+            sessionStorage.setItem('id_instansi', instansiId);
+        }
+        if (layananSelect.value) {
+            sessionStorage.setItem('id_layanan', layananSelect.value);
+        }
+
+        return await saveDraft({
+            last_step: 3,
+            id_instansi: instansiId ? Number(instansiId) : null,
+            id_layanan: layananSelect.value ? Number(layananSelect.value) : null,
+            jawaban_json: jawaban
+        });
+    }
+
+    function initStars() {
+        document.querySelectorAll('.star-rating').forEach(box => {
             const qid = box.dataset.id;
 
-            box.querySelectorAll('.star').forEach(star=>{
-                star.addEventListener('click', ()=>{
+            box.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', async () => {
                     const val = Number(star.dataset.value);
 
-                    box.querySelectorAll('.star').forEach(s=>{
-                        s.classList.toggle('active', Number(s.dataset.value)<=val);
+                    box.querySelectorAll('.star').forEach(s => {
+                        s.classList.toggle('active', Number(s.dataset.value) <= val);
                     });
 
                     document.querySelector(`.rating-input[data-id="${qid}"]`).value = val;
 
                     updateProgress();
+                    hideGlobalError();
+
+                    try {
+                        await saveSurveyDraft();
+                    } catch (e) {
+                        console.error('Gagal autosave jawaban', e);
+                    }
                 });
             });
         });
     }
 
-    // =====================
-    // PROGRESS
-    // =====================
-    function updateProgress(){
+    function updateProgress() {
         const filled = [...document.querySelectorAll('.rating-input')]
-            .filter(i=>Number(i.value)>0).length;
+            .filter(i => Number(i.value) > 0).length;
 
         document.querySelector('[data-progress-label]').innerText =
-            `${filled}/${totalQuestions}`;
+            `${filled}/${totalQuestions} pertanyaan`;
 
         document.querySelector('[data-progress-bar]').style.width =
-            totalQuestions ? `${(filled/totalQuestions)*100}%` : '0%';
+            totalQuestions ? `${(filled / totalQuestions) * 100}%` : '0%';
     }
 
-    // =====================
-    // VALIDASI NEXT
-    // =====================
-    document.getElementById('btnNextSurvey').addEventListener('click', function(e){
+    layananSelect.addEventListener('change', async function () {
+        hideLayananError();
+        hideGlobalError();
 
-        if(!layananSelect.value){
-            alert('Pilih layanan terlebih dahulu');
-            e.preventDefault();
+        try {
+            await saveSurveyDraft();
+        } catch (e) {
+            console.error('Gagal autosave layanan', e);
+        }
+    });
+
+    btnNextSurvey.addEventListener('click', async function (e) {
+        e.preventDefault();
+
+        hideGlobalError();
+        hideLayananError();
+
+        if (!layananSelect.value) {
+            showLayananError();
+            showGlobalError('Silakan pilih jenis layanan terlebih dahulu.');
             return;
         }
 
         const incomplete = [...document.querySelectorAll('.rating-input')]
-            .some(r=>Number(r.value)==0);
+            .some(r => Number(r.value) === 0);
 
-        if(incomplete){
-            alert('Masih ada pertanyaan belum diisi');
-            e.preventDefault();
+        if (incomplete) {
+            showGlobalError('Masih ada pertanyaan yang belum diisi.');
             return;
         }
 
-        const jawaban = [...document.querySelectorAll('.rating-input')].map(r=>({
-            id_pertanyaan: r.dataset.id,
-            nilai: r.value
-        }));
+        try {
+            const result = await saveSurveyDraft();
 
-        sessionStorage.setItem('jawaban', JSON.stringify(jawaban));
-        sessionStorage.setItem('id_layanan', layananSelect.value);
+            if (!result.success) {
+                showGlobalError('Gagal menyimpan draft survei.');
+                return;
+            }
 
+            window.location.href = btnNextSurvey.getAttribute('href');
+        } catch (err) {
+            console.error(err);
+            showGlobalError('Terjadi kesalahan saat menyimpan draft.');
+        }
     });
 
+    await initDraftData();
     await loadLayanan();
     await loadQuestions();
-
 });
 </script>
 @endsection

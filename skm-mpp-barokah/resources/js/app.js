@@ -144,7 +144,9 @@ async function fetchSuperAdminDashboard(periode = "bulanan") {
     const text = await res.text();
 
     if (res.status === 401) {
-        throw new Error("401 Unauthenticated (belum login / session tidak terbaca)");
+        throw new Error(
+            "401 Unauthenticated (belum login / session tidak terbaca)",
+        );
     }
 
     if (res.status === 403) {
@@ -159,12 +161,12 @@ async function fetchSuperAdminDashboard(periode = "bulanan") {
     }
 
     let json = {};
-try {
-    json = JSON.parse(text || "{}");
-} catch {
-    const head = (text || "").slice(0, 200).replace(/\s+/g, " ").trim();
-    throw new Error(`JSON tidak valid dari server. Awal response: ${head}`);
-}
+    try {
+        json = JSON.parse(text || "{}");
+    } catch {
+        const head = (text || "").slice(0, 200).replace(/\s+/g, " ").trim();
+        throw new Error(`JSON tidak valid dari server. Awal response: ${head}`);
+    }
 }
 
 /* =========================================================
@@ -202,8 +204,7 @@ function renderSuperAdminInstansiTable(data) {
     tbody.innerHTML = "";
 
     if (!rows.length) {
-        tbody.innerHTML =
-            `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data.</td></tr>`;
         return;
     }
 

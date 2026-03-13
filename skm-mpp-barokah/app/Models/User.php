@@ -10,15 +10,9 @@ class User extends Authenticatable
 {
     use HasApiTokens, Notifiable;
 
-    // ✅ Pakai tabel admin
     protected $table = 'admin';
 
-    // ✅ Primary key kamu
     protected $primaryKey = 'id_pengguna';
-
-    // Kalau primary key bukan auto increment integer, tambahkan:
-    // public $incrementing = true;
-    // protected $keyType = 'int';
 
     protected $fillable = [
         'nama_lengkap',
@@ -35,9 +29,6 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * Laravel Auth akan memakai kolom ini sebagai password
-     */
     public function getAuthPassword()
     {
         return $this->kata_sandi;
