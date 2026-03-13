@@ -179,12 +179,14 @@
     </div>
 
 </div>
+@endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const marker = document.getElementById('saDashboardMarker');
+    if (!marker) return;
+
     const periodeSelect = document.getElementById('saPeriodeSelect');
     const errorBox = document.getElementById('saDashboardError');
     const exportBtn = document.getElementById('saExportBtn');
@@ -195,6 +197,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let latestRequestId = 0;
 
     async function loadDashboard() {
+        if (!periodeSelect) return;
+
         const requestId = ++latestRequestId;
         const periode = periodeSelect.value;
 
@@ -229,75 +233,87 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const d = json.data || {};
+            const cards = d.cards || {};
 
-            document.getElementById('saTotalSurvei').textContent = d.cards?.total_survei ?? 0;
-            document.getElementById('saTotalResponden').textContent = d.cards?.total_responden ?? 0;
-            document.getElementById('saPeriodeAktif').textContent = d.periode ?? periode;
-            document.getElementById('saSkorIKM').textContent = Number(d.cards?.rata_rata_nilai ?? 0).toFixed(2);
-            document.getElementById('saUpdatedAt').textContent = new Date().toLocaleString('id-ID');
-
+            const totalSurveiEl = document.getElementById('saTotalSurvei');
+            const totalRespondenEl = document.getElementById('saTotalResponden');
+            const periodeAktifEl = document.getElementById('saPeriodeAktif');
+            const skorIkmEl = document.getElementById('saSkorIKM');
+            const updatedAtEl = document.getElementById('saUpdatedAt');
             const ring = document.querySelector('.sa-score-ring');
-            const persen = Math.min(Number(d.cards?.rata_rata_nilai ?? 0), 100);
-            ring.style.setProperty('--p', persen);
+            const tbody = document.getElementById('saTableInstansiBody');
+            const ctx = document.getElementById('saChartInstansi');
+
+            if (totalSurveiEl) totalSurveiEl.textContent = cards.total_survei ?? 0;
+            if (totalRespondenEl) totalRespondenEl.textContent = cards.total_responden ?? 0;
+            if (periodeAktifEl) periodeAktifEl.textContent = d.periode ?? periode;
+            if (skorIkmEl) skorIkmEl.textContent = Number(cards.rata_rata_nilai ?? 0).toFixed(2);
+            if (updatedAtEl) updatedAtEl.textContent = new Date().toLocaleString('id-ID');
+
+            if (ring) {
+                const persen = Math.min(Number(cards.rata_rata_nilai ?? 0), 100);
+                ring.style.setProperty('--p', persen);
+            }
 
             const labels = (d.grafik || []).map(item => item.label);
             const values = (d.grafik || []).map(item => item.total);
 
-            const ctx = document.getElementById('saChartInstansi');
+            if (ctx && typeof Chart !== 'undefined') {
+                if (chartInstance) {
+                    chartInstance.destroy();
+                }
 
-            if (chartInstance) {
-                chartInstance.destroy();
-            }
-
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Jumlah Survei',
-                        data: values,
-                        tension: 0.35,
-                        fill: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Jumlah Survei',
+                            data: values,
+                            tension: 0.35,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
                         }
                     }
-                }
-            });
-
-            const tbody = document.getElementById('saTableInstansiBody');
-            tbody.innerHTML = '';
-
-            if (!d.top_instansi || d.top_instansi.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="text-center text-muted py-4">
-                            Tidak ada data
-                        </td>
-                    </tr>
-                `;
-            } else {
-                d.top_instansi.forEach((row, i) => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${i + 1}</td>
-                            <td>${row.nama_instansi ?? '-'}</td>
-                            <td>${Number(row.rata_nilai ?? 0).toFixed(2)}</td>
-                            <td>${row.total_survei ?? 0}</td>
-                            <td><span class="badge bg-success">Aktif</span></td>
-                            <td>${row.responden ?? 0}</td>
-                        </tr>
-                    `;
                 });
             }
 
-            errorBox.textContent = '';
+            if (tbody) {
+                tbody.innerHTML = '';
+
+                if (!d.top_instansi || d.top_instansi.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Tidak ada data
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    d.top_instansi.forEach((row, i) => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td>${row.nama_instansi ?? '-'}</td>
+                                <td>${Number(row.rata_nilai ?? 0).toFixed(2)}</td>
+                                <td>${row.total_survei ?? 0}</td>
+                                <td><span class="badge bg-success">Aktif</span></td>
+                                <td>${row.responden ?? 0}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            }
+
+            if (errorBox) errorBox.textContent = '';
 
         } catch (error) {
             if (error.name === 'AbortError') {
@@ -305,13 +321,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             console.error('[DASHBOARD ERROR]', error);
-            errorBox.textContent = 'Gagal memuat data dashboard.';
+            if (errorBox) errorBox.textContent = 'Gagal memuat data dashboard.';
         }
     }
 
     loadDashboard();
 
-    periodeSelect.addEventListener('change', () => {
+    periodeSelect?.addEventListener('change', () => {
         const periode = periodeSelect.value;
 
         const currentUrl = new URL(window.location.href);
@@ -322,13 +338,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     exportBtn?.addEventListener('click', () => {
-        const periode = periodeSelect.value;
-        const format = exportFormat.value;
+        const periode = periodeSelect?.value || 'bulanan';
+        const format = exportFormat?.value || 'pdf';
         const url = `/api/super-admin/laporan/export?format=${encodeURIComponent(format)}&periode=${encodeURIComponent(periode)}`;
         window.open(url, '_blank');
     });
 });
 </script>
 @endpush
-
-@endsection

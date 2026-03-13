@@ -20,12 +20,6 @@ class DashboardController extends Controller
             $periode = 'bulanan';
         }
 
-        Log::info('SUPERADMIN DASHBOARD API', [
-            'full_url' => $request->fullUrl(),
-            'periode' => $periode,
-            'query' => $request->query(),
-        ]);
-
         $base = DB::table('survei')
             ->where('survei.status_submit', 1);
 
@@ -50,16 +44,37 @@ class DashboardController extends Controller
 
         $base->whereBetween('survei.created_at', [$start, $end]);
 
+        Log::info('SUPERADMIN DASHBOARD API', [
+            'full_url' => $request->fullUrl(),
+            'periode' => $periode,
+            'query' => $request->query(),
+            'start' => $start->toDateTimeString(),
+            'end' => $end->toDateTimeString(),
+            'total_after_filter' => (clone $base)->count(),
+        ]);
+
+        /*
+        =================================
+        CARDS
+        =================================
+        */
         $totalSurvei = (clone $base)->count();
 
         $totalResponden = (clone $base)
             ->distinct()
             ->count('survei.id_responden');
 
-        $totalInstansi = DB::table('instansi')->count();
+        $totalInstansi = (clone $base)
+            ->distinct()
+            ->count('survei.id_instansi');
 
         $avgNilai = IkmService::hitungIKM(clone $base);
 
+        /*
+        =================================
+        GRAFIK
+        =================================
+        */
         if ($periode === 'harian') {
             $grafik = (clone $base)
                 ->selectRaw("HOUR(survei.created_at) as label, COUNT(*) as total")
@@ -68,7 +83,7 @@ class DashboardController extends Controller
                 ->get()
                 ->map(fn ($r) => [
                     'label' => sprintf('%02d:00', $r->label),
-                    'total' => $r->total
+                    'total' => $r->total,
                 ]);
         } elseif ($periode === 'triwulan') {
             $grafik = (clone $base)
@@ -84,6 +99,11 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        /*
+        =================================
+        TABLE INSTANSI
+        =================================
+        */
         $topInstansi = (clone $base)
             ->join('instansi', 'instansi.id_instansi', '=', 'survei.id_instansi')
             ->leftJoin('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
@@ -97,6 +117,11 @@ class DashboardController extends Controller
             ->orderByDesc('rata_nilai')
             ->get();
 
+        /*
+        =================================
+        RESPONSE FINAL
+        =================================
+        */
         return response()->json([
             'message' => 'OK',
             'data' => [
