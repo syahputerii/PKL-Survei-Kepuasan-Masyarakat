@@ -27,6 +27,25 @@ use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
 
+use App\Http\Controllers\Api\Masyarakat\DashboardController as ApiMasyarakatDashboard;
+use App\Http\Controllers\Api\Masyarakat\RespondenController as ApiMasyarakatResponden;
+use App\Http\Controllers\Api\Masyarakat\InstansiController as ApiMasyarakatInstansi;
+use App\Http\Controllers\Api\Masyarakat\PertanyaanController as ApiMasyarakatPertanyaan;
+use App\Http\Controllers\Api\Masyarakat\LayananController as ApiMasyarakatLayanan;
+use App\Http\Controllers\Api\Masyarakat\SurveiController as ApiMasyarakatSurvei;
+use App\Http\Controllers\Api\Masyarakat\DraftSurveiController as ApiMasyarakatDraftSurvei;
+
+use App\Http\Controllers\Api\SuperAdmin\DashboardController as ApiSuperDashboard;
+use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
+
+use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
+use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
+use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
+
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -43,7 +62,6 @@ Route::get('/reset-password/{token}', [AdminResetPasswordController::class, 'sho
 
 Route::post('/reset-password', [AdminResetPasswordController::class, 'update'])
     ->name('password.update');
-
 
 Route::get('/captcha', function () {
     // kode captcha: 6 karakter (hindari O/0, I/1)
@@ -123,7 +141,6 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
 
 })->middleware(['signed'])->name('verification.verify');
 
-
 Route::name('masyarakat.')->group(function () {
     Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
 
@@ -185,14 +202,6 @@ Route::prefix('admin-instansi')
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
 
-use App\Http\Controllers\Api\Masyarakat\DashboardController as ApiMasyarakatDashboard;
-use App\Http\Controllers\Api\Masyarakat\RespondenController as ApiMasyarakatResponden;
-use App\Http\Controllers\Api\Masyarakat\InstansiController as ApiMasyarakatInstansi;
-use App\Http\Controllers\Api\Masyarakat\PertanyaanController as ApiMasyarakatPertanyaan;
-use App\Http\Controllers\Api\Masyarakat\LayananController as ApiMasyarakatLayanan;
-use App\Http\Controllers\Api\Masyarakat\SurveiController as ApiMasyarakatSurvei;
-use App\Http\Controllers\Api\Masyarakat\DraftSurveiController as ApiMasyarakatDraftSurvei;
-
 Route::prefix('api')->group(function () {
 
     Route::get('/dashboard', [ApiMasyarakatDashboard::class, 'index']);
@@ -202,13 +211,6 @@ Route::prefix('api')->group(function () {
     Route::get('/layanan/{id_instansi}', [ApiMasyarakatLayanan::class, 'byInstansi']);
     Route::post('/survei/submit', [ApiMasyarakatSurvei::class, 'submit']);
 });
-
-use App\Http\Controllers\Api\SuperAdmin\DashboardController as ApiSuperDashboard;
-use App\Http\Controllers\Api\SuperAdmin\InstansiControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
-use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
 
 Route::prefix('api/super-admin')
     ->middleware(['auth:admin', 'role:super_admin,admin'])
@@ -240,11 +242,8 @@ Route::prefix('api/super-admin')
         Route::put('/pengguna/{id}', [PenggunaControllerSA::class, 'update']);
         Route::delete('/pengguna/{id}', [PenggunaControllerSA::class, 'destroy']);
         Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
+        Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
     });
-
-use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
-use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
-use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::prefix('api/admin-instansi')
     ->middleware(['auth:admin', 'role:admin_instansi,admin'])

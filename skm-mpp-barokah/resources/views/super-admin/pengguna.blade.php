@@ -6,7 +6,6 @@
 
 @section('content')
 @php
-    // helper inisial avatar
     function initials_user($text) {
         $words = preg_split('/\s+/', trim((string)$text));
         $take = array_slice($words, 0, 2);
@@ -16,9 +15,6 @@
     }
 @endphp
 
-{{-- =========================
-   FIX CSS (seperti instansi)
-========================= --}}
 <style>
 .card.rounded-4.overflow-hidden{ border-radius: 1rem !important; }
 
@@ -59,11 +55,20 @@
   background:#fff; border:1px solid rgba(0,0,0,.06);
 }
 
-/* ✅ biar dropdown tidak ketutup rounded card */
 .dropdown-menu{ z-index: 1060; }
+
+.temp-password-box{
+  background: #f8f9fa;
+  border: 1px dashed #cfd4da;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  word-break: break-all;
+}
 </style>
 
-{{-- PAGE HEADER --}}
 <div class="page-header mb-3">
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
     <div>
@@ -81,7 +86,6 @@
 
 <div class="card card-elev border-0 rounded-4 overflow-hidden">
   <div class="card-body pb-0">
-    {{-- Toolbar --}}
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
       <div class="d-flex flex-wrap gap-2">
         <span class="badge badge-stat">
@@ -115,7 +119,6 @@
     </div>
   </div>
 
-  {{-- Table --}}
   <div class="table-responsive">
     <table class="table table-modern align-middle mb-0">
       <thead>
@@ -132,7 +135,6 @@
   </div>
 </div>
 
-{{-- MODAL INFO FILTER --}}
 <div class="modal fade" id="modalInfoFilter" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -152,7 +154,6 @@
   </div>
 </div>
 
-{{-- MODAL: Tambah Admin --}}
 <div class="modal fade" id="modalTambahAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -225,7 +226,6 @@
   </div>
 </div>
 
-{{-- MODAL: Edit Admin --}}
 <div class="modal fade" id="modalEditAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -303,7 +303,6 @@
   </div>
 </div>
 
-{{-- MODAL: Konfirmasi Status --}}
 <div class="modal fade" id="modalToggleStatus" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -324,7 +323,6 @@
   </div>
 </div>
 
-{{-- MODAL: Reset Password --}}
 <div class="modal fade" id="modalResetPassword" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -334,18 +332,50 @@
       </div>
       <div class="modal-body pt-2">
         <div class="alert alert-warning border-0 rounded-3 mb-0">
-          Kirim link reset password untuk <span class="fw-semibold" id="reset_name">Admin</span> ke email terdaftar?
+          Buat password sementara untuk <span class="fw-semibold" id="reset_name">Admin</span>?
+        </div>
+        <div class="small text-muted mt-2">
+          Password sementara akan ditampilkan sekali setelah proses berhasil.
         </div>
       </div>
       <div class="modal-footer border-0">
         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-warning btn-elev" id="btnConfirmResetPassword">Ya, Kirim</button>
+        <button type="button" class="btn btn-warning btn-elev" id="btnConfirmResetPassword">Ya, Reset Password</button>
       </div>
     </div>
   </div>
 </div>
 
-{{-- MODAL: Hapus --}}
+<div class="modal fade" id="modalPasswordSementara" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-semibold">Password Sementara</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <p class="mb-2">
+          Password sementara berhasil dibuat untuk <span class="fw-semibold" id="password_temp_name">Admin</span>.
+        </p>
+        <div class="small text-muted mb-3">
+          Salin atau catat password ini sekarang. Password hanya ditampilkan sekali.
+        </div>
+
+        <div class="temp-password-box mb-3" id="temporaryPasswordValue">-</div>
+
+        <div class="d-grid">
+          <button type="button" class="btn btn-outline-primary" id="btnCopyTemporaryPassword">
+            <i class="bi bi-clipboard me-1"></i> Salin Password
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-primary-main" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="modalHapusAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -366,7 +396,6 @@
   </div>
 </div>
 
-{{-- MODAL NOTIF (SUKSES / GAGAL) --}}
 <div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -386,12 +415,9 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ✅ ENDPOINT API versi tabel admin (pastikan route ini ada)
-  const API_ADMINS   = "/api/super-admin/pengguna";     // <<< WAJIB: sesuaikan dengan route kamu
+  const API_ADMINS   = "/api/super-admin/pengguna";
   const API_INSTANSI = "/api/super-admin/instansi";
-  // ✅ Reset via email (link reset). Jika backend kamu masih pakai /reset-password,
-  //    kamu bisa ubah SUFFIX di bawah ini kembali ke "/reset-password".
-  const RESET_EMAIL_SUFFIX = "/send-reset-link";
+  const RESET_PASSWORD_SUFFIX = "/reset-password";
 
   const CSRF = "{{ csrf_token() }}";
 
@@ -400,15 +426,18 @@ document.addEventListener("DOMContentLoaded", () => {
   let toggleTargetId = null;
   let resetTargetId = null;
   let deleteTargetId = null;
+  let resetTargetName = null;
 
-  /* =========================
-     NOTIF MODAL
-  ========================= */
   const modalNotifEl = document.getElementById("modalNotif");
   const notifTitle = document.getElementById("notifTitle");
   const notifMessage = document.getElementById("notifMessage");
   const notifIcon = document.getElementById("notifIcon");
   const notifIconInner = document.getElementById("notifIconInner");
+
+  const temporaryPasswordValue = document.getElementById("temporaryPasswordValue");
+  const passwordTempName = document.getElementById("password_temp_name");
+  const btnCopyTemporaryPassword = document.getElementById("btnCopyTemporaryPassword");
+  const modalPasswordSementaraEl = document.getElementById("modalPasswordSementara");
 
   function showNotif(type, title, message) {
     notifTitle.textContent = title || (type === 'success' ? 'Berhasil' : 'Gagal');
@@ -434,7 +463,6 @@ document.addEventListener("DOMContentLoaded", () => {
                       .replaceAll("'","&#039;");
   }
 
-  /* ✅ dropdown tidak ke-clip walau card overflow-hidden */
   function reinitDropdowns(){
     document.querySelectorAll('#penggunaTableBody [data-bs-toggle="dropdown"]').forEach(btn=>{
       bootstrap.Dropdown.getOrCreateInstance(btn, {
@@ -444,9 +472,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* =========================
-     LOAD INSTANSI
-  ========================= */
   async function loadInstansi(){
     const res = await fetch(API_INSTANSI, { credentials:"same-origin" });
     const json = await res.json().catch(()=> ({}));
@@ -467,30 +492,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /* =========================
-     LOAD ADMINS
-     - API diharapkan mengembalikan array di `data`
-     - atau paginate di `data.data`
-  ========================= */
   async function loadAdmins(){
     const res = await fetch(API_ADMINS, { credentials:"same-origin", headers: { "Accept":"application/json" } });
     const json = await res.json().catch(()=> ({}));
-
-    // dukung 2 bentuk:
-    // 1) { data: [...] }
-    // 2) { data: { data: [...] } } (paginate)
     ADMINS_CACHE = Array.isArray(json.data) ? json.data : (json?.data?.data ?? []);
-
     applyAdminFilter();
   }
 
-  /* =========================
-     RENDER TABLE
-  ========================= */
   function renderAdminsTable(data){
     const tbody = document.getElementById("penggunaTableBody");
 
-    // ✅ Jika data kosong, tampilkan keterangan
     if (!Array.isArray(data) || data.length === 0) {
         tbody.innerHTML = `
             <tr>
@@ -500,11 +511,9 @@ document.addEventListener("DOMContentLoaded", () => {
             </tr>
         `;
 
-        // (opsional) reset badge statistik biar sesuai
         document.getElementById("totalAdmin").innerText = 0;
         document.getElementById("aktifAdmin").innerText = 0;
         document.getElementById("nonaktifAdmin").innerText = 0;
-
         return;
     }
 
@@ -524,13 +533,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const instansi = a.nama_instansi ?? "-";
       const avatar = (nama || "Admin").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "A";
 
-      const id = a.id_pengguna ?? a.id; // jaga-jaga kalau API kamu pakai `id`
-
-      // ✅ Tambahan: deteksi role super_admin untuk membatasi aksi di UI
+      const id = a.id_pengguna ?? a.id;
       const role = (a.role || "").toLowerCase();
       const isSuperAdmin = role === "super_admin";
 
-      // ✅ Dropdown item: Super Admin hanya Reset Password
       const dropdownMenuHtml = isSuperAdmin
         ? `
           <ul class="dropdown-menu dropdown-menu-end shadow-sm">
@@ -627,9 +633,6 @@ document.addEventListener("DOMContentLoaded", () => {
     reinitDropdowns();
   }
 
-  /* =========================
-     FILTER (client-side)
-  ========================= */
   function applyAdminFilter(){
     const input = document.getElementById("searchPengguna");
     const keyword = (input?.value || "").trim().toLowerCase();
@@ -650,11 +653,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAdminsTable(filtered);
   }
 
-  /* =========================
-     EVENTS BIND
-  ========================= */
   function attachEvents(){
-    // EDIT
     document.querySelectorAll(".btn-edit").forEach(btn => {
       btn.onclick = async () => {
         document.getElementById("edit_id_pengguna").value = btn.dataset.id;
@@ -671,7 +670,6 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     });
 
-    // TOGGLE STATUS
     document.querySelectorAll(".btn-toggle").forEach(btn => {
       btn.onclick = () => {
         toggleTargetId = btn.dataset.id;
@@ -680,16 +678,15 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     });
 
-    // RESET (kirim link via email)
     document.querySelectorAll(".btn-reset").forEach(btn => {
       btn.onclick = () => {
         resetTargetId = btn.dataset.id;
-        document.getElementById("reset_name").textContent = btn.dataset.name || "Admin";
+        resetTargetName = btn.dataset.name || "Admin";
+        document.getElementById("reset_name").textContent = resetTargetName;
         bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetPassword")).show();
       };
     });
 
-    // HAPUS
     document.querySelectorAll(".btn-hapus").forEach(btn => {
       btn.onclick = () => {
         deleteTargetId = btn.dataset.id;
@@ -699,18 +696,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* =========================
-     BIND SEARCH EVENT
-  ========================= */
   const formCari = document.getElementById("formCariPengguna");
   if(formCari) formCari.addEventListener("submit", (e)=> e.preventDefault());
 
   const searchInput = document.getElementById("searchPengguna");
   if(searchInput) searchInput.addEventListener("input", applyAdminFilter);
 
-  /* =========================
-     SHOW/HIDE PASSWORD
-  ========================= */
   function bindTogglePassword(btnId, inputId){
     const btn = document.getElementById(btnId);
     const inp = document.getElementById(inputId);
@@ -723,17 +714,11 @@ document.addEventListener("DOMContentLoaded", () => {
   bindTogglePassword("btnToggleTambahPass", "tambah_password");
   bindTogglePassword("btnToggleEditPass", "edit_kata_sandi");
 
-  /* =========================
-     OPEN MODAL TAMBAH -> LOAD INSTANSI
-  ========================= */
   document.getElementById("modalTambahAdmin").addEventListener("shown.bs.modal", async ()=>{
     await loadInstansi();
     fillInstansiSelect(document.getElementById("tambah_id_instansi"));
   });
 
-  /* =========================
-     SUBMIT TAMBAH
-  ========================= */
   document.getElementById("formTambahAdmin").addEventListener("submit", async function(e){
     e.preventDefault();
 
@@ -760,9 +745,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* =========================
-     SUBMIT EDIT
-  ========================= */
   document.getElementById("formEditAdmin").addEventListener("submit", async function(e){
     e.preventDefault();
     const id = document.getElementById("edit_id_pengguna").value;
@@ -790,9 +772,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* =========================
-     CONFIRM TOGGLE STATUS
-  ========================= */
   document.getElementById("btnConfirmToggleStatus").addEventListener("click", async ()=>{
     if(!toggleTargetId) return;
 
@@ -816,33 +795,55 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* =========================
-     CONFIRM RESET PASSWORD (KIRIM LINK EMAIL)
-  ========================= */
   document.getElementById("btnConfirmResetPassword").addEventListener("click", async ()=>{
     if(!resetTargetId) return;
 
     try{
-      const res = await fetch(`${API_ADMINS}/${resetTargetId}${RESET_EMAIL_SUFFIX}`, {
+      const res = await fetch(`${API_ADMINS}/${resetTargetId}${RESET_PASSWORD_SUFFIX}`, {
         method:"POST",
         headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" }
       });
 
       const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal mengirim link reset password. (${res.status})`);
+      if(!res.ok) throw new Error(json.message || `Gagal mereset password. (${res.status})`);
 
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetPassword")).hide();
-      showNotif("success", "Berhasil", "Link reset password sudah dikirim ke email terdaftar.");
+
+      temporaryPasswordValue.textContent = json?.data?.new_password || '-';
+      passwordTempName.textContent = resetTargetName || 'Admin';
+
+      bootstrap.Modal.getOrCreateInstance(modalPasswordSementaraEl).show();
+
       resetTargetId = null;
+      resetTargetName = null;
     }catch(err){
       console.error(err);
       showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
     }
   });
 
-  /* =========================
-     CONFIRM HAPUS
-  ========================= */
+  btnCopyTemporaryPassword?.addEventListener("click", async ()=>{
+    const value = temporaryPasswordValue?.textContent?.trim();
+    if(!value || value === '-') return;
+
+    try{
+      await navigator.clipboard.writeText(value);
+      btnCopyTemporaryPassword.innerHTML = '<i class="bi bi-check2 me-1"></i> Tersalin';
+      setTimeout(() => {
+        btnCopyTemporaryPassword.innerHTML = '<i class="bi bi-clipboard me-1"></i> Salin Password';
+      }, 1500);
+    }catch(err){
+      console.error(err);
+      showNotif("error", "Gagal", "Password sementara gagal disalin.");
+    }
+  });
+
+  modalPasswordSementaraEl?.addEventListener('hidden.bs.modal', () => {
+    temporaryPasswordValue.textContent = '-';
+    passwordTempName.textContent = 'Admin';
+    btnCopyTemporaryPassword.innerHTML = '<i class="bi bi-clipboard me-1"></i> Salin Password';
+  });
+
   document.getElementById("btnConfirmHapusAdmin").addEventListener("click", async ()=>{
     if(!deleteTargetId) return;
 
@@ -870,9 +871,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* =========================
-     INIT
-  ========================= */
   loadAdmins();
 
 });

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 
-// ✅ Tambahan: model Admin untuk kirim email verifikasi
+// model Admin untuk kirim email verifikasi
 use App\Models\Admin;
 
 class PenggunaControllerSA extends Controller
@@ -60,7 +60,6 @@ class PenggunaControllerSA extends Controller
             "{$this->tableAdmin}.created_at",
         ]);
 
-        // ✅ tambahkan role untuk frontend (deteksi super_admin)
         if ($hasRole) {
             $base->addSelect("{$this->tableAdmin}.role");
         } else {
@@ -85,7 +84,6 @@ class PenggunaControllerSA extends Controller
         if ($hasStatus) {
             $base->addSelect("{$this->tableAdmin}.status");
         } else {
-            // fallback biar frontend aman
             $base->addSelect(DB::raw("'aktif' as status"));
         }
 
@@ -104,7 +102,6 @@ class PenggunaControllerSA extends Controller
             });
         }
 
-        // Urutan: yang lebih dulu dibuat tetap di atas (ASC)
         $data = $base->orderBy("{$this->tableAdmin}.{$this->pkAdmin}", 'asc')->paginate($perPage);
 
         return response()->json([
@@ -145,7 +142,6 @@ class PenggunaControllerSA extends Controller
                 "{$this->tableAdmin}.updated_at",
             ]);
 
-        // ✅ tambahkan role untuk frontend (deteksi super_admin)
         if ($hasRole) {
             $q->addSelect("{$this->tableAdmin}.role");
         } else {
@@ -215,15 +211,6 @@ class PenggunaControllerSA extends Controller
     /**
      * POST /api/super-admin/pengguna
      * Insert ke tabel admin
-     *
-     * Field yang diterima:
-     * - nama_lengkap (required)
-     * - username (required, unique)
-     * - email (required, unique)
-     * - kata_sandi (nullable) => default admin123
-     * - id_instansi (required)
-     * - status (nullable) => default aktif
-     * - role (nullable) => default admin_instansi
      */
     public function store(Request $request)
     {
@@ -234,8 +221,6 @@ class PenggunaControllerSA extends Controller
         $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
         $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
         $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
-
-        // ✅ tambahan: cek kolom email_verified_at jika sudah kamu tambahkan di DB
         $hasEmailVerifiedAt = Schema::hasColumn($this->tableAdmin, 'email_verified_at');
 
         $rules = [
@@ -250,7 +235,6 @@ class PenggunaControllerSA extends Controller
         }
 
         if ($hasStatus) {
-            // status string: aktif/nonaktif
             $rules['status'] = ['nullable', 'string', Rule::in(['aktif', 'nonaktif'])];
         }
 
@@ -283,18 +267,12 @@ class PenggunaControllerSA extends Controller
             $payload['role'] = $validated['role'] ?? 'admin_instansi';
         }
 
-        // ✅ set email_verified_at = null ketika akun dibuat (agar dipaksa verifikasi)
         if ($hasEmailVerifiedAt) {
             $payload['email_verified_at'] = null;
         }
 
         $id = DB::table($this->tableAdmin)->insertGetId($payload);
 
-        // ✅ KIRIM EMAIL VERIFIKASI (tanpa mengganggu proses pembuatan akun)
-        // Syarat:
-        // - Model App\Models\Admin sudah dibuat (implements MustVerifyEmail)
-        // - Guard/provider admin sudah di-set di config/auth.php
-        // - Mail config .env sudah benar
         if ($id) {
             try {
                 $adminModel = Admin::find($id);
@@ -302,8 +280,7 @@ class PenggunaControllerSA extends Controller
                     $adminModel->sendEmailVerificationNotification();
                 }
             } catch (\Throwable $e) {
-                // opsional: bisa log error, tapi jangan gagalkan pembuatan akun
-                // \Log::error('Gagal kirim email verifikasi admin: ' . $e->getMessage());
+                // optional logging
             }
         }
 
@@ -338,7 +315,6 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
-        // ✅ proteksi: super_admin tidak boleh diedit lewat fitur ini
         if ($this->isSuperAdminRow($admin)) {
             return response()->json([
                 'message' => 'Super Admin tidak boleh diedit melalui fitur ini.',
@@ -408,13 +384,11 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
         }
 
-        // ✅ ambil dulu untuk proteksi super_admin
         $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
         if (!$admin) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
-        // ✅ proteksi: super_admin tidak boleh dihapus
         if ($this->isSuperAdminRow($admin)) {
             return response()->json(['message' => 'Super Admin tidak boleh dihapus.'], 403);
         }
@@ -448,7 +422,6 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
-        // ✅ proteksi: super_admin tidak boleh toggle status
         if ($this->isSuperAdminRow($admin)) {
             return response()->json([
                 'message' => 'Super Admin tidak boleh di-nonaktifkan/diaktifkan melalui fitur ini.',
@@ -471,9 +444,7 @@ class PenggunaControllerSA extends Controller
 
     /**
      * POST /api/super-admin/pengguna/{id}/reset-password
-     * Reset kata_sandi menjadi admin123 (tabel admin)
-     *
-     * (Tetap dipertahankan agar fungsi lama tidak hilang)
+     * Reset password menjadi password sementara acak
      */
     public function resetPassword($id)
     {
@@ -492,7 +463,13 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
-        $newPass = 'admin123';
+        if ($this->isSuperAdminRow($admin)) {
+            return response()->json([
+                'message' => 'Super Admin tidak dapat direset passwordnya melalui fitur ini.',
+            ], 403);
+        }
+
+        $newPass = $this->generateTemporaryPassword(10);
 
         DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update([
             'kata_sandi' => Hash::make($newPass),
@@ -500,8 +477,15 @@ class PenggunaControllerSA extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Password berhasil direset',
-            'data' => ['new_password' => $newPass],
+            'success' => true,
+            'message' => 'Password sementara berhasil dibuat',
+            'data' => [
+                'new_password' => $newPass,
+                'id' => $admin->{$this->pkAdmin},
+                'nama_lengkap' => $admin->nama_lengkap ?? null,
+                'username' => $admin->username ?? null,
+                'email' => $admin->email ?? null,
+            ],
         ]);
     }
 
@@ -524,8 +508,6 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Email admin tidak tersedia.'], 422);
         }
 
-        // Jika kamu sudah menambahkan broker admins di config/auth.php,
-        // lebih tepat pakai: Password::broker('admins')->sendResetLink([...])
         $status = Password::sendResetLink(['email' => $admin->email]);
 
         if ($status === Password::RESET_LINK_SENT) {
@@ -539,7 +521,22 @@ class PenggunaControllerSA extends Controller
     }
 
     /**
-     * ===== Helper untuk tabel instansi (menyesuaikan DB kamu) =====
+     * Helper generate password sementara
+     */
+    private function generateTemporaryPassword($length = 10): string
+    {
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%';
+        $password = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $password .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+
+        return $password;
+    }
+
+    /**
+     * ===== Helper untuk tabel instansi =====
      */
     private function instansiTable(): string
     {
