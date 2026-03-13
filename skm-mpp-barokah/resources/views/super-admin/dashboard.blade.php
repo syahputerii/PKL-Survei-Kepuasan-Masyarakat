@@ -37,6 +37,7 @@
                     </div>
 
                     <div id="saDashboardError" class="small text-warning mt-2"></div>
+                    <div id="saPublicSettingMessage" class="small text-info mt-2"></div>
                 </div>
 
                 {{-- FILTER PERIODE --}}
@@ -48,6 +49,43 @@
                         <option value="bulanan" {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
                         <option value="triwulan" {{ $periode === 'triwulan' ? 'selected' : '' }}>Triwulan</option>
                     </select>
+                </div>
+            </div>
+
+            {{-- PENGATURAN PUBLIK --}}
+            <div class="mt-3 p-3 rounded-4" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    <div>
+                        <div class="fw-semibold text-white">Publikasikan Filter ke Dashboard Masyarakat</div>
+                        <div class="small text-white-50">
+                            Pilih apakah periode saat ini hanya untuk Super Admin atau juga ditampilkan di dashboard masyarakat.
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="form-check form-switch text-white m-0">
+                            <input class="form-check-input" type="checkbox" id="saSyncPublic">
+                            <label class="form-check-label ms-1" for="saSyncPublic">
+                                Sinkronkan ke Dashboard Masyarakat
+                            </label>
+                        </div>
+
+                        <button id="saSavePublicSettingBtn" type="button"
+                                class="btn btn-sm btn-light rounded-pill px-3">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="small text-white-50 mt-2">
+                    Status publik:
+                    <span id="saPublicStatus" class="text-white fw-semibold">Belum dipublikasikan</span>
+                    <span class="mx-1">•</span>
+                    Periode publik:
+                    <span id="saPublicPeriode" class="text-white fw-semibold">-</span>
+                    <span class="mx-1">•</span>
+                    Terakhir dipublikasikan:
+                    <span id="saPublicPublishedAt" class="text-white fw-semibold">-</span>
                 </div>
             </div>
 
@@ -192,9 +230,121 @@ document.addEventListener('DOMContentLoaded', () => {
     const exportBtn = document.getElementById('saExportBtn');
     const exportFormat = document.getElementById('saExportFormat');
 
+    const syncPublicEl = document.getElementById('saSyncPublic');
+    const savePublicBtn = document.getElementById('saSavePublicSettingBtn');
+    const publicStatusEl = document.getElementById('saPublicStatus');
+    const publicPeriodeEl = document.getElementById('saPublicPeriode');
+    const publicPublishedAtEl = document.getElementById('saPublicPublishedAt');
+    const publicMsgEl = document.getElementById('saPublicSettingMessage');
+
     let chartInstance = null;
     let activeController = null;
     let latestRequestId = 0;
+
+    function formatDateTime(value) {
+        if (!value) return '-';
+
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return value;
+
+        return d.toLocaleString('id-ID', {
+            dateStyle: 'long',
+            timeStyle: 'short'
+        }) + ' WITA';
+    }
+
+    async function loadPublicSetting() {
+        try {
+            const res = await fetch('/api/super-admin/dashboard/public-setting', {
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const json = await res.json();
+            const d = json.data || {};
+
+            if (syncPublicEl) {
+                syncPublicEl.checked = !!d.is_public_sync;
+            }
+
+            if (publicStatusEl) {
+                publicStatusEl.textContent = d.is_public_sync ? 'Tersinkron ke masyarakat' : 'Hanya untuk Super Admin';
+            }
+
+            if (publicPeriodeEl) {
+                publicPeriodeEl.textContent = d.public_periode ?? '-';
+            }
+
+            if (publicPublishedAtEl) {
+                publicPublishedAtEl.textContent = formatDateTime(d.published_at);
+            }
+
+        } catch (error) {
+            console.error('[PUBLIC SETTING LOAD ERROR]', error);
+            if (publicMsgEl) {
+                publicMsgEl.textContent = 'Gagal memuat pengaturan publik.';
+            }
+        }
+    }
+
+    async function savePublicSetting() {
+        try {
+            if (publicMsgEl) {
+                publicMsgEl.textContent = 'Menyimpan pengaturan...';
+            }
+
+            const payload = {
+                public_periode: periodeSelect?.value || 'bulanan',
+                is_public_sync: !!syncPublicEl?.checked
+            };
+
+            const res = await fetch('/api/super-admin/dashboard/public-setting', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const json = await res.json();
+            const d = json.data || {};
+
+            if (publicStatusEl) {
+                publicStatusEl.textContent = d.is_public_sync ? 'Tersinkron ke masyarakat' : 'Hanya untuk Super Admin';
+            }
+
+            if (publicPeriodeEl) {
+                publicPeriodeEl.textContent = d.public_periode ?? '-';
+            }
+
+            if (publicPublishedAtEl) {
+                publicPublishedAtEl.textContent = formatDateTime(d.published_at);
+            }
+
+            if (publicMsgEl) {
+                publicMsgEl.textContent = json.message || 'Pengaturan berhasil disimpan.';
+            }
+
+        } catch (error) {
+            console.error('[PUBLIC SETTING SAVE ERROR]', error);
+            if (publicMsgEl) {
+                publicMsgEl.textContent = 'Gagal menyimpan pengaturan publik.';
+            }
+        }
+    }
 
     async function loadDashboard() {
         if (!periodeSelect) return;
@@ -210,7 +360,6 @@ document.addEventListener('DOMContentLoaded', () => {
             activeController = new AbortController();
 
             const url = `/api/super-admin/dashboard?periode=${encodeURIComponent(periode)}`;
-            console.log('[DASHBOARD REQUEST]', requestId, url);
 
             const res = await fetch(url, {
                 credentials: 'same-origin',
@@ -225,10 +374,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const json = await res.json();
-            console.log('[DASHBOARD RESPONSE]', requestId, json);
 
             if (requestId !== latestRequestId) {
-                console.log('[SKIPPED RESPONSE]', requestId, 'karena ada request lebih baru');
                 return;
             }
 
@@ -326,6 +473,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     loadDashboard();
+    loadPublicSetting();
 
     periodeSelect?.addEventListener('change', () => {
         const periode = periodeSelect.value;
@@ -336,6 +484,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         loadDashboard();
     });
+
+    savePublicBtn?.addEventListener('click', savePublicSetting);
 
     exportBtn?.addEventListener('click', () => {
         const periode = periodeSelect?.value || 'bulanan';

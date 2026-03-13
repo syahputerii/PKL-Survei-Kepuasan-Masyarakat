@@ -53,11 +53,6 @@ class DashboardController extends Controller
             'total_after_filter' => (clone $base)->count(),
         ]);
 
-        /*
-        =================================
-        CARDS
-        =================================
-        */
         $totalSurvei = (clone $base)->count();
 
         $totalResponden = (clone $base)
@@ -70,11 +65,6 @@ class DashboardController extends Controller
 
         $avgNilai = IkmService::hitungIKM(clone $base);
 
-        /*
-        =================================
-        GRAFIK
-        =================================
-        */
         if ($periode === 'harian') {
             $grafik = (clone $base)
                 ->selectRaw("HOUR(survei.created_at) as label, COUNT(*) as total")
@@ -99,11 +89,6 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        /*
-        =================================
-        TABLE INSTANSI
-        =================================
-        */
         $topInstansi = (clone $base)
             ->join('instansi', 'instansi.id_instansi', '=', 'survei.id_instansi')
             ->leftJoin('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
@@ -117,11 +102,6 @@ class DashboardController extends Controller
             ->orderByDesc('rata_nilai')
             ->get();
 
-        /*
-        =================================
-        RESPONSE FINAL
-        =================================
-        */
         return response()->json([
             'message' => 'OK',
             'data' => [
@@ -134,6 +114,75 @@ class DashboardController extends Controller
                 ],
                 'grafik' => $grafik,
                 'top_instansi' => $topInstansi,
+            ],
+        ]);
+    }
+
+    public function publicSetting(): JsonResponse
+    {
+        $setting = DB::table('dashboard_settings')->first();
+
+        if (!$setting) {
+            return response()->json([
+                'message' => 'OK',
+                'data' => [
+                    'public_periode' => 'bulanan',
+                    'is_public_sync' => false,
+                    'published_at' => null,
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'OK',
+            'data' => [
+                'public_periode' => $setting->public_periode,
+                'is_public_sync' => (bool) $setting->is_public_sync,
+                'published_at' => $setting->published_at,
+            ],
+        ]);
+    }
+
+    public function savePublicSetting(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'public_periode' => 'required|in:harian,bulanan,triwulan',
+            'is_public_sync' => 'required|boolean',
+        ]);
+
+        $now = now();
+        $user = auth('admin')->user();
+
+        $existing = DB::table('dashboard_settings')->first();
+
+        $data = [
+            'public_periode' => $validated['public_periode'],
+            'is_public_sync' => $validated['is_public_sync'],
+            'updated_by' => $user?->id_pengguna,
+            'updated_at' => $now,
+        ];
+
+        if ($validated['is_public_sync']) {
+            $data['published_at'] = $now;
+        } else {
+            $data['published_at'] = null;
+        }
+
+        if ($existing) {
+            DB::table('dashboard_settings')
+                ->where('id', $existing->id)
+                ->update($data);
+        } else {
+            $data['created_at'] = $now;
+            DB::table('dashboard_settings')->insert($data);
+        }
+
+        return response()->json([
+            'message' => 'Pengaturan dashboard masyarakat berhasil disimpan',
+            'data' => [
+                'public_periode' => $data['public_periode'],
+                'is_public_sync' => (bool) $data['is_public_sync'],
+                'published_at' => $data['published_at'],
             ],
         ]);
     }

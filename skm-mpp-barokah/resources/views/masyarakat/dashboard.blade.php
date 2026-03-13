@@ -50,78 +50,81 @@
             </div>
 
             <div class="mt-4">
-                {{-- ✅ tombol mulai isi survei --}}
                 <a href="{{ route('masyarakat.data-responden') }}"
                    class="btn btn-primary-main"
                    id="btnMulaiSurvei">
                     Mulai Isi Survei
                 </a>
+
                 <div class="text-hint mt-2 text-light">
                     Waktu pengisian survei sekitar 5–10 menit.
+                </div>
+
+                <div class="small text-light mt-2">
+                    Periode publik aktif:
+                    <span id="publicPeriodeLabel" class="fw-semibold">-</span>
+                    <span class="mx-1">•</span>
+                    Dipublikasikan:
+                    <span id="publicPublishedAt" class="fw-semibold">-</span>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- INFORMASI PENTING --}}
     {{-- INFORMASI LAYANAN SURVEI --}}
-<div class="card card-hero card-info mt-3">
-    <div class="card-info-header">
-        <div>
-            <div class="card-info-title">
-                Informasi Layanan Survei Kepuasan Masyarakat
-            </div>
-            <p class="card-info-subtitle mb-0">
-                Portal resmi Survei Kepuasan Masyarakat Mall Pelayanan Publik Barokah Kabupaten Banjar.
-            </p>
-        </div>
-    </div>
-
-    <div class="row gy-4 info-grid-row">
-        {{-- Kolom 1: Jam layanan --}}
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Jam Layanan Survei</span>
-                <p class="info-main mb-1">Daring 24 jam / 7 hari</p>
-                <p class="info-sub mb-0">
-                    Survei dapat diakses kapan saja melalui portal SKM, termasuk di luar jam operasional Mall Pelayanan Publik.
+    <div class="card card-hero card-info mt-3">
+        <div class="card-info-header">
+            <div>
+                <div class="card-info-title">
+                    Informasi Layanan Survei Kepuasan Masyarakat
+                </div>
+                <p class="card-info-subtitle mb-0">
+                    Portal resmi Survei Kepuasan Masyarakat Mall Pelayanan Publik Barokah Kabupaten Banjar.
                 </p>
             </div>
         </div>
 
-        {{-- Kolom 2: Kontak resmi --}}
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Kontak Resmi</span>
-                <p class="info-main mb-1">+62 511 4721000</p>
-                <p class="info-sub mb-0">
-                    Layanan informasi dan bantuan pengisian survei pada hari dan jam kerja.
-                    Email: dpmptspkab.banjar@gmail.com.
-                </p>
+        <div class="row gy-4 info-grid-row">
+            <div class="col-md-4">
+                <div class="info-item">
+                    <span class="info-label">Jam Layanan Survei</span>
+                    <p class="info-main mb-1">Daring 24 jam / 7 hari</p>
+                    <p class="info-sub mb-0">
+                        Survei dapat diakses kapan saja melalui portal SKM, termasuk di luar jam operasional Mall Pelayanan Publik.
+                    </p>
+                </div>
             </div>
-        </div>
 
-        {{-- Kolom 3: Lokasi & penanggung jawab --}}
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Lokasi Mall Pelayanan Publik</span>
-                <p class="info-main mb-1">
-                    Jl. Jend. Ahmad Yani KM.40 No.6A, Cindai Alus, Kec. Martapura, Kabupaten Banjar.
-                </p>
-                <p class="info-sub mb-0">
-                    Pengelola: Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kabupaten Banjar (DPMPTSP).
-                </p>
+            <div class="col-md-4">
+                <div class="info-item">
+                    <span class="info-label">Kontak Resmi</span>
+                    <p class="info-main mb-1">+62 511 4721000</p>
+                    <p class="info-sub mb-0">
+                        Layanan informasi dan bantuan pengisian survei pada hari dan jam kerja.
+                        Email: dpmptspkab.banjar@gmail.com.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-item">
+                    <span class="info-label">Lokasi Mall Pelayanan Publik</span>
+                    <p class="info-main mb-1">
+                        Jl. Jend. Ahmad Yani KM.40 No.6A, Cindai Alus, Kec. Martapura, Kabupaten Banjar.
+                    </p>
+                    <p class="info-sub mb-0">
+                        Pengelola: Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kabupaten Banjar (DPMPTSP).
+                    </p>
+                </div>
             </div>
         </div>
     </div>
-</div>
 @endsection
 
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
 
-    // tombol mulai survei
     const btn = document.getElementById('btnMulaiSurvei');
     if (btn) {
         btn.addEventListener('click', function () {
@@ -129,24 +132,41 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // ambil data dashboard dari API
+    function formatDateOnly(value) {
+        if (!value) return '-';
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+
+        return date.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        });
+    }
+
     try {
         const res = await fetch('/api/dashboard', {
-            credentials: 'same-origin'
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
         });
-        const data = await res.json();
 
-        document.getElementById('ikmValue').innerText = data.ikm ?? '-';
-        document.getElementById('ikmSmall').innerText = data.ikm ?? '-';
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const meta = data.meta || {};
+
+        document.getElementById('ikmValue').innerText = Number(data.ikm ?? 0).toFixed(2);
+        document.getElementById('ikmSmall').innerText = Number(data.ikm ?? 0).toFixed(2);
         document.getElementById('totalResponden').innerText = data.total_responden ?? '-';
 
-        if (data.last_update) {
-            const date = new Date(data.last_update);
-            document.getElementById('lastUpdate').innerText =
-                date.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-        } else {
-            document.getElementById('lastUpdate').innerText = '-';
-        }
+        document.getElementById('lastUpdate').innerText = formatDateOnly(data.last_update);
+        document.getElementById('publicPeriodeLabel').innerText = meta.periode_aktif ?? '-';
+        document.getElementById('publicPublishedAt').innerText = formatDateOnly(meta.published_at);
 
     } catch (err) {
         console.error('Gagal memuat data dashboard:', err);
