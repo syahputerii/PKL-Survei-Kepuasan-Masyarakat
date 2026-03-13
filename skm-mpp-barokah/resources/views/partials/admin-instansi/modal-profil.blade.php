@@ -4,6 +4,7 @@
     $API_PROFIL_PASS = '/api/admin-instansi/profil/password';
 @endphp
 
+{{-- MODAL PROFIL ADMIN INSTANSI --}}
 <div class="modal fade" id="modalProfilAdminInstansi" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content border-0 rounded-4">
@@ -27,6 +28,7 @@
             <label class="form-label fw-semibold">Nama</label>
             <input type="text" id="profil_nama" class="form-control form-control-modern" readonly>
           </div>
+
           <div class="col-md-6">
             <label class="form-label fw-semibold">Username</label>
             <input type="text" id="profil_username" class="form-control form-control-modern" readonly>
@@ -34,12 +36,10 @@
 
           <div class="col-12">
             <label class="form-label fw-semibold">Email</label>
-            {{-- ✅ Email: bisa diubah jika belum verifikasi (akan di-set via JS) --}}
             <input type="email" id="profil_email" class="form-control form-control-modern">
             <small class="text-muted d-block mt-1" id="emailHint"></small>
           </div>
 
-          {{-- Instansi readonly --}}
           <div class="col-12">
             <label class="form-label fw-semibold">Instansi</label>
             <input type="text" id="profil_instansi" class="form-control form-control-modern" readonly>
@@ -116,6 +116,39 @@
   </div>
 </div>
 
+{{-- MODAL SUKSES GANTI PASSWORD --}}
+<div class="modal fade" id="modalSuksesGantiPassword" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm modal-sukses-password">
+    <div class="modal-content border-0">
+      <div class="modal-body text-center modal-sukses-password-body">
+
+        <div class="modal-sukses-password-icon-wrap">
+          <div class="modal-sukses-password-icon">
+            <i class="bi bi-check-lg"></i>
+          </div>
+        </div>
+
+        <h4 class="modal-sukses-password-title">PASSWORD BERHASIL DIUBAH!</h4>
+
+        <p class="modal-sukses-password-text mb-2">
+          Password akun Anda berhasil diperbarui.
+        </p>
+
+        <p class="modal-sukses-password-subtext">
+          Silakan klik tombol di bawah ini untuk menutup pemberitahuan.
+        </p>
+
+        <button type="button"
+                class="btn btn-primary-main modal-sukses-password-btn"
+                data-bs-dismiss="modal">
+          Tutup
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -124,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var API_PROFIL_PASS = "{{ $API_PROFIL_PASS }}";
 
   var modalEl = document.getElementById('modalProfilAdminInstansi');
-  if (!modalEl) return; // kalau modal tidak ada di halaman, stop
+  if (!modalEl) return;
 
   var alertEl = document.getElementById('profilAlert');
   var btnSimpan = document.getElementById('btnSimpanPassword');
@@ -136,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var emailHint = document.getElementById('emailHint');
 
   var formPass = document.getElementById('formGantiPassword');
+  var modalSuksesEl = document.getElementById('modalSuksesGantiPassword');
 
   function csrfToken(){
     var meta = document.querySelector('meta[name="csrf-token"]');
@@ -144,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showAlert(type, message){
     if (!alertEl) return;
-    alertEl.classList.remove('d-none','alert-success','alert-danger','alert-warning','alert-info');
+    alertEl.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning', 'alert-info');
     alertEl.classList.add('alert-' + (type || 'info'));
     alertEl.textContent = message || '';
   }
@@ -176,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (inpInstansi) inpInstansi.value = '';
     if (emailHint) emailHint.textContent = '';
 
-    try{
+    try {
       var res = await fetch(API_PROFIL_SHOW, {
         method: 'GET',
         credentials: 'same-origin',
@@ -185,19 +219,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var json = await res.json().catch(function(){ return {}; });
 
-      if(!res.ok){
+      if (!res.ok) {
         throw new Error(json.message || ('Gagal memuat profil (' + res.status + ').'));
       }
 
       var data = json.data || {};
 
-      // isi field
       if (inpNama) inpNama.value = pick(data.nama_lengkap, pick(data.name, '-'));
       if (inpUsername) inpUsername.value = pick(data.username, '-');
       if (inpEmail) inpEmail.value = pick(data.email, '-');
       if (inpInstansi) inpInstansi.value = pick(data.nama_instansi, '-');
 
-      // ✅ kunci email jika sudah verifikasi, kalau belum boleh edit email
       var verifiedAt = data.email_verified_at || null;
       if (verifiedAt) {
         if (inpEmail) inpEmail.readOnly = true;
@@ -205,13 +237,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (inpEmail) inpEmail.readOnly = false;
       }
 
-    }catch(err){
+    } catch(err) {
       console.error(err);
       showAlert('danger', err.message || 'Terjadi kesalahan saat memuat profil.');
     }
   }
 
-  // ketika modal dibuka: load profil
   modalEl.addEventListener('show.bs.modal', function () {
     if (formPass) formPass.reset();
     hideAlert();
@@ -219,22 +250,21 @@ document.addEventListener('DOMContentLoaded', function () {
     loadProfil();
   });
 
-  // Toggle show/hide password
   document.querySelectorAll('[data-toggle-pass]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var sel = btn.getAttribute('data-toggle-pass');
       var inp = document.querySelector(sel);
-      if(!inp) return;
+      if (!inp) return;
 
       inp.type = (inp.type === 'password') ? 'text' : 'password';
+
       var icon = btn.querySelector('i');
-      if(icon){
+      if (icon) {
         icon.className = (inp.type === 'password') ? 'bi bi-eye' : 'bi bi-eye-slash';
       }
     });
   });
 
-  // submit ganti password (+ kirim email bila belum verified)
   if (formPass) {
     formPass.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -243,21 +273,21 @@ document.addEventListener('DOMContentLoaded', function () {
       var newPass = (document.getElementById('new_password') || {}).value || '';
       var newPassConf = (document.getElementById('new_password_confirmation') || {}).value || '';
 
-      if(newPass.length < 6){
+      if (newPass.length < 6) {
         showAlert('warning', 'Password baru minimal 6 karakter.');
         return;
       }
-      if(newPass !== newPassConf){
+
+      if (newPass !== newPassConf) {
         showAlert('warning', 'Konfirmasi password baru tidak sama.');
         return;
       }
 
-      try{
+      try {
         setLoading(true);
 
         var fd = new FormData(formPass);
 
-        // ✅ kalau email bisa diubah (belum verified), ikut kirim ke backend
         if (inpEmail && !inpEmail.readOnly) {
           fd.append('email', inpEmail.value || '');
         }
@@ -274,8 +304,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var json = await res.json().catch(function(){ return {}; });
 
-        if(!res.ok){
-          if(json.errors){
+        if (!res.ok) {
+          if (json.errors) {
             var firstKey = Object.keys(json.errors)[0];
             var firstMsg = json.errors[firstKey] && json.errors[firstKey][0];
             throw new Error(firstMsg || json.message || 'Gagal menyimpan password.');
@@ -283,16 +313,25 @@ document.addEventListener('DOMContentLoaded', function () {
           throw new Error(json.message || 'Gagal menyimpan password.');
         }
 
-        showAlert('success', json.message || 'Password berhasil diperbarui.');
         formPass.reset();
-
-        // setelah update, refresh profil (biar hint email/readonly ikut update kalau backend mengubah)
         loadProfil();
 
-      }catch(err){
+        var modalProfilInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalProfilInstance) {
+          modalProfilInstance.hide();
+        }
+
+        setTimeout(function () {
+          if (modalSuksesEl) {
+            var modalSukses = new bootstrap.Modal(modalSuksesEl);
+            modalSukses.show();
+          }
+        }, 250);
+
+      } catch(err) {
         console.error(err);
         showAlert('danger', err.message || 'Terjadi kesalahan saat menyimpan password.');
-      }finally{
+      } finally {
         setLoading(false);
       }
     });

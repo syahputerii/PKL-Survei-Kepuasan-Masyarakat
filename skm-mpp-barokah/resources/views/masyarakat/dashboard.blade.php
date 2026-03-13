@@ -31,20 +31,22 @@
             <div class="row g-3 ikm-stats-row">
                 <div class="col-md-4">
                     <div class="info-bar h-100 d-flex flex-column justify-content-center">
-                        <div class="text-muted small mb-1">Skor IKM</div>
-                        <div class="fw-semibold" id="ikmSmall">-</div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="info-bar h-100 d-flex flex-column justify-content-center">
                         <div class="text-muted small mb-1">Total Responden</div>
                         <div class="fw-semibold" id="totalResponden">-</div>
                     </div>
                 </div>
+
                 <div class="col-md-4">
                     <div class="info-bar h-100 d-flex flex-column justify-content-center">
-                        <div class="text-muted small mb-1">Update Terakhir</div>
-                        <div class="fw-semibold" id="lastUpdate">-</div>
+                        <div class="text-muted small mb-1">Periode Aktif</div>
+                        <div class="fw-semibold text-capitalize" id="publicPeriodeLabel">-</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-bar h-100 d-flex flex-column justify-content-center">
+                        <div class="text-muted small mb-1">Dipublikasikan</div>
+                        <div class="fw-semibold" id="publicPublishedAt">-</div>
                     </div>
                 </div>
             </div>
@@ -58,14 +60,6 @@
 
                 <div class="text-hint mt-2 text-light">
                     Waktu pengisian survei sekitar 5–10 menit.
-                </div>
-
-                <div class="small text-light mt-2">
-                    Periode publik aktif:
-                    <span id="publicPeriodeLabel" class="fw-semibold">-</span>
-                    <span class="mx-1">•</span>
-                    Dipublikasikan:
-                    <span id="publicPublishedAt" class="fw-semibold">-</span>
                 </div>
             </div>
         </div>
@@ -161,10 +155,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         const meta = data.meta || {};
 
         document.getElementById('ikmValue').innerText = Number(data.ikm ?? 0).toFixed(2);
-        document.getElementById('ikmSmall').innerText = Number(data.ikm ?? 0).toFixed(2);
         document.getElementById('totalResponden').innerText = data.total_responden ?? '-';
-
-        document.getElementById('lastUpdate').innerText = formatDateOnly(data.last_update);
         document.getElementById('publicPeriodeLabel').innerText = meta.periode_aktif ?? '-';
         document.getElementById('publicPublishedAt').innerText = formatDateOnly(meta.published_at);
 
