@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Services\IkmService;
 
 class DashboardControllerIns extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $user = Auth::user();
 
@@ -22,16 +23,46 @@ class DashboardControllerIns extends Controller
         }
 
         $idInstansi = $user->id_instansi;
+        $periode = $request->query('periode', 'bulanan');
+
+        if (!in_array($periode, ['harian', 'bulanan', 'triwulan'])) {
+            $periode = 'bulanan';
+        }
+
+        /*
+        =========================
+        FILTER RANGE TANGGAL
+        =========================
+        */
+        switch ($periode) {
+            case 'harian':
+                $start = Carbon::today()->startOfDay();
+                $end   = Carbon::today()->endOfDay();
+                break;
+
+            case 'triwulan':
+                $start = Carbon::now()->startOfQuarter();
+                $end   = Carbon::now()->endOfQuarter();
+                break;
+
+            case 'bulanan':
+            default:
+                $start = Carbon::now()->startOfMonth();
+                $end   = Carbon::now()->endOfMonth();
+                $periode = 'bulanan';
+                break;
+        }
 
         /*
         =========================
         TOTAL SURVEI DIKIRIM
+        Tetap dari penerima_survei
         =========================
-        Tetap dari tabel penerima_survei
         */
         $totalSent = DB::table('penerima_survei')
             ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
             ->where('layanan.id_instansi', $idInstansi)
+            ->whereBetween('penerima_survei.created_at', [$start, $end])
             ->count();
 
         $sentDelta = DB::table('penerima_survei')
@@ -47,7 +78,8 @@ class DashboardControllerIns extends Controller
         */
         $baseSurvei = DB::table('survei')
             ->where('survei.id_instansi', $idInstansi)
-            ->where('survei.status_submit', 1);
+            ->where('survei.status_submit', 1)
+            ->whereBetween('survei.created_at', [$start, $end]);
 
         /*
         =========================
@@ -56,15 +88,16 @@ class DashboardControllerIns extends Controller
         */
         $totalResponses = (clone $baseSurvei)->count();
 
-        $responsesDelta = (clone $baseSurvei)
+        $responsesDelta = DB::table('survei')
+            ->where('survei.id_instansi', $idInstansi)
+            ->where('survei.status_submit', 1)
             ->where('survei.created_at', '>=', now()->subWeek())
             ->count();
 
         /*
         =========================
-        RATA-RATA IKM (0–100)
+        RATA-RATA IKM
         =========================
-        Samakan dengan Super Admin / Masyarakat
         */
         $avgIkm = IkmService::hitungIKM(clone $baseSurvei);
 
@@ -74,45 +107,68 @@ class DashboardControllerIns extends Controller
         =========================
         */
         $notification = null;
-
         if ($avgIkm > 0 && $avgIkm < 65) {
             $notification = '⚠ Nilai IKM rendah. Perlu evaluasi layanan.';
         }
 
         /*
         =========================
-        CHART 5 BULAN TERAKHIR
+        CHART
         =========================
-        Gunakan jawaban.nilai_bintang * 20
-        agar konsisten dengan dashboard lain
         */
         $labels = [];
         $values = [];
 
-        for ($i = 4; $i >= 0; $i--) {
-            $date = Carbon::now()->subMonths($i);
+        if ($periode === 'harian') {
+            for ($i = 0; $i < 24; $i++) {
+                $hourBase = DB::table('survei')
+                    ->where('survei.id_instansi', $idInstansi)
+                    ->where('survei.status_submit', 1)
+                    ->whereDate('survei.created_at', Carbon::today()->toDateString())
+                    ->whereRaw('HOUR(survei.created_at) = ?', [$i]);
 
-            $monthlyBase = DB::table('survei')
-                ->where('survei.id_instansi', $idInstansi)
-                ->where('survei.status_submit', 1)
-                ->whereMonth('survei.created_at', $date->month)
-                ->whereYear('survei.created_at', $date->year);
+                $labels[] = sprintf('%02d:00', $i);
+                $values[] = IkmService::hitungIKM(clone $hourBase);
+            }
+        } elseif ($periode === 'triwulan') {
+            for ($i = 2; $i >= 0; $i--) {
+                $date = Carbon::now()->subMonths($i);
 
-            $monthlyIkm = IkmService::hitungIKM(clone $monthlyBase);
+                $monthlyBase = DB::table('survei')
+                    ->where('survei.id_instansi', $idInstansi)
+                    ->where('survei.status_submit', 1)
+                    ->whereMonth('survei.created_at', $date->month)
+                    ->whereYear('survei.created_at', $date->year);
 
-            $labels[] = $date->format('M');
-            $values[] = round($monthlyIkm, 2);
+                $labels[] = $date->format('M');
+                $values[] = round(IkmService::hitungIKM(clone $monthlyBase), 2);
+            }
+        } else {
+            $daysInMonth = Carbon::now()->daysInMonth;
+
+            for ($day = 1; $day <= $daysInMonth; $day++) {
+                $dailyBase = DB::table('survei')
+                    ->where('survei.id_instansi', $idInstansi)
+                    ->where('survei.status_submit', 1)
+                    ->whereDay('survei.created_at', $day)
+                    ->whereMonth('survei.created_at', Carbon::now()->month)
+                    ->whereYear('survei.created_at', Carbon::now()->year);
+
+                $labels[] = (string) $day;
+                $values[] = round(IkmService::hitungIKM(clone $dailyBase), 2);
+            }
         }
 
         return response()->json([
-            'totalSent'      => $totalSent,
-            'sentDelta'      => $sentDelta,
-            'totalResponses' => $totalResponses,
-            'responsesDelta' => $responsesDelta,
-            'avgIkm'         => $avgIkm,
-            'notification'   => $notification,
-            'chartLabels'    => $labels,
-            'chartValues'    => $values,
+            'periode'         => $periode,
+            'totalSent'       => $totalSent,
+            'sentDelta'       => $sentDelta,
+            'totalResponses'  => $totalResponses,
+            'responsesDelta'  => $responsesDelta,
+            'avgIkm'          => $avgIkm,
+            'notification'    => $notification,
+            'chartLabels'     => $labels,
+            'chartValues'     => $values,
         ]);
     }
 }
