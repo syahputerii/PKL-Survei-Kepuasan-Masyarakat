@@ -1,10 +1,12 @@
 import "./bootstrap";
 
-/* ⭐ FIX UTAMA */
+/* Bootstrap global */
 import * as bootstrap from "bootstrap";
 window.bootstrap = bootstrap;
 
+/* Chart global */
 import Chart from "chart.js/auto";
+window.Chart = Chart;
 
 /* =========================================================
    HELPERS
@@ -12,6 +14,7 @@ import Chart from "chart.js/auto";
 function safeParseJSON(elId) {
     const el = document.getElementById(elId);
     if (!el) return null;
+
     try {
         return JSON.parse(el.textContent || "{}");
     } catch {
@@ -20,7 +23,8 @@ function safeParseJSON(elId) {
 }
 
 /* =========================================================
-   (A) CHARTS
+   (A) CHART HELPERS
+   Dipakai hanya jika ada elemen terkait di halaman
    ========================================================= */
 function initBarChart(canvasId, dataId, title = "") {
     const canvas = document.getElementById(canvasId);
@@ -43,8 +47,12 @@ function initBarChart(canvasId, dataId, title = "") {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } },
+            plugins: {
+                legend: { display: false },
+            },
+            scales: {
+                y: { beginAtZero: true },
+            },
         },
     });
 }
@@ -60,17 +68,24 @@ function initDoughnutChart(canvasId, dataId) {
         type: "doughnut",
         data: {
             labels: data.labels || [],
-            datasets: [{ data: data.values || [] }],
+            datasets: [
+                {
+                    data: data.values || [],
+                },
+            ],
         },
         options: {
             responsive: true,
-            plugins: { legend: { position: "bottom" } },
+            plugins: {
+                legend: { position: "bottom" },
+            },
         },
     });
 }
 
 /* =========================================================
    (B) SIDEBAR TOGGLE
+   Global layout helper
    ========================================================= */
 function initSidebarToggle() {
     const wrapper = document.querySelector(".sa-wrapper");
@@ -98,9 +113,11 @@ function initSidebarToggle() {
 
     const toggle = () => {
         if (isMobile()) {
-            wrapper.classList.contains("sidebar-open")
-                ? closeMobile()
-                : openMobile();
+            if (wrapper.classList.contains("sidebar-open")) {
+                closeMobile();
+            } else {
+                openMobile();
+            }
         } else {
             toggleDesktop();
         }
@@ -123,165 +140,12 @@ function initSidebarToggle() {
 }
 
 /* =========================================================
-   (G) SUPER ADMIN DASHBOARD (API)
+   (C) OPTIONAL AUTO CHART INIT
+   Aman: hanya jalan jika elemen ada
    ========================================================= */
-
-let superAdminChartInstance = null;
-
-/* =========================================================
-   FETCH SUPER ADMIN DASHBOARD
-   ========================================================= */
-async function fetchSuperAdminDashboard(periode = "bulanan") {
-    const res = await fetch(
-        `/api/super-admin/dashboard?periode=${encodeURIComponent(periode)}`,
-        {
-            credentials: "include",
-            headers: { Accept: "application/json" },
-        },
-    );
-
-    const contentType = res.headers.get("content-type") || "";
-    const text = await res.text();
-
-    if (res.status === 401) {
-        throw new Error(
-            "401 Unauthenticated (belum login / session tidak terbaca)",
-        );
-    }
-
-    if (res.status === 403) {
-        throw new Error("403 Forbidden (bukan super_admin)");
-    }
-
-    if (!contentType.includes("application/json")) {
-        const head = (text || "").slice(0, 80).replace(/\s+/g, " ").trim();
-        throw new Error(
-            `Response bukan JSON. Kemungkinan route masih mengarah ke halaman web/redirect. Awal response: ${head}`,
-        );
-    }
-
-    let json = {};
-    try {
-        json = JSON.parse(text || "{}");
-    } catch {
-        const head = (text || "").slice(0, 200).replace(/\s+/g, " ").trim();
-        throw new Error(`JSON tidak valid dari server. Awal response: ${head}`);
-    }
-}
-
-/* =========================================================
-   RENDER FUNCTIONS
-   ========================================================= */
-function setText(id, value, fallback = "-") {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = value ?? fallback;
-}
-
-function formatNumber(n) {
-    return new Intl.NumberFormat("id-ID").format(Number(n ?? 0));
-}
-
-function renderSuperAdminCards(data) {
-    const cards = data?.cards || {};
-    setText("saTotalSurvei", formatNumber(cards.total_survei));
-    setText("saTotalResponden", formatNumber(cards.total_responden));
-    setText(
-        "saSkorIKM",
-        Number(cards.rata_rata_nilai ?? 0).toLocaleString("id-ID", {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1,
-        }),
-    );
-    setText("saPeriodeAktif", (data?.periode || "bulanan").toUpperCase());
-}
-
-function renderSuperAdminInstansiTable(data) {
-    const rows = data?.top_instansi || [];
-    const tbody = document.getElementById("saTableInstansiBody");
-    if (!tbody) return;
-
-    tbody.innerHTML = "";
-
-    if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data.</td></tr>`;
-        return;
-    }
-
-    rows.forEach((r, i) => {
-        tbody.insertAdjacentHTML(
-            "beforeend",
-            `<tr>
-                <td>${i + 1}</td>
-                <td class="fw-semibold">${r.nama_instansi}</td>
-                <td>${r.rata_nilai.toFixed(1)}</td>
-                <td>-</td>
-                <td><span class="badge rounded-pill text-bg-success">Aktif</span></td>
-                <td><button class="btn btn-sm btn-outline-primary">Lihat</button></td>
-            </tr>`,
-        );
-    });
-}
-
-function renderSuperAdminChart(data) {
-    const grafik = data?.grafik || [];
-    const canvas = document.getElementById("saChartInstansi");
-    if (!canvas) return;
-
-    if (superAdminChartInstance) {
-        superAdminChartInstance.destroy();
-    }
-
-    superAdminChartInstance = new Chart(canvas, {
-        type: "bar",
-        data: {
-            labels: grafik.map((i) => i.label),
-            datasets: [
-                {
-                    label: "Total Survei",
-                    data: grafik.map((i) => i.total),
-                },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } },
-        },
-    });
-}
-
-async function initSuperAdminDashboard() {
-    const marker = document.getElementById("saDashboardMarker");
-    if (!marker) return;
-
-    const periodeSelect = document.getElementById("saPeriodeSelect");
-    const periodeAwal = periodeSelect?.value || "bulanan";
-
-    try {
-        const data = await fetchSuperAdminDashboard(periodeAwal);
-        renderSuperAdminCards(data);
-        renderSuperAdminChart(data);
-        renderSuperAdminInstansiTable(data);
-        setText("saDashboardError", "", "");
-    } catch (err) {
-        console.error(err);
-        setText("saDashboardError", err.message, "");
-    }
-
-    periodeSelect?.addEventListener("change", async () => {
-        try {
-            const data = await fetchSuperAdminDashboard(periodeSelect.value);
-            renderSuperAdminCards(data);
-            renderSuperAdminChart(data);
-            renderSuperAdminInstansiTable(data);
-            setText("saDashboardError", "", "");
-        } catch (err) {
-            console.error(err);
-            setText("saDashboardError", err.message, "");
-        }
-    });
+function initAutoCharts() {
+    initBarChart("barChart", "barChartData", "Nilai");
+    initDoughnutChart("doughnutChart", "doughnutChartData");
 }
 
 /* =========================================================
@@ -289,5 +153,5 @@ async function initSuperAdminDashboard() {
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
     initSidebarToggle();
-    initSuperAdminDashboard();
+    initAutoCharts();
 });
