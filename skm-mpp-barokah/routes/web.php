@@ -325,10 +325,15 @@ Route::prefix('api/admin-instansi')
 
         Route::middleware('verified')->group(function () {
             Route::get('/dashboard', [DashboardControllerIns::class, 'index']);
+
+            Route::get('/laporan/summary', [ApiLaporanIns::class, 'summary']);
+            Route::get('/laporan/chart-by-service', [ApiLaporanIns::class, 'chartByService']);
+            Route::get('/laporan/satisfaction-distribution', [ApiLaporanIns::class, 'satisfactionDistribution']);
+            Route::get('/laporan/respondents', [ApiLaporanIns::class, 'respondents']);
+            Route::get('/laporan/respondents/{id}', [ApiLaporanIns::class, 'respondentDetail']);
             Route::get('/laporan/export', [ApiLaporanIns::class, 'export']);
         });
     });
-
 /*
 |--------------------------------------------------------------------------
 | Debug

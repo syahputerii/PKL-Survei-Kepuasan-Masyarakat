@@ -2375,3 +2375,191 @@ main .container {
         font-size: 0.88rem;
     }
 }
+/* =========================
+   LAPORAN ADMIN INSTANSI
+   ========================= */
+
+.respondent-row {
+    transition: all 0.18s ease;
+}
+
+.respondent-row:hover {
+    background: #f8fbff;
+}
+
+.btn-lihat-jawaban {
+    border: 1px solid #2563eb;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.btn-lihat-jawaban:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(37, 99, 235, 0.24);
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+}
+
+.btn-lihat-jawaban:active {
+    transform: translateY(0);
+}
+
+.btn-lihat-jawaban i {
+    font-size: 14px;
+}
+
+.modal-modern .modal-content {
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+}
+
+.modal-modern .modal-header {
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    border-bottom: 1px solid #e5e7eb;
+    padding: 20px 24px;
+}
+
+.modal-modern .modal-title {
+    color: #0f172a;
+}
+
+.modal-modern .wf-subtitle {
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.detail-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #fff;
+    padding: 16px 18px;
+    height: 100%;
+}
+
+.detail-card-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+.detail-item {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.detail-item strong {
+    min-width: 115px;
+    color: #0f172a;
+}
+
+.feedback-box {
+    border: 1px solid #dbeafe;
+    background: #f8fbff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    min-height: 72px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.section-subtitle {
+    font-weight: 700;
+    font-size: 16px;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.nilai-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+}
+
+.nilai-1 {
+    background: #ef4444;
+}
+
+.nilai-2 {
+    background: #f59e0b;
+}
+
+.nilai-3 {
+    background: #3b82f6;
+}
+
+.nilai-4,
+.nilai-5 {
+    background: #10b981;
+}
+
+.table-detail thead th {
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 700;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.table-detail tbody tr:hover {
+    background: #fafcff;
+}
+
+.modal-modern .modal-footer {
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 24px 20px;
+}
+
+.btn-close-soft {
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 10px 14px;
+    background: #fff;
+    color: #334155;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.btn-close-soft:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+.btn-close-soft {
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #475569, #334155);
+    color: #fff;
+    font-weight: 700;
+    width: 100%;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 18px rgba(51, 65, 85, 0.22);
+}
+
+.btn-close-soft:hover {
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border-color: #1e293b;
+    color: #fff;
+}

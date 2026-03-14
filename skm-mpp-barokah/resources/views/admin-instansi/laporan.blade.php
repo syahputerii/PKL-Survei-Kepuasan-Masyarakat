@@ -6,75 +6,100 @@
 <div class="admin-laporan">
   <div class="row g-3">
 
-    {{-- BUAT LAPORAN --}}
     <div class="col-12">
       <div class="skm-card p-4 wf-soft">
         <div class="wf-title mb-2">Buat Laporan</div>
 
-        <form id="formBuatLaporan" method="GET" action="{{ route('admin-instansi.laporan') }}" class="row g-3 align-items-end">
+        <form id="formFilterLaporan" class="row g-3 align-items-end">
           <div class="col-12 col-md-3">
             <label class="form-label fw-semibold">Tanggal Mulai</label>
-            <input type="date" class="form-control" name="start_date" value="{{ request('start_date') }}">
+            <input
+              type="date"
+              class="form-control"
+              name="start_date"
+              id="startDate"
+              value="{{ request('start_date') }}"
+            >
           </div>
 
           <div class="col-12 col-md-3">
             <label class="form-label fw-semibold">Tanggal Akhir</label>
-            <input type="date" class="form-control" name="end_date" value="{{ request('end_date') }}">
+            <input
+              type="date"
+              class="form-control"
+              name="end_date"
+              id="endDate"
+              value="{{ request('end_date') }}"
+            >
           </div>
 
-          <div class="col-12 col-md-3">
+          <div class="col-12 col-md-2">
             <label class="form-label fw-semibold">Format File</label>
             <select class="form-select" name="format" id="selectFormat">
-              <option value="pdf" @selected(request('format')==='pdf')>PDF</option>
-              <option value="xlsx" @selected(request('format')==='xlsx')>XLSX</option>
-              <option value="csv" @selected(request('format')==='csv')>CSV</option>
+              <option value="pdf">PDF</option>
+              <option value="xlsx">XLSX</option>
+              <option value="xls">XLS</option>
             </select>
           </div>
 
-          <div class="col-12 col-md-3">
-            <button class="btn btn-secondary w-100" type="submit">
-              <i class="bi bi-download me-1"></i> Buat Laporan
-            </button>
+          <div class="col-12 col-md-4">
+            <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+              <button
+                class="btn btn-primary btn-sm px-3"
+                type="submit"
+                id="btnTerapkanFilter">
+                <i class="bi bi-funnel me-1"></i> Terapkan
+              </button>
+
+              <button
+                class="btn btn-outline-secondary btn-sm px-3"
+                type="button"
+                id="btnResetFilter">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+              </button>
+
+              <button
+                class="btn btn-secondary btn-sm px-3"
+                type="button"
+                id="btnExport">
+                <i class="bi bi-download me-1"></i> Buat Laporan
+              </button>
+            </div>
           </div>
         </form>
       </div>
     </div>
 
-    {{-- KPI --}}
     <div class="col-12 col-lg-4">
       <div class="skm-card p-4 h-100 wf-kpi">
         <div class="kpi-label">Total Responden</div>
-        <div class="kpi-value">{{ $kpi['total_respondents'] ?? 0 }}</div>
-        <div class="kpi-foot">Periode: {{ $kpi['period'] ?? 'Semua periode' }}</div>
+        <div class="kpi-value" id="kpiTotalRespondents">0</div>
+        <div class="kpi-foot" id="kpiPeriod">Periode: Semua periode</div>
       </div>
     </div>
 
     <div class="col-12 col-lg-4">
       <div class="skm-card p-4 h-100 wf-kpi">
         <div class="kpi-label">Rata-rata Nilai IKM</div>
-        <div class="kpi-value">{{ number_format($kpi['avg_ikm'] ?? 0, 2) }}</div>
-        <div class="kpi-foot">Kategori: {{ $kpi['category'] ?? 'Belum ada data' }}</div>
+        <div class="kpi-value" id="kpiAvgIkm">0.00</div>
+        <div class="kpi-foot" id="kpiCategory">Kategori: Belum ada data</div>
       </div>
     </div>
 
     <div class="col-12 col-lg-4">
       <div class="skm-card p-4 h-100 wf-kpi">
         <div class="kpi-label">Tingkat Respon</div>
-        <div class="kpi-value">{{ number_format($kpi['response_rate'] ?? 0, 1) }}%</div>
-        <div class="kpi-foot">Dari {{ $kpi['sent_count'] ?? 0 }} survei dikirim</div>
+        <div class="kpi-value" id="kpiResponseRate">0.0%</div>
+        <div class="kpi-foot" id="kpiSentCount">Dari 0 survei dikirim</div>
       </div>
     </div>
 
-    {{-- CHARTS --}}
     <div class="col-12 col-lg-7">
       <div class="skm-card p-4 h-100 wf-soft">
         <div class="fw-bold mb-2">Kinerja per Jenis Layanan</div>
         <div style="height: 320px;">
           <canvas id="chartService"></canvas>
         </div>
-        <script type="application/json" id="serviceData">
-          {!! json_encode($chartService ?? ['labels'=>[], 'values'=>[]], JSON_UNESCAPED_UNICODE) !!}
-        </script>
       </div>
     </div>
 
@@ -84,29 +109,31 @@
         <div style="height: 320px;">
           <canvas id="chartSatisfaction"></canvas>
         </div>
-        <script type="application/json" id="satisfactionData">
-          {!! json_encode($chartSatisfaction ?? ['labels'=>[], 'values'=>[]], JSON_UNESCAPED_UNICODE) !!}
-        </script>
       </div>
     </div>
 
-    {{-- DETAIL RESPONDEN --}}
     <div class="col-12">
       <div class="skm-card p-4 wf-soft">
         <div class="fw-bold mb-3">Detail Karakteristik Responden</div>
 
-        <div class="wf-table-toolbar">
-          <div class="left-tools">
-            <span class="wf-pill"><i class="bi bi-funnel me-1"></i> Filter</span>
-            <span class="wf-pill"><i class="bi bi-calendar3 me-1"></i> {{ $kpi['period'] ?? 'Semua periode' }}</span>
+        <div class="wf-table-toolbar d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+          <div class="left-tools d-flex gap-2 flex-wrap">
+            <span class="wf-pill">
+              <i class="bi bi-funnel me-1"></i> Filter
+            </span>
+            <span class="wf-pill" id="tablePeriodPill">
+              <i class="bi bi-calendar3 me-1"></i> Semua periode
+            </span>
           </div>
 
-          <div class="right-tools">
-            <input type="text"
-                   class="form-control form-control-sm"
-                   id="respondentSearch"
-                   placeholder="Cari nama/alamat/layanan..."
-                   style="min-width:260px;">
+          <div class="right-tools d-flex gap-2 align-items-center flex-wrap">
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              id="respondentSearch"
+              placeholder="Cari nama/alamat/layanan..."
+              style="min-width:260px;"
+            >
             <span class="wf-pill">10 / Halaman</span>
           </div>
         </div>
@@ -122,53 +149,29 @@
                 <th>Pendidikan</th>
                 <th>Alamat</th>
                 <th>Layanan</th>
+                <th>Nilai IKM</th>
                 <th class="col-aksi">Aksi</th>
               </tr>
             </thead>
-            <tbody>
-              @forelse ($respondents ?? [] as $r)
-                <tr>
-                  <td class="fw-semibold">{{ $r['name'] ?? '-' }}</td>
-                  <td>{{ $r['age'] ?? '-' }}</td>
-                  <td>{{ $r['gender'] ?? '-' }}</td>
-                  <td>{{ $r['job'] ?? '-' }}</td>
-                  <td>{{ $r['education'] ?? '-' }}</td>
-                  <td>{{ $r['address'] ?? '-' }}</td>
-                  <td>{{ $r['service'] ?? '-' }}</td>
-                  <td class="col-aksi">
-                    <button type="button"
-                            class="btn btn-sm btn-outline-secondary btn-lihat-jawaban"
-                            data-bs-toggle="modal"
-                            data-bs-target="#modalJawaban"
-                            data-responden='@json($r)'>
-                      <i class="bi bi-eye"></i>
-                      <span>Lihat Jawaban</span>
-                    </button>
-                  </td>
-                </tr>
-              @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">Tidak ada data.</td></tr>
-              @endforelse
+            <tbody id="respondentTableBody">
+              <tr>
+                <td colspan="9" class="text-center text-muted py-4">Memuat data...</td>
+              </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="d-flex justify-content-end gap-1 mt-2">
-          <button class="btn btn-sm btn-outline-secondary" type="button" disabled>1</button>
-          <button class="btn btn-sm btn-outline-secondary" type="button" disabled>2</button>
-          <button class="btn btn-sm btn-outline-secondary" type="button" disabled>3</button>
-          <span class="wf-pill">...</span>
-          <span class="wf-pill">10</span>
-          <span class="wf-pill">Halaman</span>
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+          <div class="text-muted small" id="paginationInfo">Menampilkan 0 data</div>
+          <div class="d-flex gap-1" id="paginationContainer"></div>
         </div>
       </div>
     </div>
 
   </div>
 
-  {{-- MODAL --}}
   @push('modals')
-  <div class="modal fade wf-modal" id="modalJawaban" tabindex="-1" aria-hidden="true">
+  <div class="modal fade modal-modern" id="modalJawaban" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -180,25 +183,59 @@
         </div>
 
         <div class="modal-body">
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-6">
+              <div class="detail-card">
+                <div class="detail-card-title">Biodata Responden</div>
+                <div class="detail-item"><strong>Nama</strong><span id="bioNama">-</span></div>
+                <div class="detail-item"><strong>Usia</strong><span id="bioUsia">-</span></div>
+                <div class="detail-item"><strong>Jenis Kelamin</strong><span id="bioGender">-</span></div>
+                <div class="detail-item"><strong>Pekerjaan</strong><span id="bioPekerjaan">-</span></div>
+                <div class="detail-item"><strong>Pendidikan</strong><span id="bioPendidikan">-</span></div>
+                <div class="detail-item mb-0"><strong>Alamat</strong><span id="bioAlamat">-</span></div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+              <div class="detail-card">
+                <div class="detail-card-title">Informasi Survei</div>
+                <div class="detail-item"><strong>Layanan</strong><span id="surveyLayanan">-</span></div>
+                <div class="detail-item"><strong>Tanggal Isi</strong><span id="surveyTanggal">-</span></div>
+
+                <div class="mt-3">
+                  <div class="fw-semibold mb-2">Kritik</div>
+                  <div id="kritikText" class="feedback-box">-</div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="fw-semibold mb-2">Saran</div>
+                  <div id="saranText" class="feedback-box">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-subtitle">Detail Nilai per Pertanyaan</div>
           <div class="table-responsive">
-            <table class="table align-middle">
-              <thead class="table-light">
+            <table class="table align-middle table-detail">
+              <thead>
                 <tr>
                   <th style="width:70px;">No</th>
                   <th>Pertanyaan</th>
-                  <th style="width:120px;">Nilai</th>
-                  <th>Umpan Balik</th>
+                  <th style="width:140px;">Nilai</th>
                 </tr>
               </thead>
               <tbody id="jawabanBody">
-                <tr><td colspan="4" class="text-center text-muted py-4">Pilih responden.</td></tr>
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4">Pilih responden.</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button class="btn btn-outline-secondary w-100" data-bs-dismiss="modal" type="button">Tutup</button>
+          <button class="btn-close-soft" data-bs-dismiss="modal" type="button">Tutup</button>
         </div>
       </div>
     </div>
@@ -208,119 +245,392 @@
   @push('scripts')
   <script>
     document.addEventListener('DOMContentLoaded', function () {
+      const formFilter = document.getElementById('formFilterLaporan');
+      const btnExport = document.getElementById('btnExport');
+      const btnResetFilter = document.getElementById('btnResetFilter');
+      const startDateInput = document.getElementById('startDate');
+      const endDateInput = document.getElementById('endDate');
+      const selectFormat = document.getElementById('selectFormat');
+      const searchInput = document.getElementById('respondentSearch');
 
-      // ===== TAMBAHAN: Redirect export ke API =====
-      // Tetap pakai halaman laporan yang lama, tapi submit diarahkan ke:
-      // /api/admin-instansi/laporan/export?format=pdf|xls|xlsx&start_date=...&end_date=...
-      const form = document.getElementById('formBuatLaporan');
-      if (form) {
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
+      const kpiTotalRespondents = document.getElementById('kpiTotalRespondents');
+      const kpiAvgIkm = document.getElementById('kpiAvgIkm');
+      const kpiPeriod = document.getElementById('kpiPeriod');
+      const kpiCategory = document.getElementById('kpiCategory');
+      const kpiResponseRate = document.getElementById('kpiResponseRate');
+      const kpiSentCount = document.getElementById('kpiSentCount');
+      const tablePeriodPill = document.getElementById('tablePeriodPill');
 
-          const params = new URLSearchParams(new FormData(form));
+      const respondentTableBody = document.getElementById('respondentTableBody');
+      const paginationContainer = document.getElementById('paginationContainer');
+      const paginationInfo = document.getElementById('paginationInfo');
 
-          // kompatibilitas: kalau user pilih "csv", kita mapping ke "xls"
-          // (karena controller validate: pdf|xls|xlsx)
-          const fmt = (params.get('format') || 'pdf').toLowerCase();
-          if (fmt === 'csv') params.set('format', 'xls');
+      const modalEl = document.getElementById('modalJawaban');
+      const jawabanMeta = document.getElementById('jawabanMeta');
+      const jawabanBody = document.getElementById('jawabanBody');
 
-          const url = `/api/admin-instansi/laporan/export?${params.toString()}`;
-          window.open(url, '_blank'); // download di tab baru
+      const bioNama = document.getElementById('bioNama');
+      const bioUsia = document.getElementById('bioUsia');
+      const bioGender = document.getElementById('bioGender');
+      const bioPekerjaan = document.getElementById('bioPekerjaan');
+      const bioPendidikan = document.getElementById('bioPendidikan');
+      const bioAlamat = document.getElementById('bioAlamat');
+
+      const surveyLayanan = document.getElementById('surveyLayanan');
+      const surveyTanggal = document.getElementById('surveyTanggal');
+      const kritikText = document.getElementById('kritikText');
+      const saranText = document.getElementById('saranText');
+
+      let serviceChart = null;
+      let satisfactionChart = null;
+      let searchTimer = null;
+
+      function getParams(page = 1) {
+        const formData = new FormData(formFilter);
+        const params = new URLSearchParams();
+
+        const startDate = formData.get('start_date');
+        const endDate = formData.get('end_date');
+        const search = (searchInput.value || '').trim();
+
+        if (startDate) params.set('start_date', startDate);
+        if (endDate) params.set('end_date', endDate);
+        if (search) params.set('search', search);
+        params.set('page', page);
+
+        return params;
+      }
+
+      async function fetchJson(url) {
+        const response = await fetch(url, {
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          },
+          credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+          throw new Error('Gagal mengambil data');
+        }
+
+        return await response.json();
+      }
+
+      function formatDateTime(value) {
+        if (!value) return '-';
+        const date = new Date(value);
+        if (isNaN(date.getTime())) return value;
+        return date.toLocaleString('id-ID');
+      }
+
+      function renderKpi(data) {
+        kpiTotalRespondents.textContent = data.total_respondents ?? 0;
+        kpiAvgIkm.textContent = Number(data.avg_ikm ?? 0).toFixed(2);
+        kpiPeriod.textContent = 'Periode: ' + (data.period ?? 'Semua periode');
+        kpiCategory.textContent = 'Kategori: ' + (data.category ?? 'Belum ada data');
+        kpiResponseRate.textContent = Number(data.response_rate ?? 0).toFixed(1) + '%';
+        kpiSentCount.textContent = 'Dari ' + (data.sent_count ?? 0) + ' survei dikirim';
+        tablePeriodPill.innerHTML = '<i class="bi bi-calendar3 me-1"></i> ' + (data.period ?? 'Semua periode');
+      }
+
+      function renderServiceChart(data) {
+        const ctx = document.getElementById('chartService');
+        if (!ctx || !window.Chart) return;
+
+        if (serviceChart) serviceChart.destroy();
+
+        serviceChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: data.labels || [],
+            datasets: [{
+              label: 'Nilai',
+              data: data.values || []
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100
+              }
+            }
+          }
         });
       }
 
-      // ===== Modal Jawaban =====
-      const modalEl = document.getElementById('modalJawaban');
-      const metaEl  = document.getElementById('jawabanMeta');
-      const bodyEl  = document.getElementById('jawabanBody');
+      function renderSatisfactionChart(data) {
+        const ctx = document.getElementById('chartSatisfaction');
+        if (!ctx || !window.Chart) return;
 
-      if (modalEl) {
-        modalEl.addEventListener('show.bs.modal', function (event) {
-          const btn = event.relatedTarget;
-          if (!btn) return;
+        if (satisfactionChart) satisfactionChart.destroy();
 
-          let data = {};
-          try {
-            data = JSON.parse(btn.getAttribute('data-responden') || '{}');
-          } catch (e) {
-            data = {};
+        satisfactionChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: data.labels || [],
+            datasets: [{
+              data: data.values || []
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false
           }
+        });
+      }
 
-          const filledAt = data.filled_at ? ` • Diisi: ${data.filled_at}` : '';
-          metaEl.textContent = `${data.name || '-'} • ${data.service || '-'}${filledAt}`;
+      function renderRespondents(data) {
+        const rows = Array.isArray(data.data) ? data.data : [];
 
-          const answers = Array.isArray(data.answers) ? data.answers : [];
+        if (!rows.length) {
+          respondentTableBody.innerHTML = `
+            <tr>
+              <td colspan="9" class="text-center text-muted py-4">Tidak ada data.</td>
+            </tr>
+          `;
+        } else {
+          respondentTableBody.innerHTML = rows.map(row => `
+            <tr class="respondent-row">
+              <td class="fw-semibold">${row.nama ?? '-'}</td>
+              <td>${row.usia ?? '-'}</td>
+              <td>${row.jenis_kelamin ?? '-'}</td>
+              <td>${row.pekerjaan ?? '-'}</td>
+              <td>${row.pendidikan ?? '-'}</td>
+              <td>${row.alamat ?? '-'}</td>
+              <td>${row.nama_layanan ?? '-'}</td>
+              <td>${row.nilai_ikm ?? '0.00'}</td>
+              <td class="col-aksi">
+                <button
+                  type="button"
+                  class="btn-lihat-jawaban"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalJawaban"
+                  data-id="${row.id_survei}"
+                  title="Klik untuk melihat detail jawaban responden">
+                  <i class="bi bi-eye-fill"></i>
+                  <span>Lihat Jawaban</span>
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        const from = data.from ?? 0;
+        const to = data.to ?? 0;
+        const total = data.total ?? 0;
+        paginationInfo.textContent = `Menampilkan ${from}-${to} dari ${total} data`;
+
+        renderPagination(data);
+      }
+
+      function renderPagination(data) {
+        const current = data.current_page ?? 1;
+        const last = data.last_page ?? 1;
+
+        if (last <= 1) {
+          paginationContainer.innerHTML = '';
+          return;
+        }
+
+        let html = '';
+
+        html += `
+          <button class="btn btn-sm btn-outline-secondary" type="button" ${current <= 1 ? 'disabled' : ''} data-page="${current - 1}">
+            Prev
+          </button>
+        `;
+
+        for (let i = 1; i <= last; i++) {
+          if (i === 1 || i === last || (i >= current - 1 && i <= current + 1)) {
+            html += `
+              <button class="btn btn-sm ${i === current ? 'btn-primary' : 'btn-outline-secondary'}" type="button" data-page="${i}">
+                ${i}
+              </button>
+            `;
+          } else if (i === current - 2 || i === current + 2) {
+            html += `<span class="wf-pill">...</span>`;
+          }
+        }
+
+        paginationContainer.innerHTML = html;
+
+        paginationContainer.querySelectorAll('button[data-page]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const page = parseInt(this.getAttribute('data-page'), 10);
+            if (page) loadAll(page);
+          });
+        });
+      }
+
+      async function loadSummary(page = 1) {
+        const params = getParams(page);
+        const data = await fetchJson(`/api/admin-instansi/laporan/summary?${params.toString()}`);
+        renderKpi(data);
+      }
+
+      async function loadChartService(page = 1) {
+        const params = getParams(page);
+        const data = await fetchJson(`/api/admin-instansi/laporan/chart-by-service?${params.toString()}`);
+        renderServiceChart(data);
+      }
+
+      async function loadSatisfaction(page = 1) {
+        const params = getParams(page);
+        const data = await fetchJson(`/api/admin-instansi/laporan/satisfaction-distribution?${params.toString()}`);
+        renderSatisfactionChart(data);
+      }
+
+      async function loadRespondents(page = 1) {
+        const params = getParams(page);
+        const data = await fetchJson(`/api/admin-instansi/laporan/respondents?${params.toString()}`);
+        renderRespondents(data);
+      }
+
+      async function loadAll(page = 1) {
+        respondentTableBody.innerHTML = `
+          <tr>
+            <td colspan="9" class="text-center text-muted py-4">Memuat data...</td>
+          </tr>
+        `;
+
+        try {
+          await Promise.all([
+            loadSummary(page),
+            loadChartService(page),
+            loadSatisfaction(page),
+            loadRespondents(page),
+          ]);
+        } catch (error) {
+          respondentTableBody.innerHTML = `
+            <tr>
+              <td colspan="9" class="text-center text-danger py-4">Gagal memuat data.</td>
+            </tr>
+          `;
+          console.error(error);
+        }
+      }
+
+      formFilter?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        loadAll(1);
+      });
+
+      btnResetFilter?.addEventListener('click', function () {
+        if (startDateInput) startDateInput.value = '';
+        if (endDateInput) endDateInput.value = '';
+        if (searchInput) searchInput.value = '';
+        if (selectFormat) selectFormat.value = 'pdf';
+        loadAll(1);
+      });
+
+      searchInput?.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadAll(1), 400);
+      });
+
+      btnExport?.addEventListener('click', function () {
+        const formData = new FormData(formFilter);
+        const params = new URLSearchParams();
+
+        const startDate = formData.get('start_date');
+        const endDate = formData.get('end_date');
+        const format = formData.get('format') || 'pdf';
+
+        if (startDate) params.set('start_date', startDate);
+        if (endDate) params.set('end_date', endDate);
+        params.set('format', format);
+
+        window.open(`/api/admin-instansi/laporan/export?${params.toString()}`, '_blank');
+      });
+
+      modalEl?.addEventListener('show.bs.modal', async function (event) {
+        const btn = event.relatedTarget;
+        if (!btn) return;
+
+        const id = btn.getAttribute('data-id');
+        if (!id) return;
+
+        jawabanMeta.textContent = 'Memuat detail...';
+
+        bioNama.textContent = '-';
+        bioUsia.textContent = '-';
+        bioGender.textContent = '-';
+        bioPekerjaan.textContent = '-';
+        bioPendidikan.textContent = '-';
+        bioAlamat.textContent = '-';
+
+        surveyLayanan.textContent = '-';
+        surveyTanggal.textContent = '-';
+        kritikText.textContent = '-';
+        saranText.textContent = '-';
+
+        jawabanBody.innerHTML = `
+          <tr>
+            <td colspan="3" class="text-center text-muted py-4">Memuat data...</td>
+          </tr>
+        `;
+
+        try {
+          const data = await fetchJson(`/api/admin-instansi/laporan/respondents/${id}`);
+          const survey = data.data?.survey ?? {};
+          const answers = Array.isArray(data.data?.answers) ? data.data.answers : [];
+
+          jawabanMeta.textContent = `${survey.nama ?? '-'} • ${survey.nama_layanan ?? '-'} • ${formatDateTime(survey.created_at)}`;
+
+          bioNama.textContent = survey.nama ?? '-';
+          bioUsia.textContent = survey.usia ?? '-';
+          bioGender.textContent = survey.jenis_kelamin ?? '-';
+          bioPekerjaan.textContent = survey.pekerjaan ?? '-';
+          bioPendidikan.textContent = survey.pendidikan ?? '-';
+          bioAlamat.textContent = survey.alamat ?? '-';
+
+          surveyLayanan.textContent = survey.nama_layanan ?? '-';
+          surveyTanggal.textContent = formatDateTime(survey.created_at);
+          kritikText.textContent = survey.kritik ?? '-';
+          saranText.textContent = survey.saran ?? '-';
+
           if (!answers.length) {
-            bodyEl.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada jawaban.</td></tr>`;
+            jawabanBody.innerHTML = `
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">Tidak ada jawaban.</td>
+              </tr>
+            `;
             return;
           }
 
-          bodyEl.innerHTML = answers.map((a, idx) => `
+          jawabanBody.innerHTML = answers.map((item, index) => {
+            const nilai = Number(item.nilai_bintang ?? 0);
+            const badgeClass = `nilai-${nilai}`;
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td class="fw-semibold">${item.pertanyaan ?? '-'}</td>
+                <td>
+                  <span class="nilai-badge ${badgeClass}">
+                    ${item.nilai_bintang ?? '-'}
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } catch (error) {
+          jawabanMeta.textContent = 'Gagal memuat detail';
+          jawabanBody.innerHTML = `
             <tr>
-              <td>${idx + 1}</td>
-              <td class="fw-semibold">${a.q ?? '-'}</td>
-              <td>${a.value ?? '-'}</td>
-              <td>${a.feedback ?? '-'}</td>
+              <td colspan="3" class="text-center text-danger py-4">Gagal memuat detail jawaban.</td>
             </tr>
-          `).join('');
-        });
-      }
-
-      // ===== Search client-side =====
-      const searchInput = document.getElementById('respondentSearch');
-      const table = document.getElementById('respondentTable');
-      if (searchInput && table) {
-        searchInput.addEventListener('input', function () {
-          const q = (this.value || '').toLowerCase().trim();
-          const rows = table.querySelectorAll('tbody tr');
-          rows.forEach(tr => {
-            const text = tr.innerText.toLowerCase();
-            tr.style.display = text.includes(q) ? '' : 'none';
-          });
-        });
-      }
-
-      // ===== Chart.js =====
-      function safeParseJson(id){
-        try { return JSON.parse(document.getElementById(id).textContent || '{}'); }
-        catch(e){ return {}; }
-      }
-
-      const serviceData = safeParseJson('serviceData');
-      const satData     = safeParseJson('satisfactionData');
-
-      if (window.Chart) {
-        const ctx1 = document.getElementById('chartService');
-        if (ctx1) {
-          new Chart(ctx1, {
-            type: 'bar',
-            data: {
-              labels: serviceData.labels || [],
-              datasets: [{ label: 'Nilai', data: serviceData.values || [] }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              scales: { y: { beginAtZero: true, max: 100 } }
-            }
-          });
+          `;
+          console.error(error);
         }
+      });
 
-        const ctx2 = document.getElementById('chartSatisfaction');
-        if (ctx2) {
-          new Chart(ctx2, {
-            type: 'doughnut',
-            data: {
-              labels: satData.labels || [],
-              datasets: [{ data: satData.values || [] }]
-            },
-            options: { responsive: true, maintainAspectRatio: false }
-          });
-        }
-      }
+      loadAll(1);
     });
   </script>
   @endpush
-
 </div>
 @endsection

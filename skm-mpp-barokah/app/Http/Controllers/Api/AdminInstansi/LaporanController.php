@@ -4,64 +4,471 @@ namespace App\Http\Controllers\Api\AdminInstansi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
-// PDF
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
-
-// EXCEL
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanExport;
 
 class LaporanController extends Controller
 {
+    protected function getAdminInstansi()
+    {
+        return Auth::guard('admin_instansi')->user();
+    }
+
+    protected function getDateRange(Request $request): array
+    {
+        $request->validate([
+            'start_date' => ['nullable', 'date'],
+            'end_date'   => ['nullable', 'date'],
+        ]);
+
+        return [
+            $request->query('start_date'),
+            $request->query('end_date'),
+        ];
+    }
+
+    protected function applyDateFilter($query, string $column, ?string $start, ?string $end)
+    {
+        if ($start && $end) {
+            $query->whereBetween($column, [
+                $start . ' 00:00:00',
+                $end . ' 23:59:59',
+            ]);
+        } elseif ($start) {
+            $query->where($column, '>=', $start . ' 00:00:00');
+        } elseif ($end) {
+            $query->where($column, '<=', $end . ' 23:59:59');
+        }
+
+        return $query;
+    }
+
+    protected function getIkmCategory(float $avgIkm): string
+    {
+        if ($avgIkm >= 88.31) {
+            return 'Sangat Baik';
+        }
+
+        if ($avgIkm >= 76.61) {
+            return 'Baik';
+        }
+
+        if ($avgIkm >= 65.00) {
+            return 'Kurang Baik';
+        }
+
+        if ($avgIkm > 0) {
+            return 'Tidak Baik';
+        }
+
+        return 'Belum ada data';
+    }
+
+    protected function getPeriodLabel(?string $start, ?string $end): string
+    {
+        if ($start && $end) {
+            return $start . ' s/d ' . $end;
+        }
+
+        if ($start) {
+            return 'Mulai ' . $start;
+        }
+
+        if ($end) {
+            return 'Sampai ' . $end;
+        }
+
+        return 'Semua periode';
+    }
+
+    protected function baseSurveyQuery(int $idInstansi, ?string $start, ?string $end)
+    {
+        $query = DB::table('survei')
+            ->where('survei.id_instansi', $idInstansi)
+            ->where('survei.status_submit', 1);
+
+        $this->applyDateFilter($query, 'survei.created_at', $start, $end);
+
+        return $query;
+    }
+
+    protected function getSummaryData(int $idInstansi, ?string $start, ?string $end): array
+    {
+        $baseSurvei = $this->baseSurveyQuery($idInstansi, $start, $end);
+
+        $totalRespondents = (clone $baseSurvei)
+            ->distinct()
+            ->count('survei.id_responden');
+
+        $avgBintang = (clone $baseSurvei)
+            ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+            ->avg('jawaban.nilai_bintang');
+
+        $avgIkm = $avgBintang ? round($avgBintang * 20, 2) : 0;
+
+        $sentCountQuery = DB::table('penerima_survei')
+            ->join('layanan', 'layanan.id_layanan', '=', 'penerima_survei.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi);
+
+        $this->applyDateFilter($sentCountQuery, 'penerima_survei.created_at', $start, $end);
+
+        $sentCount = $sentCountQuery->count();
+
+        $responseRate = $sentCount > 0
+            ? round(($totalRespondents / $sentCount) * 100, 1)
+            : 0;
+
+        return [
+            'message' => 'OK',
+            'total_respondents' => $totalRespondents,
+            'avg_ikm' => $avgIkm,
+            'period' => $this->getPeriodLabel($start, $end),
+            'category' => $this->getIkmCategory($avgIkm),
+            'response_rate' => $responseRate,
+            'sent_count' => $sentCount,
+        ];
+    }
+
+    protected function buildRespondentQuery(int $idInstansi, ?string $start, ?string $end, ?string $search = null)
+    {
+        $query = DB::table('survei')
+            ->join('responden', 'responden.id_responden', '=', 'survei.id_responden')
+            ->leftJoin('layanan', 'layanan.id_layanan', '=', 'survei.id_layanan')
+            ->leftJoin('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+            ->where('survei.id_instansi', $idInstansi)
+            ->where('survei.status_submit', 1);
+
+        $this->applyDateFilter($query, 'survei.created_at', $start, $end);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('responden.nama_lengkap', 'like', "%{$search}%")
+                    ->orWhere('responden.alamat', 'like', "%{$search}%")
+                    ->orWhere('layanan.nama_layanan', 'like', "%{$search}%");
+            });
+        }
+
+        return $query
+            ->selectRaw('
+                survei.id_survei,
+                MAX(survei.created_at) as created_at,
+                MAX(responden.nama_lengkap) as nama,
+                MAX(responden.usia) as usia,
+                MAX(responden.jenis_kelamin) as jenis_kelamin,
+                MAX(responden.pekerjaan) as pekerjaan,
+                MAX(responden.pendidikan_terakhir) as pendidikan,
+                MAX(responden.alamat) as alamat,
+                MAX(layanan.nama_layanan) as nama_layanan,
+                ROUND(COALESCE(AVG(jawaban.nilai_bintang), 0) * 20, 2) as nilai_ikm
+            ')
+            ->groupBy('survei.id_survei');
+    }
+
+    protected function getRespondentRows(int $idInstansi, ?string $start, ?string $end, ?string $search = null)
+    {
+        return $this->buildRespondentQuery($idInstansi, $start, $end, $search)
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function ($row) {
+                return [
+                    'id_survei'      => $row->id_survei,
+                    'created_at'     => $row->created_at,
+                    'nama'           => $row->nama,
+                    'usia'           => $row->usia,
+                    'jenis_kelamin'  => $row->jenis_kelamin,
+                    'pekerjaan'      => $row->pekerjaan,
+                    'pendidikan'     => $row->pendidikan,
+                    'alamat'         => $row->alamat,
+                    'nama_layanan'   => $row->nama_layanan,
+                    'nilai_ikm'      => number_format((float) ($row->nilai_ikm ?? 0), 2, '.', ''),
+                ];
+            })
+            ->toArray();
+    }
+
     public function summary(Request $request)
     {
-        $start = $request->query('start_date');
-        $end   = $request->query('end_date');
+        $admin = $this->getAdminInstansi();
+
+        if (!$admin || !$admin->id_instansi) {
+            return response()->json([
+                'message' => 'Instansi admin tidak ditemukan.',
+            ], 403);
+        }
+
+        [$start, $end] = $this->getDateRange($request);
+
+        return response()->json(
+            $this->getSummaryData($admin->id_instansi, $start, $end)
+        );
+    }
+
+    public function chartByService(Request $request)
+    {
+        $admin = $this->getAdminInstansi();
+
+        if (!$admin || !$admin->id_instansi) {
+            return response()->json([
+                'message' => 'Instansi admin tidak ditemukan.',
+            ], 403);
+        }
+
+        [$start, $end] = $this->getDateRange($request);
+
+        $rows = DB::table('survei')
+            ->join('layanan', 'layanan.id_layanan', '=', 'survei.id_layanan')
+            ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+            ->where('survei.id_instansi', $admin->id_instansi)
+            ->where('survei.status_submit', 1);
+
+        $this->applyDateFilter($rows, 'survei.created_at', $start, $end);
+
+        $rows = $rows
+            ->selectRaw('layanan.nama_layanan, ROUND(AVG(jawaban.nilai_bintang) * 20, 2) as nilai')
+            ->groupBy('layanan.nama_layanan')
+            ->orderByDesc('nilai')
+            ->get();
 
         return response()->json([
-            'total_respondents' => 0,
-            'avg_ikm' => 0,
-            'period' => ($start && $end) ? "$start s/d $end" : 'Semua periode',
-            'category' => 'Belum ada data',
-            'response_rate' => 0,
-            'sent_count' => 0,
+            'message' => 'OK',
+            'labels' => $rows->pluck('nama_layanan'),
+            'values' => $rows->pluck('nilai'),
         ]);
+    }
+
+    public function satisfactionDistribution(Request $request)
+    {
+        $admin = $this->getAdminInstansi();
+
+        if (!$admin || !$admin->id_instansi) {
+            return response()->json([
+                'message' => 'Instansi admin tidak ditemukan.',
+            ], 403);
+        }
+
+        [$start, $end] = $this->getDateRange($request);
+
+        $rows = DB::table('survei')
+            ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+            ->where('survei.id_instansi', $admin->id_instansi)
+            ->where('survei.status_submit', 1);
+
+        $this->applyDateFilter($rows, 'survei.created_at', $start, $end);
+
+        $rows = $rows
+            ->select('jawaban.nilai_bintang', DB::raw('COUNT(*) as total'))
+            ->groupBy('jawaban.nilai_bintang')
+            ->pluck('total', 'jawaban.nilai_bintang');
+
+        $map = [
+            4 => 'Sangat Puas',
+            3 => 'Puas',
+            2 => 'Cukup',
+            1 => 'Kurang Puas',
+        ];
+
+        $labels = [];
+        $values = [];
+
+        foreach ($map as $nilai => $label) {
+            $labels[] = $label;
+            $values[] = (int) ($rows[$nilai] ?? 0);
+        }
+
+        return response()->json([
+            'message' => 'OK',
+            'labels' => $labels,
+            'values' => $values,
+        ]);
+    }
+
+    public function respondents(Request $request)
+    {
+        try {
+            $admin = $this->getAdminInstansi();
+
+            if (!$admin || !$admin->id_instansi) {
+                return response()->json([
+                    'message' => 'Instansi admin tidak ditemukan.',
+                ], 403);
+            }
+
+            [$start, $end] = $this->getDateRange($request);
+            $search = $request->query('search');
+
+            $rows = $this->buildRespondentQuery($admin->id_instansi, $start, $end, $search)
+                ->orderByDesc('created_at')
+                ->paginate(10);
+
+            $rows->getCollection()->transform(function ($row) {
+                $row->nilai_ikm = number_format((float) ($row->nilai_ikm ?? 0), 2, '.', '');
+                return $row;
+            });
+
+            return response()->json($rows);
+        } catch (\Throwable $e) {
+            \Log::error('Laporan respondents error', [
+                'message' => $e->getMessage(),
+                'line'    => $e->getLine(),
+                'file'    => $e->getFile(),
+            ]);
+
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat memuat data responden.',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function respondentDetail(Request $request, $id)
+    {
+        try {
+            $admin = $this->getAdminInstansi();
+
+            if (!$admin || !$admin->id_instansi) {
+                return response()->json([
+                    'message' => 'Instansi admin tidak ditemukan.',
+                ], 403);
+            }
+
+            $survey = DB::table('survei')
+                ->join('responden', 'responden.id_responden', '=', 'survei.id_responden')
+                ->leftJoin('layanan', 'layanan.id_layanan', '=', 'survei.id_layanan')
+                ->where('survei.id_instansi', $admin->id_instansi)
+                ->where('survei.id_survei', $id)
+                ->select([
+                    'survei.id_survei',
+                    'survei.created_at',
+                    'survei.id_responden',
+                    'survei.kritik',
+                    'survei.saran',
+                    'responden.nama_lengkap as nama',
+                    'responden.usia',
+                    'responden.jenis_kelamin',
+                    'responden.pekerjaan',
+                    'responden.pendidikan_terakhir as pendidikan',
+                    'responden.alamat',
+                    'layanan.nama_layanan',
+                ])
+                ->first();
+
+            if (!$survey) {
+                return response()->json([
+                    'message' => 'Data survei tidak ditemukan.',
+                ], 404);
+            }
+
+            $answers = DB::table('jawaban')
+                ->leftJoin('pertanyaan', 'pertanyaan.id_pertanyaan', '=', 'jawaban.id_pertanyaan')
+                ->where('jawaban.id_survei', $id)
+                ->select([
+                    'jawaban.id_jawaban',
+                    'jawaban.nilai_bintang',
+                    'pertanyaan.teks_pertanyaan as pertanyaan',
+                ])
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'id_jawaban'    => $item->id_jawaban,
+                        'nilai_bintang' => $item->nilai_bintang,
+                        'pertanyaan'    => $item->pertanyaan,
+                        'jawaban_teks'  => null,
+                    ];
+                })
+                ->values();
+
+            return response()->json([
+                'message' => 'OK',
+                'data' => [
+                    'survey' => [
+                        'id_survei'      => $survey->id_survei,
+                        'created_at'     => $survey->created_at,
+                        'id_responden'   => $survey->id_responden,
+                        'kritik'         => $survey->kritik,
+                        'saran'          => $survey->saran,
+                        'kritik_saran'   => trim(($survey->kritik ?? '') . ' | ' . ($survey->saran ?? '')) ?: '-',
+                        'nama'           => $survey->nama,
+                        'usia'           => $survey->usia,
+                        'jenis_kelamin'  => $survey->jenis_kelamin,
+                        'pekerjaan'      => $survey->pekerjaan,
+                        'pendidikan'     => $survey->pendidikan,
+                        'alamat'         => $survey->alamat,
+                        'nama_layanan'   => $survey->nama_layanan,
+                    ],
+                    'answers' => $answers,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('Laporan respondentDetail error', [
+                'message' => $e->getMessage(),
+                'line'    => $e->getLine(),
+                'file'    => $e->getFile(),
+                'id'      => $id,
+            ]);
+
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat memuat detail jawaban.',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function export(Request $request)
     {
         $request->validate([
-            'format' => ['required', 'in:pdf,xls,xlsx'],
+            'format'     => ['required', 'in:pdf,xls,xlsx'],
+            'start_date' => ['nullable', 'date'],
+            'end_date'   => ['nullable', 'date'],
         ]);
 
+        $admin = $this->getAdminInstansi();
+
+        if (!$admin || !$admin->id_instansi) {
+            abort(403, 'Instansi admin tidak ditemukan.');
+        }
+
+        [$start, $end] = $this->getDateRange($request);
         $format = $request->query('format');
 
-        // DATA DUMMY (nanti ganti query DB)
-        $items = [
-            ['nama' => 'Budi', 'nilai' => 88, 'tanggal' => now()->toDateString()],
-            ['nama' => 'Siti', 'nilai' => 92, 'tanggal' => now()->toDateString()],
-        ];
+        $kpi = $this->getSummaryData($admin->id_instansi, $start, $end);
+        $respondents = $this->getRespondentRows($admin->id_instansi, $start, $end);
 
         $data = [
-            'judul'   => 'Laporan Survei Kepuasan Masyarakat',
-            'periode' => 'Semua Periode',
-            'items'   => $items,
+            'judul'        => 'Laporan Survei Kepuasan Masyarakat',
+            'instansi'     => $admin->nama_instansi ?? ($admin->instansi ?? 'Instansi'),
+            'periode'      => $this->getPeriodLabel($start, $end),
+            'dicetak_pada' => now()->format('d-m-Y H:i'),
+            'kpi'          => $kpi,
+            'respondents'  => $respondents,
         ];
 
         $filename = 'laporan_' . now()->format('Ymd_His');
 
-        // ===== PDF =====
         if ($format === 'pdf') {
-            return Pdf::loadView(
-                'admin-instansi.laporan',
-                $data
-            )->download($filename . '.pdf');
+            return Pdf::loadView('admin-instansi.laporan-pdf', $data)
+                ->setPaper('a4', 'landscape')
+                ->download($filename . '.pdf');
         }
 
-        // ===== EXCEL =====
+        $exportRows = collect($respondents)->map(function ($row, $index) {
+            return [
+                'No'            => $index + 1,
+                'Nama'          => $row['nama'] ?? '-',
+                'Usia'          => $row['usia'] ?? '-',
+                'Jenis Kelamin' => $row['jenis_kelamin'] ?? '-',
+                'Pekerjaan'     => $row['pekerjaan'] ?? '-',
+                'Pendidikan'    => $row['pendidikan'] ?? '-',
+                'Alamat'        => $row['alamat'] ?? '-',
+                'Layanan'       => $row['nama_layanan'] ?? '-',
+                'Nilai IKM'     => $row['nilai_ikm'] ?? '0.00',
+            ];
+        })->toArray();
+
         return Excel::download(
-            new LaporanExport($items),
+            new LaporanExport($exportRows),
             $filename . '.' . $format
         );
     }

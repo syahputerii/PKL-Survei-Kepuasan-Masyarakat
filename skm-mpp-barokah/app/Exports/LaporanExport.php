@@ -8,26 +8,46 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
 class LaporanExport implements FromArray, WithHeadings, ShouldAutoSize
 {
-    protected array $items;
+    protected array $rows;
 
-    public function __construct(array $items)
+    public function __construct(array $rows)
     {
-        $this->items = $items;
+        $this->rows = $rows;
     }
 
     public function headings(): array
     {
-        return ['Nama', 'Nilai', 'Tanggal'];
+        if (empty($this->rows)) {
+            return [
+                'No',
+                'Nama',
+                'Usia',
+                'Jenis Kelamin',
+                'Pekerjaan',
+                'Pendidikan',
+                'Alamat',
+                'Layanan',
+                'Nilai IKM',
+            ];
+        }
+
+        return array_keys($this->rows[0]);
     }
 
     public function array(): array
     {
         return array_map(function ($row) {
             return [
-                $row['nama'] ?? '-',
-                $row['nilai'] ?? 0,
-                $row['tanggal'] ?? '-',
+                $row['No'] ?? '',
+                $row['Nama'] ?? '-',
+                $row['Usia'] ?? '-',
+                $row['Jenis Kelamin'] ?? '-',
+                $row['Pekerjaan'] ?? '-',
+                $row['Pendidikan'] ?? '-',
+                $row['Alamat'] ?? '-',
+                $row['Layanan'] ?? '-',
+                $row['Nilai IKM'] ?? '0.00',
             ];
-        }, $this->items);
+        }, $this->rows);
     }
 }
