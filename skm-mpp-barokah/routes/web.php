@@ -54,7 +54,12 @@ use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::post('/logout/super-admin', [LoginController::class, 'logoutSuperAdmin'])
+    ->name('logout.super_admin');
+
+Route::post('/logout/admin-instansi', [LoginController::class, 'logoutAdminInstansi'])
+    ->name('logout.admin_instansi');
+    
 
 Route::get('/forgot-password', [AdminForgotPasswordController::class, 'show'])
     ->name('password.request');

@@ -113,7 +113,7 @@
 
 @php
   // ambil user dari guard admin (konsisten dengan project kamu)
-  $admin = auth('admin')->user();
+  $admin = auth('admin_instansi')->user();
   $email = $admin->email ?? '-';
 
   // untuk status message, kadang Laravel pakai 'status'
@@ -191,7 +191,7 @@
         </form>
 
         {{-- Logout --}}
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout.admin_instansi') }}">
           @csrf
           <button type="submit" class="btn btn-light">
             <i class="bi bi-box-arrow-right me-1"></i> Logout

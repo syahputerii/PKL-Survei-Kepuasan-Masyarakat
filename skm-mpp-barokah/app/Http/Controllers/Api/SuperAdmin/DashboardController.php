@@ -151,7 +151,7 @@ class DashboardController extends Controller
         ]);
 
         $now = now();
-        $user = auth('admin')->user();
+        $user = auth('super_admin')->user();
 
         $existing = DB::table('dashboard_settings')->first();
 

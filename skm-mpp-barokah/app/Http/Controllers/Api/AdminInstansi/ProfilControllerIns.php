@@ -10,17 +10,9 @@ use Illuminate\Support\Facades\Schema;
 
 class ProfilControllerIns extends Controller
 {
-    /**
-     * GET /api/admin-instansi/profil
-     * Ambil profil admin instansi (readonly) + nama_instansi (hasil join tabel instansi)
-     *
-     * NOTE (update):
-     * - Sekarang pakai guard auth:admin, bukan dummy session.
-     * - Data login diambil dari auth('admin')->user().
-     */
     public function show(Request $request)
     {
-        $admin = auth('admin')->user();
+        $admin = auth('admin_instansi')->user();
 
         if (!$admin) {
             return response()->json([
@@ -100,7 +92,7 @@ class ProfilControllerIns extends Controller
      */
     public function updatePassword(Request $request)
     {
-        $adminAuth = auth('admin')->user();
+        $adminAuth = auth('admin_instansi')->user();
 
         if (!$adminAuth) {
             return response()->json([

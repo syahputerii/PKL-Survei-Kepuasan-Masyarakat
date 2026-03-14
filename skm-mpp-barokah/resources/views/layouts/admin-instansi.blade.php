@@ -68,7 +68,7 @@
   let timer;
 
   function doLogoutExpired() {
-    fetch("{{ route('logout') }}", {
+    fetch("{{ route('logout.admin_instansi') }}", {
       method: "POST",
       headers: {
         "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content'),

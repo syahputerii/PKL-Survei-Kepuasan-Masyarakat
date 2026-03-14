@@ -107,7 +107,7 @@ function closeSidebar() {
   let timer;
 
   function doLogoutExpired() {
-    fetch("{{ route('logout') }}", {
+    fetch("{{ route('logout.super_admin') }}", {
       method: "POST",
       headers: {
         "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content'),

@@ -38,7 +38,7 @@
         </a>
 
         {{-- Logout (pakai modal konfirmasi, bukan confirm() browser) --}}
-        <form id="logoutForm" method="POST" action="{{ route('logout') }}" class="m-0 p-0">
+        <form id="logoutForm" method="POST" action="{{ route('logout.admin_instansi') }}" class="m-0 p-0">
             @csrf
             <button type="button"
                     class="sa-menu-item sa-menu-item-logout w-100 text-start border-0 bg-transparent"

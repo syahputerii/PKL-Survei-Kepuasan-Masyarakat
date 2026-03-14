@@ -14,12 +14,11 @@ class LoginController extends Controller
     // aturan:
     // - boleh salah 3x
     // - percobaan ke-4 salah => LOCK
-    private int $maxFailsBeforeLock = 4;   // lock pada gagal ke-4
-    private int $lockSeconds = 300;        // 5 menit = 300 detik
+    private int $maxFailsBeforeLock = 4;
+    private int $lockSeconds = 300;
 
     public function show(Request $request)
     {
-        // kalau sedang lock, kirim retry_after supaya UI bisa countdown (persist walau refresh)
         $retryAfter = $this->getRetryAfter($request);
 
         return view('auth.login', [
@@ -29,11 +28,9 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        // key: email + ip (biar per-user dan tidak ganggu user lain)
         $email = (string) $request->input('email', '');
         $key = $this->failKey($request, $email);
 
-        // 1) Kalau sedang lock, jangan proses apa pun
         $retryAfter = $this->getRetryAfter($request, $key);
         if ($retryAfter > 0) {
             return back()
@@ -44,14 +41,12 @@ class LoginController extends Controller
                 ]);
         }
 
-        // 2) Validasi form
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
             'captcha'  => ['required', 'string'],
         ]);
 
-        // 3) Cek captcha dulu (captcha salah ikut dihitung gagal)
         $inputCaptcha   = strtoupper($request->captcha);
         $sessionCaptcha = session('captcha_code');
 
@@ -66,15 +61,12 @@ class LoginController extends Controller
                 ]);
         }
 
-        // captcha sekali pakai
         $request->session()->forget('captcha_code');
 
         $remember = $request->boolean('remember');
 
-        // 4) Cari user admin berdasarkan email
         $user = Admin::where('email', $credentials['email'])->first();
 
-        // 5) Email / password salah
         if (!$user || !Hash::check($credentials['password'], $user->kata_sandi)) {
             $retryAfter = $this->hitFail($request, $key);
 
@@ -86,10 +78,8 @@ class LoginController extends Controller
                 ]);
         }
 
-        // 6) Kalau sukses login, reset fail counter & lock
         $this->clearFail($key);
 
-        // 7) Blokir jika status nonaktif
         if (($user->status ?? '') !== 'aktif') {
             return back()
                 ->withErrors([
@@ -98,7 +88,6 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
-        // 8) Login sesuai role
         if ($user->role === 'super_admin') {
             Auth::guard('super_admin')->login($user, $remember);
             $request->session()->regenerate();
@@ -110,7 +99,6 @@ class LoginController extends Controller
             Auth::guard('admin_instansi')->login($user, $remember);
             $request->session()->regenerate();
 
-            // Admin instansi wajib verifikasi email
             if (empty($user->email_verified_at)) {
                 return redirect()->route('admin-instansi.verification.notice');
             }
@@ -118,7 +106,6 @@ class LoginController extends Controller
             return redirect()->route('admin-instansi.dashboard');
         }
 
-        // 9) Role tidak dikenal
         return back()
             ->withErrors([
                 'email' => 'Role akun tidak dikenali. Hubungi Super Admin.'
@@ -126,20 +113,25 @@ class LoginController extends Controller
             ->onlyInput('email');
     }
 
-    public function logout(Request $request)
+    public function logoutSuperAdmin(Request $request)
     {
         Auth::guard('super_admin')->logout();
-        Auth::guard('admin_instansi')->logout();
 
-        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Anda berhasil logout.');
+        return redirect()->route('login')
+            ->with('status', 'Super Admin berhasil logout.');
     }
 
-    // =========================
-    // Helper: fail counter + lock
-    // =========================
+    public function logoutAdminInstansi(Request $request)
+    {
+        Auth::guard('admin_instansi')->logout();
+
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')
+            ->with('status', 'Admin Instansi berhasil logout.');
+    }
 
     private function failKey(Request $request, string $email): string
     {
@@ -154,27 +146,17 @@ class LoginController extends Controller
         return "login_lock_until:" . $failKey;
     }
 
-    /**
-     * Dipanggil saat gagal (captcha salah / password salah).
-     * - increment fail count
-     * - kalau fail sudah mencapai 4 => set lock_until = now + 300 detik, reset fail count
-     * - return retry_after (detik) supaya view bisa countdown, kalau tidak lock => 0
-     */
     private function hitFail(Request $request, string $failKey): int
     {
         $count = (int) Cache::get($failKey, 0);
         $count++;
 
-        // simpan count
         Cache::put($failKey, $count, now()->addHours(6));
 
         if ($count >= $this->maxFailsBeforeLock) {
             $lockUntil = time() + $this->lockSeconds;
 
-            // set lock
             Cache::put($this->lockKey($failKey), $lockUntil, $this->lockSeconds);
-
-            // reset fail count supaya setelah lock selesai balik normal
             Cache::forget($failKey);
 
             return $this->lockSeconds;
@@ -189,12 +171,8 @@ class LoginController extends Controller
         Cache::forget($this->lockKey($failKey));
     }
 
-    /**
-     * Hitung retry_after dari cache lock_until (persist walau refresh).
-     */
     private function getRetryAfter(Request $request, ?string $failKey = null): int
     {
-        // kalau tidak dikasih key, coba ambil dari input email saat buka halaman
         if (!$failKey) {
             $email = (string) $request->input('email', '');
             if (!$email) {

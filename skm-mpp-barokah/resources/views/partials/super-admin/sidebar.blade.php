@@ -53,7 +53,7 @@
         </a>
 
         {{-- Logout (panggil modal, bukan submit langsung) --}}
-        <form id="logoutFormSuper" method="POST" action="{{ route('logout') }}" class="m-0 p-0">
+        <form id="logoutFormSuper" method="POST" action="{{ route('logout.super_admin') }}" class="m-0 p-0">
             @csrf
             <button type="button"
                     class="sa-menu-item sa-menu-item-logout w-100 text-start border-0 bg-transparent"
