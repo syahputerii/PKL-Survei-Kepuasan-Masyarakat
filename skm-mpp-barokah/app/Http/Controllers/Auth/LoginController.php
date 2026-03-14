@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -21,7 +23,7 @@ class LoginController extends Controller
         $retryAfter = $this->getRetryAfter($request);
 
         return view('auth.login', [
-            'retryAfter' => $retryAfter, // dipakai di blade
+            'retryAfter' => $retryAfter,
         ]);
     }
 
@@ -37,7 +39,9 @@ class LoginController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
-                ->withErrors(['email' => 'Terlalu banyak percobaan login. Akun sementara dikunci.']);
+                ->withErrors([
+                    'email' => 'Terlalu banyak percobaan login. Akun sementara dikunci.'
+                ]);
         }
 
         // 2) Validasi form
@@ -47,88 +51,85 @@ class LoginController extends Controller
             'captcha'  => ['required', 'string'],
         ]);
 
-        // 3) Cek captcha dulu (✅ captcha salah ikut dihitung gagal)
+        // 3) Cek captcha dulu (captcha salah ikut dihitung gagal)
         $inputCaptcha   = strtoupper($request->captcha);
         $sessionCaptcha = session('captcha_code');
 
         if (!$sessionCaptcha || $inputCaptcha !== $sessionCaptcha) {
-            // gagal -> tambah fail counter, mungkin langsung lock (kalau ini gagal ke-4)
             $retryAfter = $this->hitFail($request, $key);
 
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
-                ->withErrors(['captcha' => 'Captcha tidak sesuai.']);
+                ->withErrors([
+                    'captcha' => 'Captcha tidak sesuai.'
+                ]);
         }
 
         // captcha sekali pakai
         $request->session()->forget('captcha_code');
 
-        $authCredentials = [
-            'email'    => $credentials['email'],
-            'password' => $credentials['password'],
-        ];
-
         $remember = $request->boolean('remember');
 
-        // 4) Coba login admin
-        if (Auth::guard('admin')->attempt($authCredentials, $remember)) {
-            $request->session()->regenerate();
+        // 4) Cari user admin berdasarkan email
+        $user = Admin::where('email', $credentials['email'])->first();
 
-            $user = Auth::guard('admin')->user();
-
-            // kalau sukses login, reset fail counter & lock
-            $this->clearFail($key);
-
-            // ✅ BLOKIR kalau status nonaktif
-            if (($user->status ?? '') !== 'aktif') {
-                Auth::guard('admin')->logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                return back()
-                    ->withErrors(['email' => 'Akun Anda sedang nonaktif. Hubungi Super Admin.'])
-                    ->onlyInput('email');
-            }
-
-            // ✅ Admin instansi wajib verifikasi email
-            if ($user->role === 'admin_instansi') {
-                $verifiedAt = $user->email_verified_at ?? null;
-
-                if (empty($verifiedAt)) {
-                    return redirect()->route('admin-instansi.verification.notice');
-                }
-
-                return redirect()->route('admin-instansi.dashboard');
-            }
-
-            // ✅ Super admin langsung ke dashboard super admin
-            if ($user->role === 'super_admin') {
-                return redirect()->route('superadmin.dashboard');
-            }
-
-            // role tidak dikenal => logout aman
-            Auth::guard('admin')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        // 5) Email / password salah
+        if (!$user || !Hash::check($credentials['password'], $user->kata_sandi)) {
+            $retryAfter = $this->hitFail($request, $key);
 
             return back()
-                ->withErrors(['email' => 'Role akun tidak dikenali. Hubungi Super Admin.'])
+                ->withInput($request->only('email'))
+                ->with('retry_after', $retryAfter)
+                ->withErrors([
+                    'email' => 'Email atau password salah.'
+                ]);
+        }
+
+        // 6) Kalau sukses login, reset fail counter & lock
+        $this->clearFail($key);
+
+        // 7) Blokir jika status nonaktif
+        if (($user->status ?? '') !== 'aktif') {
+            return back()
+                ->withErrors([
+                    'email' => 'Akun Anda sedang nonaktif. Hubungi Super Admin.'
+                ])
                 ->onlyInput('email');
         }
 
-        // 5) Password/email salah => juga dihitung gagal
-        $retryAfter = $this->hitFail($request, $key);
+        // 8) Login sesuai role
+        if ($user->role === 'super_admin') {
+            Auth::guard('super_admin')->login($user, $remember);
+            $request->session()->regenerate();
 
+            return redirect()->route('superadmin.dashboard');
+        }
+
+        if ($user->role === 'admin_instansi') {
+            Auth::guard('admin_instansi')->login($user, $remember);
+            $request->session()->regenerate();
+
+            // Admin instansi wajib verifikasi email
+            if (empty($user->email_verified_at)) {
+                return redirect()->route('admin-instansi.verification.notice');
+            }
+
+            return redirect()->route('admin-instansi.dashboard');
+        }
+
+        // 9) Role tidak dikenal
         return back()
-            ->withInput($request->only('email'))
-            ->with('retry_after', $retryAfter)
-            ->withErrors(['email' => 'Email atau password salah.']);
+            ->withErrors([
+                'email' => 'Role akun tidak dikenali. Hubungi Super Admin.'
+            ])
+            ->onlyInput('email');
     }
 
     public function logout(Request $request)
     {
-        Auth::guard('admin')->logout();
+        Auth::guard('super_admin')->logout();
+        Auth::guard('admin_instansi')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -144,6 +145,7 @@ class LoginController extends Controller
     {
         $email = strtolower(trim($email));
         $ip = $request->ip() ?? '0.0.0.0';
+
         return "login_fail:{$email}|{$ip}";
     }
 
@@ -163,7 +165,7 @@ class LoginController extends Controller
         $count = (int) Cache::get($failKey, 0);
         $count++;
 
-        // simpan count (dibuat "lama" supaya hitungan tetap ada sampai lock atau clear)
+        // simpan count
         Cache::put($failKey, $count, now()->addHours(6));
 
         if ($count >= $this->maxFailsBeforeLock) {
@@ -172,10 +174,9 @@ class LoginController extends Controller
             // set lock
             Cache::put($this->lockKey($failKey), $lockUntil, $this->lockSeconds);
 
-            // reset fail count supaya setelah lock selesai -> balik normal (3 kali kesempatan lagi)
+            // reset fail count supaya setelah lock selesai balik normal
             Cache::forget($failKey);
 
-            // supaya countdown mulai 04:59, kita kembalikan full 300 detik (di blade akan ditampilkan 04:59 pakai floor)
             return $this->lockSeconds;
         }
 
@@ -196,12 +197,17 @@ class LoginController extends Controller
         // kalau tidak dikasih key, coba ambil dari input email saat buka halaman
         if (!$failKey) {
             $email = (string) $request->input('email', '');
-            if (!$email) return 0;
+            if (!$email) {
+                return 0;
+            }
+
             $failKey = $this->failKey($request, $email);
         }
 
         $lockUntil = (int) Cache::get($this->lockKey($failKey), 0);
-        if ($lockUntil <= 0) return 0;
+        if ($lockUntil <= 0) {
+            return 0;
+        }
 
         $remaining = $lockUntil - time();
         return $remaining > 0 ? $remaining : 0;

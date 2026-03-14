@@ -3,7 +3,7 @@
     use Illuminate\Support\Facades\Auth;
     use Illuminate\Support\Facades\DB;
 
-    $admin = Auth::guard('admin')->user();
+    $admin = Auth::guard('admin_instansi')->user();
 
     // default
     $namaInstansiTopbar = '-';

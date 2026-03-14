@@ -14,7 +14,7 @@ class DashboardControllerIns extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $user = Auth::user();
+        $user = Auth::guard('admin_instansi')->user();
 
         if (!$user || !$user->id_instansi) {
             return response()->json([

@@ -13,19 +13,18 @@ class RoleMiddleware
         /**
          * Mendukung:
          * - role:super_admin
-         * - role:super_admin,admin
-         * - role:admin_instansi,admin
-         * - multi role: role:super_admin|admin_instansi,admin
+         * - role:super_admin,super_admin
+         * - role:admin_instansi,admin_instansi
+         * - multi role: role:super_admin|admin_instansi,super_admin
          */
 
         $rolesArg = $params[0] ?? null;
-        $guard = $params[1] ?? 'admin'; // default guard admin
+        $guard = $params[1] ?? 'web';
 
         $user = Auth::guard($guard)->user();
 
-        // ✅ Sesi habis / belum login -> langsung ke login + pesan
+        // Sesi habis / belum login -> arahkan ke login atau balas 401 untuk API/AJAX
         if (!$user) {
-            // Jika request API/AJAX (expectsJson), balas 401 agar frontend bisa handle
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Sesi login habis. Silakan login kembali.'
@@ -41,13 +40,20 @@ class RoleMiddleware
             return $next($request);
         }
 
-        // role bisa multi "a|b|c"
-        $allowedRoles = array_filter(explode('|', $rolesArg));
+        // role bisa multi: "a|b|c"
+        $allowedRoles = array_map(
+            fn($role) => strtolower(trim($role)),
+            array_filter(explode('|', $rolesArg))
+        );
 
-        // ✅ Role salah -> 403 (ini benar)
-        if (!in_array($user->role, $allowedRoles, true)) {
+        $userRole = strtolower(trim((string) $user->role));
+
+        // Role salah -> 403
+        if (!in_array($userRole, $allowedRoles, true)) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Forbidden.'], 403);
+                return response()->json([
+                    'message' => 'Forbidden.'
+                ], 403);
             }
 
             abort(403, 'Unauthorized.');

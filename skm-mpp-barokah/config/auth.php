@@ -11,6 +11,12 @@ return [
     |--------------------------------------------------------------------------
     | Authentication Guards
     |--------------------------------------------------------------------------
+    |
+    | Guard untuk user umum tetap "web".
+    | Admin dipisah menjadi:
+    | - super_admin
+    | - admin_instansi
+    |
     */
 
     'guards' => [
@@ -20,11 +26,12 @@ return [
             'provider' => 'users',
         ],
 
-        /*
-         * ✅ Guard khusus untuk Admin Instansi / Super Admin yang tersimpan di tabel `admin`
-         * Dipakai dengan: auth('admin')->user() dan middleware auth:admin
-         */
-        'admin' => [
+        'super_admin' => [
+            'driver' => 'session',
+            'provider' => 'admins',
+        ],
+
+        'admin_instansi' => [
             'driver' => 'session',
             'provider' => 'admins',
         ],
@@ -39,6 +46,10 @@ return [
     |--------------------------------------------------------------------------
     | User Providers
     |--------------------------------------------------------------------------
+    |
+    | Provider "admins" tetap mengarah ke model App\Models\Admin
+    | yang memakai tabel admin.
+    |
     */
 
     'providers' => [
@@ -48,10 +59,6 @@ return [
             'model' => App\Models\User::class,
         ],
 
-        /*
-         * ✅ Provider untuk guard 'admin'
-         * Mengarah ke model App\Models\Admin (tabel: admin)
-         */
         'admins' => [
             'driver' => 'eloquent',
             'model' => App\Models\Admin::class,
@@ -62,6 +69,9 @@ return [
     |--------------------------------------------------------------------------
     | Resetting Passwords
     |--------------------------------------------------------------------------
+    |
+    | Password broker untuk admin tetap memakai provider "admins".
+    |
     */
 
     'passwords' => [
@@ -73,11 +83,6 @@ return [
             'throttle' => 60,
         ],
 
-        /*
-         * ⭐ Opsional tapi disarankan:
-         * Broker reset password untuk admin (jika nanti kamu kirim reset link via email untuk admin).
-         * Dipakai dengan: Password::broker('admins')->sendResetLink(...)
-         */
         'admins' => [
             'provider' => 'admins',
             'table' => 'password_reset_tokens',
@@ -85,6 +90,12 @@ return [
             'throttle' => 60,
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Password Confirmation Timeout
+    |--------------------------------------------------------------------------
+    */
 
     'password_timeout' => 10800,
 ];

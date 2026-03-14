@@ -46,6 +46,12 @@ use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
+/*
+|--------------------------------------------------------------------------
+| Auth
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -63,35 +69,60 @@ Route::get('/reset-password/{token}', [AdminResetPasswordController::class, 'sho
 Route::post('/reset-password', [AdminResetPasswordController::class, 'update'])
     ->name('password.update');
 
+/*
+|--------------------------------------------------------------------------
+| Captcha
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/captcha', function () {
-    // kode captcha: 6 karakter (hindari O/0, I/1)
     $pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     $code = '';
-    for ($i = 0; $i < 6; $i++) $code .= $pool[random_int(0, strlen($pool) - 1)];
+
+    for ($i = 0; $i < 6; $i++) {
+        $code .= $pool[random_int(0, strlen($pool) - 1)];
+    }
 
     session(['captcha_code' => $code]);
 
-    $w = 160; $h = 50;
+    $w = 160;
+    $h = 50;
     $img = imagecreatetruecolor($w, $h);
 
     $bg = imagecolorallocate($img, 245, 245, 245);
     imagefilledrectangle($img, 0, 0, $w, $h, $bg);
 
-    // noise titik
     for ($i = 0; $i < 150; $i++) {
-        $c = imagecolorallocate($img, random_int(120, 200), random_int(120, 200), random_int(120, 200));
+        $c = imagecolorallocate(
+            $img,
+            random_int(120, 200),
+            random_int(120, 200),
+            random_int(120, 200)
+        );
         imagesetpixel($img, random_int(0, $w - 1), random_int(0, $h - 1), $c);
     }
 
-    // garis acak
     for ($i = 0; $i < 6; $i++) {
-        $c = imagecolorallocate($img, random_int(80, 160), random_int(80, 160), random_int(80, 160));
-        imageline($img, random_int(0, $w), random_int(0, $h), random_int(0, $w), random_int(0, $h), $c);
+        $c = imagecolorallocate(
+            $img,
+            random_int(80, 160),
+            random_int(80, 160),
+            random_int(80, 160)
+        );
+        imageline(
+            $img,
+            random_int(0, $w),
+            random_int(0, $h),
+            random_int(0, $w),
+            random_int(0, $h),
+            $c
+        );
     }
 
-    // tulis teks (font bawaan GD)
     $textColor = imagecolorallocate($img, 30, 30, 30);
-    $x = 18; $y = 16;
+    $x = 18;
+    $y = 16;
+
     for ($i = 0; $i < strlen($code); $i++) {
         imagestring($img, 5, $x, $y + random_int(-4, 4), $code[$i], $textColor);
         $x += 22;
@@ -105,26 +136,27 @@ Route::get('/captcha', function () {
     return response($png, 200)->header('Content-Type', 'image/png');
 })->name('captcha');
 
-Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) {
+/*
+|--------------------------------------------------------------------------
+| Email Verification Admin Instansi
+|--------------------------------------------------------------------------
+*/
 
-    // Pastikan signature valid
-    if (! $request->hasValidSignature()) {
+Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) {
+    if (!$request->hasValidSignature()) {
         abort(403, 'Invalid or expired verification link.');
     }
 
-    // Cari admin berdasarkan PK id_pengguna
     $admin = Admin::find($id);
-    if (! $admin) {
+    if (!$admin) {
         abort(404, 'Admin not found.');
     }
 
-    // Cocokkan hash email
-    if (! hash_equals(sha1($admin->getEmailForVerification()), (string) $hash)) {
+    if (!hash_equals(sha1($admin->getEmailForVerification()), (string) $hash)) {
         abort(403, 'Invalid verification hash.');
     }
 
-    // Mark verified jika belum
-    if (! $admin->hasVerifiedEmail()) {
+    if (!$admin->hasVerifiedEmail()) {
         $admin->forceFill([
             'email_verified_at' => Carbon::now(),
         ])->save();
@@ -132,14 +164,18 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
         event(new Verified($admin));
     }
 
-    // Login admin supaya session terbentuk (guard admin)
-    Auth::guard('admin')->login($admin);
+    // Login ke guard admin_instansi setelah verifikasi
+    Auth::guard('admin_instansi')->login($admin);
 
-    // Arahkan ke dashboard admin-instansi
     return redirect()->route('admin-instansi.dashboard')
         ->with('status', 'Email berhasil diverifikasi.');
-
 })->middleware(['signed'])->name('verification.verify');
+
+/*
+|--------------------------------------------------------------------------
+| Masyarakat
+|--------------------------------------------------------------------------
+*/
 
 Route::name('masyarakat.')->group(function () {
     Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
@@ -150,47 +186,59 @@ Route::name('masyarakat.')->group(function () {
     Route::get('/kritik-saran', [KritikSaranController::class, 'index'])->name('kritik-saran');
 });
 
+/*
+|--------------------------------------------------------------------------
+| Super Admin Web
+|--------------------------------------------------------------------------
+*/
+
 Route::prefix('super-admin')
     ->as('superadmin.')
-    ->middleware(['auth:admin', 'role:super_admin,admin'])
+    ->middleware(['auth:super_admin', 'role:super_admin,super_admin'])
     ->group(function () {
-
         Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
         Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
         Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan');
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
     });
 
+/*
+|--------------------------------------------------------------------------
+| Admin Instansi Verification Notice
+|--------------------------------------------------------------------------
+*/
+
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    ->middleware(['auth:admin', 'role:admin_instansi,admin'])
+    ->middleware(['auth:admin_instansi', 'role:admin_instansi,admin_instansi'])
     ->group(function () {
-
-        // Halaman notice verifikasi
         Route::get('/email/verify', function () {
             return view('admin-instansi.verify-email');
         })->name('verification.notice');
 
-        // Kirim ulang email verifikasi (resend)
         Route::post('/email/verification-notification', function (Request $request) {
-            $user = Auth::guard('admin')->user();
+            $user = Auth::guard('admin_instansi')->user();
 
             if (!$user) {
                 return redirect()->route('login');
             }
 
-            // Ini harus ada karena Admin pakai MustVerifyEmailTrait
             $user->sendEmailVerificationNotification();
 
             return back()->with('status', 'Link verifikasi telah dikirim ulang ke email Anda.');
         })->middleware(['throttle:6,1'])->name('verification.send');
     });
 
+/*
+|--------------------------------------------------------------------------
+| Admin Instansi Web
+|--------------------------------------------------------------------------
+*/
+
 Route::prefix('admin-instansi')
     ->as('admin-instansi.')
-    ->middleware(['auth:admin', 'role:admin_instansi,admin', 'verified'])
+    ->middleware(['auth:admin_instansi', 'role:admin_instansi,admin_instansi', 'verified'])
     ->group(function () {
-
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/penerima', [PenerimaController::class, 'index'])->name('penerima');
@@ -202,8 +250,13 @@ Route::prefix('admin-instansi')
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });
 
-Route::prefix('api')->group(function () {
+/*
+|--------------------------------------------------------------------------
+| API Masyarakat
+|--------------------------------------------------------------------------
+*/
 
+Route::prefix('api')->group(function () {
     Route::get('/dashboard', [ApiMasyarakatDashboard::class, 'index']);
     Route::post('/responden', [ApiMasyarakatResponden::class, 'store']);
     Route::get('/instansi', [ApiMasyarakatInstansi::class, 'index']);
@@ -212,10 +265,15 @@ Route::prefix('api')->group(function () {
     Route::post('/survei/submit', [ApiMasyarakatSurvei::class, 'submit']);
 });
 
-Route::prefix('api/super-admin')
-    ->middleware(['auth:admin', 'role:super_admin,admin'])
-    ->group(function () {
+/*
+|--------------------------------------------------------------------------
+| API Super Admin
+|--------------------------------------------------------------------------
+*/
 
+Route::prefix('api/super-admin')
+    ->middleware(['auth:super_admin', 'role:super_admin,super_admin'])
+    ->group(function () {
         Route::get('/dashboard', [ApiSuperDashboard::class, 'index']);
         Route::get('/dashboard/public-setting', [ApiSuperDashboard::class, 'publicSetting']);
         Route::post('/dashboard/public-setting', [ApiSuperDashboard::class, 'savePublicSetting']);
@@ -248,10 +306,15 @@ Route::prefix('api/super-admin')
         Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
     });
 
-Route::prefix('api/admin-instansi')
-    ->middleware(['auth:admin', 'role:admin_instansi,admin'])
-    ->group(function () {
+/*
+|--------------------------------------------------------------------------
+| API Admin Instansi
+|--------------------------------------------------------------------------
+*/
 
+Route::prefix('api/admin-instansi')
+    ->middleware(['auth:admin_instansi', 'role:admin_instansi,admin_instansi'])
+    ->group(function () {
         Route::get('/profil', [ProfilControllerIns::class, 'show']);
         Route::post('/profil/password', [ProfilControllerIns::class, 'updatePassword']);
 
@@ -260,6 +323,12 @@ Route::prefix('api/admin-instansi')
             Route::get('/laporan/export', [ApiLaporanIns::class, 'export']);
         });
     });
+
+/*
+|--------------------------------------------------------------------------
+| Debug
+|--------------------------------------------------------------------------
+*/
 
 if (app()->environment('local')) {
     Route::get('/debug-db', function () {
@@ -270,6 +339,12 @@ if (app()->environment('local')) {
         ];
     });
 }
+
+/*
+|--------------------------------------------------------------------------
+| Draft Survei
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/draft-survei/load', [ApiMasyarakatDraftSurvei::class, 'load']);
 Route::post('/draft-survei/save', [ApiMasyarakatDraftSurvei::class, 'save']);

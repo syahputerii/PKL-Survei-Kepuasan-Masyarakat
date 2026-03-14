@@ -19,16 +19,13 @@ class Admin extends Authenticatable implements MustVerifyEmail
 
     protected $keyType = 'int';
 
-
     public $timestamps = true;
-
 
     protected $casts = [
         'email_verified_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
-
 
     protected $fillable = [
         'nama_lengkap',
@@ -50,8 +47,14 @@ class Admin extends Authenticatable implements MustVerifyEmail
     {
         return $this->kata_sandi;
     }
+
     public function getRememberTokenName()
     {
         return 'remember_token';
+    }
+
+    public function instansi()
+    {
+        return $this->belongsTo(Instansi::class, 'id_instansi', 'id_instansi');
     }
 }
