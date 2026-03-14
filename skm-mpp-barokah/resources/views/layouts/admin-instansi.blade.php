@@ -51,45 +51,35 @@
 
 {{-- Helper kecil untuk ambil CSRF di JS (opsional) --}}
 <script>
-  window.__CSRF__ = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    window.__CSRF__ = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 </script>
 
 {{-- =========================
-   AUTO LOGOUT JIKA IDLE (120 menit) — BENAR-BENAR LOGOUT
-   - Jika tidak ada aktivitas user selama 120 menit:
-     1) POST /logout (mengakhiri session)
-     2) Redirect ke /login?expired=1 (agar login menampilkan pesan)
+   AUTO REDIRECT JIKA IDLE (115 menit)
+   - Tidak POST ke logout untuk menghindari 419
+   - Langsung arahkan ke login?expired=1
    ========================= --}}
 <script>
 (function () {
-  const IDLE_MINUTES = 120;
-  const IDLE_MS = IDLE_MINUTES * 60 * 1000;
+    const IDLE_MINUTES = 115;
+    const IDLE_MS = IDLE_MINUTES * 60 * 1000;
 
-  let timer;
+    let timer;
 
-  function doLogoutExpired() {
-    fetch("{{ route('logout.admin_instansi') }}", {
-      method: "POST",
-      headers: {
-        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-        "Accept": "application/json"
-      },
-      credentials: "same-origin"
-    }).finally(() => {
-      window.location.href = "{{ route('login') }}?expired=1";
+    function doLogoutExpired() {
+        window.location.href = "{{ route('login') }}?expired=1";
+    }
+
+    function reset() {
+        clearTimeout(timer);
+        timer = setTimeout(doLogoutExpired, IDLE_MS);
+    }
+
+    ["mousemove", "mousedown", "click", "scroll", "keypress", "touchstart"].forEach(function (evt) {
+        window.addEventListener(evt, reset, { passive: true });
     });
-  }
 
-  function reset() {
-    clearTimeout(timer);
-    timer = setTimeout(doLogoutExpired, IDLE_MS);
-  }
-
-  ["mousemove","mousedown","click","scroll","keypress","touchstart"].forEach(evt => {
-    window.addEventListener(evt, reset, { passive: true });
-  });
-
-  reset();
+    reset();
 })();
 </script>
 

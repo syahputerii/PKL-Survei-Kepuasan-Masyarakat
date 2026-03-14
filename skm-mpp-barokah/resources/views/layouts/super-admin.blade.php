@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- ✅ Bootstrap CSS (SATU SAJA) --}}
+    {{-- Bootstrap CSS --}}
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 
@@ -55,7 +55,7 @@
 </div>
 
 {{-- ===============================
-     Sidebar script (aman sekarang)
+     Sidebar script
    =============================== --}}
 <script>
 const wrapper = document.getElementById('saWrapper');
@@ -94,41 +94,31 @@ function closeSidebar() {
 @stack('scripts')
 
 {{-- =========================
-   AUTO LOGOUT JIKA IDLE (120 menit) — BENAR-BENAR LOGOUT
-   - Jika tidak ada aktivitas user selama 120 menit:
-     1) POST /logout (mengakhiri session)
-     2) Redirect ke /login?expired=1 (agar login menampilkan pesan)
+   AUTO REDIRECT JIKA IDLE (115 menit)
+   - Tidak POST ke logout untuk menghindari 419
+   - Langsung arahkan ke login?expired=1
    ========================= --}}
 <script>
 (function () {
-  const IDLE_MINUTES = 120;
-  const IDLE_MS = IDLE_MINUTES * 60 * 1000;
+    const IDLE_MINUTES = 115;
+    const IDLE_MS = IDLE_MINUTES * 60 * 1000;
 
-  let timer;
+    let timer;
 
-  function doLogoutExpired() {
-    fetch("{{ route('logout.super_admin') }}", {
-      method: "POST",
-      headers: {
-        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-        "Accept": "application/json"
-      },
-      credentials: "same-origin"
-    }).finally(() => {
-      window.location.href = "{{ route('login') }}?expired=1";
+    function doLogoutExpired() {
+        window.location.href = "{{ route('login') }}?expired=1";
+    }
+
+    function reset() {
+        clearTimeout(timer);
+        timer = setTimeout(doLogoutExpired, IDLE_MS);
+    }
+
+    ["mousemove", "mousedown", "click", "scroll", "keypress", "touchstart"].forEach(function (evt) {
+        window.addEventListener(evt, reset, { passive: true });
     });
-  }
 
-  function reset() {
-    clearTimeout(timer);
-    timer = setTimeout(doLogoutExpired, IDLE_MS);
-  }
-
-  ["mousemove","mousedown","click","scroll","keypress","touchstart"].forEach(evt => {
-    window.addEventListener(evt, reset, { passive: true });
-  });
-
-  reset();
+    reset();
 })();
 </script>
 
