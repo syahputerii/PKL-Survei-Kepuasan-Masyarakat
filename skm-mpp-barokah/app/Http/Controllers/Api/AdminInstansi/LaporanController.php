@@ -417,59 +417,163 @@ class LaporanController extends Controller
     }
 
     public function export(Request $request)
-    {
-        $request->validate([
-            'format'     => ['required', 'in:pdf,xls,xlsx'],
-            'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
-        ]);
+{
+    $request->validate([
+        'format'     => ['required', 'in:pdf,xls,xlsx'],
+        'start_date' => ['nullable', 'date'],
+        'end_date'   => ['nullable', 'date'],
+    ]);
 
-        $admin = $this->getAdminInstansi();
+    $admin = $this->getAdminInstansi();
 
-        if (!$admin || !$admin->id_instansi) {
-            abort(403, 'Instansi admin tidak ditemukan.');
-        }
-
-        [$start, $end] = $this->getDateRange($request);
-        $format = $request->query('format');
-
-        $kpi = $this->getSummaryData($admin->id_instansi, $start, $end);
-        $respondents = $this->getRespondentRows($admin->id_instansi, $start, $end);
-
-        $data = [
-            'judul'        => 'Laporan Survei Kepuasan Masyarakat',
-            'instansi'     => $admin->nama_instansi ?? ($admin->instansi ?? 'Instansi'),
-            'periode'      => $this->getPeriodLabel($start, $end),
-            'dicetak_pada' => now()->format('d-m-Y H:i'),
-            'kpi'          => $kpi,
-            'respondents'  => $respondents,
-        ];
-
-        $filename = 'laporan_' . now()->format('Ymd_His');
-
-        if ($format === 'pdf') {
-            return Pdf::loadView('admin-instansi.laporan-pdf', $data)
-                ->setPaper('a4', 'landscape')
-                ->download($filename . '.pdf');
-        }
-
-        $exportRows = collect($respondents)->map(function ($row, $index) {
-            return [
-                'No'            => $index + 1,
-                'Nama'          => $row['nama'] ?? '-',
-                'Usia'          => $row['usia'] ?? '-',
-                'Jenis Kelamin' => $row['jenis_kelamin'] ?? '-',
-                'Pekerjaan'     => $row['pekerjaan'] ?? '-',
-                'Pendidikan'    => $row['pendidikan'] ?? '-',
-                'Alamat'        => $row['alamat'] ?? '-',
-                'Layanan'       => $row['nama_layanan'] ?? '-',
-                'Nilai IKM'     => $row['nilai_ikm'] ?? '0.00',
-            ];
-        })->toArray();
-
-        return Excel::download(
-            new LaporanExport($exportRows),
-            $filename . '.' . $format
-        );
+    if (!$admin || !$admin->id_instansi) {
+        abort(403, 'Instansi admin tidak ditemukan.');
     }
+
+    [$start, $end] = $this->getDateRange($request);
+    $format = $request->query('format');
+
+    $kpi = $this->getSummaryData($admin->id_instansi, $start, $end);
+    $respondents = $this->getRespondentRows($admin->id_instansi, $start, $end);
+
+    // Nama instansi
+    $instansiNama = optional($admin->instansi)->nama_instansi
+        ?? optional($admin->instansi)->nama
+        ?? 'Instansi';
+
+    // Rekap nilai per layanan
+    $chartByService = DB::table('survei')
+        ->join('layanan', 'layanan.id_layanan', '=', 'survei.id_layanan')
+        ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+        ->where('survei.id_instansi', $admin->id_instansi)
+        ->where('survei.status_submit', 1);
+
+    $this->applyDateFilter($chartByService, 'survei.created_at', $start, $end);
+
+    $chartByService = $chartByService
+        ->selectRaw('layanan.nama_layanan, ROUND(AVG(jawaban.nilai_bintang) * 20, 2) as nilai')
+        ->groupBy('layanan.nama_layanan')
+        ->orderByDesc('nilai')
+        ->get();
+
+    // Distribusi kepuasan
+    $distribution = DB::table('survei')
+        ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
+        ->where('survei.id_instansi', $admin->id_instansi)
+        ->where('survei.status_submit', 1);
+
+    $this->applyDateFilter($distribution, 'survei.created_at', $start, $end);
+
+    $distribution = $distribution
+        ->select('jawaban.nilai_bintang', DB::raw('COUNT(*) as total'))
+        ->groupBy('jawaban.nilai_bintang')
+        ->pluck('total', 'jawaban.nilai_bintang');
+
+    $distributionLabels = [
+        4 => 'Sangat Puas',
+        3 => 'Puas',
+        2 => 'Cukup',
+        1 => 'Kurang Puas',
+    ];
+
+    $distributionRows = [];
+    foreach ($distributionLabels as $nilai => $label) {
+        $distributionRows[] = [
+            'label' => $label,
+            'total' => (int) ($distribution[$nilai] ?? 0),
+        ];
+    }
+
+    // Detail survei per responden
+    $surveyDetailsQuery = DB::table('survei')
+        ->join('responden', 'responden.id_responden', '=', 'survei.id_responden')
+        ->leftJoin('layanan', 'layanan.id_layanan', '=', 'survei.id_layanan')
+        ->where('survei.id_instansi', $admin->id_instansi)
+        ->where('survei.status_submit', 1);
+
+    $this->applyDateFilter($surveyDetailsQuery, 'survei.created_at', $start, $end);
+
+    $surveyDetails = $surveyDetailsQuery
+        ->select([
+            'survei.id_survei',
+            'survei.created_at',
+            'survei.kritik',
+            'survei.saran',
+            'responden.nama_lengkap as nama',
+            'responden.usia',
+            'responden.jenis_kelamin',
+            'responden.pekerjaan',
+            'responden.pendidikan_terakhir as pendidikan',
+            'responden.alamat',
+            'layanan.nama_layanan',
+        ])
+        ->orderByDesc('survei.created_at')
+        ->get()
+        ->map(function ($survey) {
+            $answers = DB::table('jawaban')
+                ->leftJoin('pertanyaan', 'pertanyaan.id_pertanyaan', '=', 'jawaban.id_pertanyaan')
+                ->where('jawaban.id_survei', $survey->id_survei)
+                ->select([
+                    'pertanyaan.teks_pertanyaan as pertanyaan',
+                    'jawaban.nilai_bintang',
+                ])
+                ->get();
+
+            return [
+                'id_survei'      => $survey->id_survei,
+                'created_at'     => $survey->created_at,
+                'nama'           => $survey->nama,
+                'usia'           => $survey->usia,
+                'jenis_kelamin'  => $survey->jenis_kelamin,
+                'pekerjaan'      => $survey->pekerjaan,
+                'pendidikan'     => $survey->pendidikan,
+                'alamat'         => $survey->alamat,
+                'nama_layanan'   => $survey->nama_layanan,
+                'kritik'         => $survey->kritik,
+                'saran'          => $survey->saran,
+                'answers'        => $answers,
+            ];
+        })
+        ->toArray();
+
+    $data = [
+        'judul'            => 'Laporan Survei Kepuasan Masyarakat',
+        'instansi'         => $instansiNama,
+        'periode'          => $this->getPeriodLabel($start, $end),
+        'tahun'            => now()->format('Y'),
+        'dicetak_pada'     => now()->format('d-m-Y H:i'),
+        'kpi'              => $kpi,
+        'chartByService'   => $chartByService,
+        'distributionRows' => $distributionRows,
+        'respondents'      => $respondents,
+        'surveyDetails'    => $surveyDetails,
+    ];
+
+    $filename = 'laporan_' . now()->format('Ymd_His');
+
+    if ($format === 'pdf') {
+        return Pdf::loadView('admin-instansi.laporan-pdf', $data)
+            ->setPaper('a4', 'portrait')
+            ->download($filename . '.pdf');
+    }
+
+    $exportRows = collect($respondents)->map(function ($row, $index) {
+        return [
+            'No'            => $index + 1,
+            'Nama'          => $row['nama'] ?? '-',
+            'Usia'          => $row['usia'] ?? '-',
+            'Jenis Kelamin' => $row['jenis_kelamin'] ?? '-',
+            'Pekerjaan'     => $row['pekerjaan'] ?? '-',
+            'Pendidikan'    => $row['pendidikan'] ?? '-',
+            'Alamat'        => $row['alamat'] ?? '-',
+            'Layanan'       => $row['nama_layanan'] ?? '-',
+            'Nilai IKM'     => $row['nilai_ikm'] ?? '0.00',
+        ];
+    })->toArray();
+
+    return Excel::download(
+        new LaporanExport($exportRows),
+        $filename . '.' . $format
+    );
+}
 }
