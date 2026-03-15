@@ -18,6 +18,9 @@
     {{-- Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    {{-- Styles dari halaman --}}
+    @stack('styles')
+
     <style>
         .sa-wrapper { min-height: 100vh; }
         .sa-main { min-width: 0; }
@@ -54,9 +57,6 @@
     </div>
 </div>
 
-{{-- ===============================
-     Sidebar script
-   =============================== --}}
 <script>
 const wrapper = document.getElementById('saWrapper');
 const toggleBtn = document.getElementById('saToggleBtn');
@@ -93,11 +93,6 @@ function closeSidebar() {
 {{-- Page scripts stack --}}
 @stack('scripts')
 
-{{-- =========================
-   AUTO REDIRECT JIKA IDLE (115 menit)
-   - Tidak POST ke logout untuk menghindari 419
-   - Langsung arahkan ke login?expired=1
-   ========================= --}}
 <script>
 (function () {
     const IDLE_MINUTES = 115;

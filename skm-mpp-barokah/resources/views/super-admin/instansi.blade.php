@@ -1,4 +1,3 @@
-{{-- resources/views/super-admin/instansi.blade.php --}}
 @extends('layouts.super-admin')
 
 @section('title', 'Data Instansi dan Layanan')
@@ -6,7 +5,6 @@
 
 @section('content')
 @php
-    // helper inisial avatar
     function initials($text) {
         $words = preg_split('/\s+/', trim($text));
         $take = array_slice($words, 0, 2);
@@ -16,115 +14,100 @@
     }
 @endphp
 
-{{-- =========================
-   FIX CSS (langsung di halaman)
-   - Card rounded bawah ikut (overflow-hidden)
-   - Kolom pertama & terakhir tidak mepet (aksi tidak kepotong)
-========================= --}}
-<style>
-/* Biar isi card mengikuti rounded (bawah tidak runcing) */
-.card.rounded-4.overflow-hidden{
-    border-radius: 1rem !important;
-}
+<div class="sa2-wrap sa-instansi-page">
 
-/* Biar tombol 3 titik (kolom aksi) tidak kepotong karena mepet kanan */
-.table-modern th:first-child,
-.table-modern td:first-child {
-  padding-left: 1.25rem !important;
-}
-
-.table-modern th:last-child,
-.table-modern td:last-child {
-  padding-right: 1.25rem !important;
-}
-
-/* Optional: bikin tombol aksi tidak terlalu mepet */
-.table-modern .btn-icon{
-  border-radius: .75rem;
-}
-</style>
-
-{{-- PAGE HEADER --}}
-<div class="page-header mb-3">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <h4 class="mb-0 fw-semibold text-dark">Data Instansi & Layanan</h4>
+    {{-- HERO / HEADER --}}
+    <div class="sa-instansi-hero mb-4">
+        <div class="sa-instansi-hero__content">
+            <div>
+                <div class="sa-instansi-hero__badge">
+                    <i class="bi bi-buildings me-2"></i>
+                    Manajemen Data Instansi
+                </div>
+                <h3 class="sa-instansi-hero__title mb-2">Data Instansi & Layanan</h3>
             </div>
-        </div>
 
-        <div class="d-flex gap-2">
-            <button class="btn btn-primary-main btn-sm btn-elev"
-                    type="button"
-                    data-bs-toggle="modal" data-bs-target="#modalTambahInstansi">
-                <i class="bi bi-plus-lg me-1"></i>
-                Tambah Instansi
-            </button>
+            <div class="sa-instansi-hero__action">
+                <button class="btn sa-btn-primary-color"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalTambahInstansi">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Tambah Instansi
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
-{{-- ✅ FIX: tambahkan overflow-hidden agar sudut bawah rounded --}}
-<div class="card card-elev border-0 rounded-4 overflow-hidden">
-    <div class="card-body pb-0">
-        {{-- Toolbar --}}
-        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
-            <div class="d-flex flex-wrap gap-2">
-                <span class="badge badge-stat">
-                    <span class="dot dot-info"></span>
-                    Total: <span id="totalInstansi" class="fw-semibold text-dark ms-1">0</span>
-                </span>
-                <span class="badge badge-stat">
-                    <span class="dot dot-success"></span>
-                    Aktif: <span id="aktifInstansi" class="fw-semibold text-dark ms-1">0</span>
-                </span>
+    {{-- PANEL UTAMA --}}
+    <div class="sa-instansi-panel">
+        <div class="sa-instansi-panel__top">
+            <div class="sa-instansi-stat-list">
+                <div class="sa-instansi-stat">
+                    <div class="sa-instansi-stat__icon bg-info-subtle text-primary">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div>
+                        <div class="sa-instansi-stat__label">Total Instansi</div>
+                        <div class="sa-instansi-stat__value" id="totalInstansi">0</div>
+                    </div>
+                </div>
+
+                <div class="sa-instansi-stat">
+                    <div class="sa-instansi-stat__icon bg-success-subtle text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <div class="sa-instansi-stat__label">Instansi Aktif</div>
+                        <div class="sa-instansi-stat__value" id="aktifInstansi">0</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="d-flex gap-2 align-items-center">
-                {{-- ✅ Tambah id form & input agar bisa di-bind JS --}}
-                <form class="d-flex" role="search" aria-label="Cari instansi" id="formCariInstansi">
-                    <div class="input-group input-group-sm input-group-modern">
-                        <span class="input-group-text bg-white border-end-0">
+            <div class="sa-instansi-toolbar">
+                <form class="sa-instansi-search" role="search" aria-label="Cari instansi" id="formCariInstansi">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text sa-instansi-search__icon">
                             <i class="bi bi-search"></i>
                         </span>
                         <input type="text"
                                id="searchInstansi"
-                               class="form-control border-start-0"
-                               placeholder="Cari instansi..."
+                               class="form-control sa-instansi-search__input"
+                               placeholder="Cari nama instansi atau singkatan..."
                                aria-label="Cari instansi">
                     </div>
                 </form>
             </div>
         </div>
-    </div>
 
-    {{-- Table --}}
-    {{-- ✅ FIX: hilangkan style overflow: visible; --}}
-    <div class="table-responsive">
-        <table class="table table-modern align-middle mb-0">
-            <thead>
-            <tr>
-                <th class="col-no">No</th>
-                <th>Nama Instansi</th>
-                <th class="col-meta">Jumlah Layanan</th>
-                <th class="col-meta">Status</th>
-                <th class="col-meta">Total Survei</th>
-                <th class="col-action text-end">Aksi</th>
-            </tr>
-            </thead>
-            <tbody id="instansiTableBody">
-            </tbody>
-        </table>
+        <div class="sa-instansi-table-wrap">
+            <div class="table-responsive">
+                <table class="table sa-instansi-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 72px;">No</th>
+                            <th>Nama Instansi</th>
+                            <th style="width: 160px;">Jumlah Layanan</th>
+                            <th style="width: 150px;">Status</th>
+                            <th style="width: 150px;">Total Survei</th>
+                            <th style="width: 92px;" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="instansiTableBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 
 {{-- MODAL: Tambah Instansi --}}
 <div class="modal fade" id="modalTambahInstansi" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
+        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
             <div class="modal-header border-0 pb-0">
                 <div>
-                    <h5 class="modal-title fw-semibold">Tambah Instansi</h5>
+                    <div class="sa-modal-kicker">Form Data Baru</div>
+                    <h5 class="modal-title fw-bold mb-0">Tambah Instansi</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -134,25 +117,29 @@
                     <div class="row g-3">
                         <div class="col-md-8">
                             <label class="form-label fw-semibold">Nama Instansi</label>
-                            <input type="text" name="nama_instansi" class="form-control form-control-modern" placeholder="Masukkan nama instansi" required>
+                            <input type="text" name="nama_instansi" class="form-control sa-input-modern" placeholder="Masukkan nama instansi" required>
                         </div>
+
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Singkatan</label>
-                            <input type="text" name="singkatan" class="form-control form-control-modern" placeholder="Contoh: Disdukcapil">
+                            <input type="text" name="singkatan" class="form-control sa-input-modern" placeholder="Contoh: Disdukcapil">
                         </div>
 
                         <div class="col-12">
                             <label class="form-label fw-semibold">Daftar Layanan</label>
-                            <textarea name="layanan" class="form-control form-control-modern" rows="4" placeholder="Satu layanan per baris" required></textarea>
-                            <div class="form-text">Contoh: Pelayanan A (Enter) Pelayanan B</div>
+                            <textarea name="layanan" class="form-control sa-input-modern" rows="4" placeholder="Satu layanan per baris" required></textarea>
+                            <div class="form-text">Contoh: Pelayanan A, lalu Enter, lalu Pelayanan B</div>
                         </div>
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" form="formTambahInstansi" class="btn btn-primary-main btn-elev">Simpan</button>
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" form="formTambahInstansi" class="btn sa-btn-primary-color">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Simpan
+                </button>
             </div>
         </div>
     </div>
@@ -160,103 +147,82 @@
 
 {{-- MODAL: Edit Instansi --}}
 <div class="modal fade" id="modalEditInstansi" tabindex="-1">
-<div class="modal-dialog modal-lg modal-dialog-centered">
-<div class="modal-content border-0 rounded-4">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <div class="sa-modal-kicker">Pembaruan Data</div>
+                    <h5 class="modal-title fw-bold mb-0">Edit Instansi</h5>
+                </div>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
 
-<div class="modal-header border-0 pb-0">
-    <div>
-        <h5 class="modal-title fw-semibold">Edit Instansi</h5>
+            <div class="modal-body pt-3">
+                <form id="formEditInstansi">
+                    <input type="hidden" name="id_instansi" id="edit_id">
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Nama Instansi</label>
+                            <input name="nama_instansi" id="edit_nama" class="form-control sa-input-modern" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Singkatan</label>
+                            <input name="singkatan" id="edit_singkatan" class="form-control sa-input-modern">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Status</label>
+                            <select name="status" id="edit_status" class="form-select sa-input-modern">
+                                <option value="aktif">Aktif</option>
+                                <option value="nonaktif">Nonaktif</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" form="formEditInstansi" class="btn sa-btn-primary-color">
+                    <i class="bi bi-save me-1"></i>
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
     </div>
-    <button class="btn-close" data-bs-dismiss="modal"></button>
-</div>
-
-<div class="modal-body pt-3">
-
-<form id="formEditInstansi">
-
-    {{-- WAJIB supaya tahu id mana yg diedit --}}
-    <input type="hidden" name="id_instansi" id="edit_id">
-
-    <div class="row g-3">
-
-        <div class="col-md-8">
-            <label class="form-label fw-semibold">Nama Instansi</label>
-            <input name="nama_instansi"
-                   id="edit_nama"
-                   class="form-control form-control-modern"
-                   required>
-        </div>
-
-        <div class="col-md-4">
-            <label class="form-label fw-semibold">Singkatan</label>
-            <input name="singkatan"
-                   id="edit_singkatan"
-                   class="form-control form-control-modern">
-        </div>
-
-        <div class="col-md-4">
-            <label class="form-label fw-semibold">Status</label>
-            <select name="status"
-                    id="edit_status"
-                    class="form-select form-control-modern">
-                <option value="aktif">Aktif</option>
-                <option value="nonaktif">Nonaktif</option>
-            </select>
-        </div>
-
-    </div>
-
-</form>
-
-</div>
-
-<div class="modal-footer border-0">
-
-    <button class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-
-    {{-- 🔥 WAJIB submit form --}}
-    <button type="submit"
-            form="formEditInstansi"
-            class="btn btn-primary-main btn-elev">
-        Simpan Perubahan
-    </button>
-
-</div>
-
-</div>
-</div>
 </div>
 
 {{-- MODAL: Kelola Layanan --}}
 <div class="modal fade" id="modalKelolaLayanan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
+        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
             <div class="modal-header border-0 pb-0">
                 <div>
-                    <h5 class="modal-title fw-semibold">Kelola Layanan</h5>
+                    <div class="sa-modal-kicker">Manajemen Layanan</div>
+                    <h5 class="modal-title fw-bold mb-0">Kelola Layanan</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <div class="modal-body pt-3">
-
-                {{-- nanti diisi JS --}}
                 <div id="layananList" class="vstack gap-2"></div>
 
-                <div class="mt-3">
+                <div class="mt-4">
                     <label class="form-label fw-semibold">Tambah Layanan Baru</label>
-                    <div class="d-flex gap-2">
-                        <input id="inputLayananBaru" class="form-control form-control-modern">
-                        <button id="btnTambahLayanan" class="btn btn-primary-main btn-elev">
-                            <i class="bi bi-plus-lg me-1"></i>Tambah
+                    <div class="d-flex gap-2 flex-column flex-sm-row">
+                        <input id="inputLayananBaru" class="form-control sa-input-modern">
+                        <button id="btnTambahLayanan" type="button" class="btn sa-btn-primary-color">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Tambah
                         </button>
                     </div>
                 </div>
-
             </div>
 
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -265,21 +231,24 @@
 {{-- MODAL: Hapus --}}
 <div class="modal fade" id="modalHapusInstansi" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-md modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
+        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-semibold">Konfirmasi Hapus</h5>
+                <div>
+                    <div class="sa-modal-kicker text-danger">Konfirmasi</div>
+                    <h5 class="modal-title fw-bold mb-0">Hapus Instansi</h5>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <div class="modal-body pt-2">
-                <div class="alert alert-warning border-0 rounded-3 mb-0">
+                <div class="alert alert-warning border-0 rounded-4 mb-0">
                     Anda yakin ingin menghapus instansi ini? Tindakan ini tidak dapat dibatalkan.
                 </div>
             </div>
 
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger btn-elev" id="btnConfirmHapusInstansi">
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn sa-btn-danger-color" id="btnConfirmHapusInstansi">
                     <i class="bi bi-trash3 me-1"></i>
                     Ya, Hapus
                 </button>
@@ -288,27 +257,26 @@
     </div>
 </div>
 
-{{-- MODAL: Notifikasi Sukses/Gagal (POPUP) --}}
+{{-- MODAL: Notifikasi --}}
 <div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
-      <div class="modal-body text-center p-4">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
+            <div class="modal-body text-center p-4">
+                <div id="notifIcon"
+                     class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width:64px;height:64px;">
+                    <i id="notifIconInner" class="bi" style="font-size:28px;"></i>
+                </div>
 
-        <div id="notifIcon"
-             class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-             style="width:64px;height:64px;">
-          <i id="notifIconInner" class="bi" style="font-size:28px;"></i>
+                <h5 class="fw-bold mb-2" id="notifTitle">Berhasil</h5>
+                <p class="text-muted mb-3" id="notifMessage">Data berhasil diproses.</p>
+
+                <button type="button" class="btn sa-btn-primary-color w-100" data-bs-dismiss="modal">
+                    Tutup
+                </button>
+            </div>
         </div>
-
-        <h5 class="fw-bold mb-2" id="notifTitle">Berhasil</h5>
-        <p class="text-muted mb-3" id="notifMessage">Data berhasil diproses.</p>
-
-        <button type="button" class="btn btn-primary-main w-100" data-bs-dismiss="modal">
-          Tutup
-        </button>
-      </div>
     </div>
-  </div>
 </div>
 
 <script>
@@ -316,12 +284,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const API = "/api/super-admin/instansi";
 let currentInstansi = null;
-
-/* ✅ Tambahan untuk filter (tanpa mengubah fitur lain) */
-let INSTANSI_CACHE = []; // simpan data instansi dari API (asli)
+let INSTANSI_CACHE = [];
 
 /* ======================================================
-   NOTIF MODAL (SUKSES / GAGAL)
+   NOTIF MODAL
 ====================================================== */
 const modalNotifEl = document.getElementById("modalNotif");
 const notifTitle = document.getElementById("notifTitle");
@@ -347,25 +313,23 @@ function showNotif(type, title, message) {
 }
 
 /* ======================================================
-   ✅ FIX DROPDOWN: agar menu dropdown tidak ke-clip
-   meskipun card pakai overflow-hidden
+   DROPDOWN
 ====================================================== */
 function reinitDropdowns(){
-  document.querySelectorAll('#instansiTableBody [data-bs-toggle="dropdown"]').forEach(btn=>{
-    bootstrap.Dropdown.getOrCreateInstance(btn, {
-      boundary: 'viewport',
-      popperConfig: {
-        strategy: 'fixed'
-      }
+    document.querySelectorAll('#instansiTableBody [data-bs-toggle="dropdown"]').forEach(btn=>{
+        bootstrap.Dropdown.getOrCreateInstance(btn, {
+            boundary: 'viewport',
+            popperConfig: {
+                strategy: 'fixed'
+            }
+        });
     });
-  });
 }
 
 /* ======================================================
    EVENTS
 ====================================================== */
 function attachEvents(){
-
     document.querySelectorAll(".btn-edit")
         .forEach(b => b.onclick = () => openEdit(b.dataset.id));
 
@@ -377,11 +341,9 @@ function attachEvents(){
 }
 
 /* ======================================================
-   ✅ RENDER TABLE (dipakai load & filter)
-   (tidak mengubah logic lama, hanya memindahkan render ke fungsi)
+   RENDER TABLE
 ====================================================== */
 function renderInstansiTable(data){
-
     const tbody = document.getElementById("instansiTableBody");
     tbody.innerHTML = "";
 
@@ -389,44 +351,64 @@ function renderInstansiTable(data){
     let aktif = 0;
 
     data.forEach((item,i)=>{
-
         total++;
         if(item.status === "aktif") aktif++;
 
+        const statusClass = item.status === 'aktif'
+            ? 'sa-status-chip active'
+            : 'sa-status-chip inactive';
+
+        const avatar = (item.singkatan && item.singkatan.trim() !== '')
+            ? item.singkatan.substring(0, 2).toUpperCase()
+            : item.nama_instansi.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+
         tbody.innerHTML += `
         <tr>
-            <td>${i+1}</td>
-            <td>${item.nama_instansi}</td>
-            <td>${item.total_layanan ?? 0}</td>
+            <td>
+                <span class="sa-row-number">${i+1}</span>
+            </td>
 
             <td>
-                <span class="badge ${item.status==='aktif'?'bg-success':'bg-secondary'}">
+                <div class="sa-instansi-cell">
+                    <div class="sa-instansi-avatar">${avatar}</div>
+                    <div>
+                        <div class="sa-instansi-cell__name">${item.nama_instansi}</div>
+                        <div class="sa-instansi-cell__sub">${item.singkatan ?? '-'}</div>
+                    </div>
+                </div>
+            </td>
+
+            <td>
+                <span class="sa-count-pill">${item.total_layanan ?? 0} layanan</span>
+            </td>
+
+            <td>
+                <span class="${statusClass}">
                     ${item.status}
                 </span>
             </td>
 
-            <td>${item.total_survei ?? 0}</td>
+            <td>
+                <span class="sa-count-plain">${item.total_survei ?? 0}</span>
+            </td>
 
             <td class="text-end">
                 <div class="dropdown">
-                    <button class="btn btn-light btn-sm btn-icon"
+                    <button class="btn sa-action-btn"
                         data-bs-toggle="dropdown">
                         <i class="bi bi-three-dots-vertical"></i>
                     </button>
 
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm sa-dropdown-menu">
                         <li>
-                            <button class="dropdown-item btn-kelola"
-                                data-id="${item.id_instansi}">
+                            <button class="dropdown-item btn-kelola" data-id="${item.id_instansi}">
                                 <i class="bi bi-collection me-2"></i>
                                 Kelola Layanan
                             </button>
                         </li>
 
                         <li>
-                            <button class="dropdown-item btn-edit"
-                                data-id="${item.id_instansi}">
+                            <button class="dropdown-item btn-edit" data-id="${item.id_instansi}">
                                 <i class="bi bi-pencil-square me-2"></i>
                                 Edit Instansi
                             </button>
@@ -435,13 +417,11 @@ function renderInstansiTable(data){
                         <li><hr class="dropdown-divider"></li>
 
                         <li>
-                            <button class="dropdown-item text-danger btn-hapus"
-                                data-id="${item.id_instansi}">
+                            <button class="dropdown-item text-danger btn-hapus" data-id="${item.id_instansi}">
                                 <i class="bi bi-trash3 me-2"></i>
                                 Hapus
                             </button>
                         </li>
-
                     </ul>
                 </div>
             </td>
@@ -456,7 +436,7 @@ function renderInstansiTable(data){
 }
 
 /* ======================================================
-   ✅ FILTER INSTANSI (client-side)
+   FILTER
 ====================================================== */
 function applyInstansiFilter(){
     const input = document.getElementById("searchInstansi");
@@ -477,10 +457,9 @@ function applyInstansiFilter(){
 }
 
 /* ======================================================
-   LOAD DATA INSTANSI
+   LOAD DATA
 ====================================================== */
 async function loadInstansi() {
-
     const res = await fetch(API, { credentials:"same-origin" });
     const json = await res.json();
 
@@ -489,17 +468,15 @@ async function loadInstansi() {
 }
 
 /* ======================================================
-   ✅ BIND SEARCH EVENT (tanpa mengubah fitur lain)
+   SEARCH
 ====================================================== */
 const formCari = document.getElementById("formCariInstansi");
 if(formCari){
-    // cegah Enter reload halaman
     formCari.addEventListener("submit", (e)=> e.preventDefault());
 }
 
 const searchInput = document.getElementById("searchInstansi");
 if(searchInput){
-    // filter realtime
     searchInput.addEventListener("input", applyInstansiFilter);
 }
 
@@ -508,7 +485,6 @@ if(searchInput){
 ====================================================== */
 document.getElementById("formTambahInstansi")
 .addEventListener("submit", async function(e){
-
     e.preventDefault();
 
     try {
@@ -538,7 +514,6 @@ document.getElementById("formTambahInstansi")
    EDIT INSTANSI
 ====================================================== */
 function openEdit(id){
-
     const row = INSTANSI_CACHE.find(x => x.id_instansi == id);
     if(!row) return;
 
@@ -554,11 +529,9 @@ function openEdit(id){
 
 document.getElementById("formEditInstansi")
 .addEventListener("submit", async function(e){
-
     e.preventDefault();
 
     const id = edit_id.value;
-
     const fd = new FormData(this);
     fd.append("_method","PUT");
 
@@ -584,7 +557,7 @@ document.getElementById("formEditInstansi")
 });
 
 /* ======================================================
-   DELETE (Modal)
+   DELETE
 ====================================================== */
 let deleteTargetId = null;
 
@@ -623,7 +596,6 @@ document.getElementById("btnConfirmHapusInstansi").addEventListener("click", asy
    KELOLA LAYANAN
 ====================================================== */
 async function openLayanan(id){
-
     currentInstansi = id;
 
     const res = await fetch(`${API}/${id}/layanan`);
@@ -634,8 +606,8 @@ async function openLayanan(id){
     data.forEach(l=>{
         layananList.innerHTML += `
         <div class="d-flex gap-2 align-items-center p-2 rounded-3 border bg-white">
-            <input class="form-control form-control-modern" value="${l.nama_layanan}" disabled>
-            <button class="btn btn-light btn-sm btn-icon text-danger"
+            <input class="form-control sa-input-modern" value="${l.nama_layanan}" disabled>
+            <button class="btn btn-light btn-sm sa-action-btn text-danger"
                 onclick="hapusLayanan(${l.id_layanan})">
                 <i class="bi bi-trash3"></i>
             </button>
@@ -648,7 +620,6 @@ async function openLayanan(id){
 }
 
 btnTambahLayanan.onclick = async ()=>{
-
     if(!inputLayananBaru.value) return;
 
     try {
@@ -671,7 +642,6 @@ btnTambahLayanan.onclick = async ()=>{
 };
 
 window.hapusLayanan = async function(id){
-
     try {
         const res = await fetch(`/api/super-admin/layanan/${id}`,{
             method:"DELETE",
@@ -688,12 +658,8 @@ window.hapusLayanan = async function(id){
     }
 };
 
-/* ======================================================
-   INIT
-====================================================== */
 loadInstansi();
 
 });
 </script>
-
 @endsection

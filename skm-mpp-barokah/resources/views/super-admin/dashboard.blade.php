@@ -1,4 +1,3 @@
-{{-- resources/views/super-admin/dashboard.blade.php --}}
 @extends('layouts.super-admin')
 
 @section('title', 'Dashboard')
@@ -14,208 +13,229 @@
     $heroBg = asset('images/hero-skm.jpg');
 @endphp
 
-<div id="saDashboardMarker" class="d-none"></div>
+<div class="sa-dashboard-v2">
+    <div id="saDashboardMarker" class="d-none"></div>
 
-<div class="sa-dashboard-wrap">
+    <div class="sa-dashboard-wrap">
 
-    {{-- HERO --}}
-    <div
-        @class(['ikm-hero', 'sa-hero', 'no-img' => !$hasHeroImg])
-        @style([
-            "background-image: url($heroBg)" => $hasHeroImg,
-        ])
-    >
-        <div class="ikm-hero-overlay"></div>
+        {{-- HERO --}}
+        <div
+            @class(['ikm-hero', 'sa-hero', 'no-img' => !$hasHeroImg])
+            @style([
+                "background-image: url($heroBg)" => $hasHeroImg,
+            ])
+        >
+            <div class="ikm-hero-overlay"></div>
 
-        <div class="ikm-hero-content">
-            <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
-                <div>
-                    <div class="sa-hero-kicker">SKM PORTAL • SUPER ADMIN</div>
-                    <h2 class="sa-hero-title mb-1">Ringkasan Kinerja Survei</h2>
-                    <div class="sa-hero-sub">
-                        Monitoring cepat performa layanan berdasarkan Survei Kepuasan Masyarakat sesuai periode yang dipilih.
+            <div class="ikm-hero-content">
+                <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+                  <div>
+                    <div class="sa-hero-kicker">
+                        <i class="bi bi-speedometer2 me-2"></i>
+                        Dashboard Super Admin
                     </div>
+
+                    <h2 class="sa-hero-title mb-2">Ringkasan Kinerja Survei</h2>
 
                     <div id="saDashboardError" class="small text-warning mt-2"></div>
                     <div id="saPublicSettingMessage" class="small text-info mt-2"></div>
                 </div>
 
-                {{-- FILTER PERIODE --}}
-                <div class="sa-filter-chip d-flex align-items-center gap-2">
-                    <span class="small text-white-50 d-none d-sm-inline">Periode</span>
+                    {{-- FILTER PERIODE --}}
+                    <div class="sa-filter-chip d-flex align-items-center gap-2">
+                        <span class="small text-white-50 d-none d-sm-inline">Periode</span>
 
-                    <select id="saPeriodeSelect" name="periode" class="form-select form-select-sm">
-                        <option value="harian" {{ $periode === 'harian' ? 'selected' : '' }}>Harian</option>
-                        <option value="bulanan" {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
-                        <option value="triwulan" {{ $periode === 'triwulan' ? 'selected' : '' }}>Triwulan</option>
-                    </select>
+                        <select id="saPeriodeSelect" name="periode" class="form-select form-select-sm">
+                            <option value="harian" {{ $periode === 'harian' ? 'selected' : '' }}>Harian</option>
+                            <option value="bulanan" {{ $periode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
+                            <option value="triwulan" {{ $periode === 'triwulan' ? 'selected' : '' }}>Triwulan</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
 
-            {{-- PENGATURAN PUBLIK --}}
-            <div class="mt-3 p-3 rounded-4" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);">
-                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
-                    <div>
-                        <div class="fw-semibold text-white">Publikasikan Filter ke Dashboard Masyarakat</div>
-                        <div class="small text-white-50">
-                            Pilih apakah periode saat ini hanya untuk Super Admin atau juga ditampilkan di dashboard masyarakat.
+                <div class="row align-items-center mt-4 g-4">
+                    <div class="col-lg-5">
+                        {{-- SCORE RING --}}
+                        <div class="sa-score-wrap">
+                            <div class="sa-score-ring" style="--p: {{ $p }};"></div>
+
+                            <div class="sa-score-center">
+                                <div class="score"><span id="saSkorIKM">—</span></div>
+                                <div class="label">Skor IKM</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap mt-3">
+                            <a href="#" class="btn sa-btn-brand">Lihat Laporan Lengkap</a>
+                            <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
+                        </div>
+
+                        <div class="small mt-3 text-white-50">
+                            Update terakhir: <span id="saUpdatedAt" class="text-white fw-semibold">—</span>
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <div class="form-check form-switch text-white m-0">
+                    <div class="col-lg-7">
+                        <div class="sa-kpi-split">
+                            <div class="sa-kpi-col">
+                                <div class="sa-glass sa-glass-sm">
+                                    <div class="t">Total Survei Dikirim</div>
+                                    <div class="v"><span id="saTotalSurvei">—</span></div>
+                                </div>
+
+                                <div class="sa-glass sa-glass-sm">
+                                    <div class="t">Total Responden</div>
+                                    <div class="v"><span id="saTotalResponden">—</span></div>
+                                </div>
+                            </div>
+
+                            <div class="sa-kpi-col sa-kpi-col-main">
+                                <div class="sa-glass sa-glass-lg">
+                                    <div class="t">Periode Aktif</div>
+                                    <div class="v text-capitalize"><span id="saPeriodeAktif">{{ $periode }}</span></div>
+                                    <div class="sa-mini-note">
+                                        Periode data yang sedang ditampilkan pada dashboard
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- PENGATURAN PUBLIKASI DI LUAR HERO --}}
+        <div class="row mt-4">
+    <div class="col-12">
+        <div class="sa-public-card sa-public-card-polished">
+            <div class="sa-public-top">
+                <div class="sa-public-left">
+                    <div class="sa-section-kicker">Pengaturan Dashboard Publik</div>
+                    <div class="sa-section-title mb-1">Publikasikan Filter ke Dashboard Masyarakat</div>
+                </div>
+
+            <div class="sa-public-right">
+                <div class="sa-public-action-stack">
+                    <label class="sa-switch-card" for="saSyncPublic">
+                        <div class="form-check form-switch m-0">
                             <input class="form-check-input" type="checkbox" id="saSyncPublic">
-                            <label class="form-check-label ms-1" for="saSyncPublic">
-                                Sinkronkan ke Dashboard Masyarakat
-                            </label>
                         </div>
+                        <div class="sa-switch-text">
+                            <div class="sa-switch-title">Sinkronkan ke Dashboard Masyarakat</div>
+                            <div class="sa-switch-sub">Aktifkan agar filter periode tampil di dashboard publik</div>
+                        </div>
+                    </label>
 
-                        <button id="saSavePublicSettingBtn" type="button"
-                                class="btn btn-sm btn-light rounded-pill px-3">
-                            Simpan Pengaturan
-                        </button>
-                    </div>
-                </div>
-
-                <div class="small text-white-50 mt-2">
-                    Status publik:
-                    <span id="saPublicStatus" class="text-white fw-semibold">Belum dipublikasikan</span>
-                    <span class="mx-1">•</span>
-                    Periode publik:
-                    <span id="saPublicPeriode" class="text-white fw-semibold">-</span>
-                    <span class="mx-1">•</span>
-                    Terakhir dipublikasikan:
-                    <span id="saPublicPublishedAt" class="text-white fw-semibold">-</span>
+                    <button id="saSavePublicSettingBtn" type="button" class="btn sa-btn-report sa-btn-public-save">
+                        <i class="bi bi-megaphone me-2"></i>
+                        Simpan Pengaturan
+                    </button>
                 </div>
             </div>
-
-            <div class="row align-items-center mt-3 g-3">
-                <div class="col-lg-5">
-                    {{-- SCORE RING --}}
-                    <div class="sa-score-wrap">
-                        <div class="sa-score-ring" style="--p: {{ $p }};"></div>
-
-                        <div class="sa-score-center">
-                            <div class="score"><span id="saSkorIKM">—</span></div>
-                            <div class="label">Skor IKM</div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex gap-2 flex-wrap mt-2">
-                        <a href="#" class="btn sa-btn-brand">Lihat Laporan Lengkap</a>
-                        <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
-                    </div>
-
-                    <div class="small mt-2 text-white-50">
-                        Update terakhir: <span id="saUpdatedAt" class="text-white fw-semibold">—</span>
-                    </div>
-                </div>
-
-                <div class="col-lg-7">
-                    <div class="sa-glass-row">
-                        <div class="sa-glass">
-                            <div class="t">Total Survei Dikirim</div>
-                            <div class="v"><span id="saTotalSurvei">—</span></div>
-                        </div>
-                        <div class="sa-glass">
-                            <div class="t">Total Responden</div>
-                            <div class="v"><span id="saTotalResponden">—</span></div>
-                        </div>
-                        <div class="sa-glass">
-                            <div class="t">Periode Aktif</div>
-                            <div class="v text-capitalize"><span id="saPeriodeAktif">{{ $periode }}</span></div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
+            <div class="sa-public-divider"></div>
+
+            <div class="sa-public-meta-grid">
+                <div class="sa-public-meta-item">
+                    <div class="sa-public-meta-label">Status Publik</div>
+                    <div class="sa-public-meta-value" id="saPublicStatus">Belum dipublikasikan</div>
+                </div>
+
+                <div class="sa-public-meta-item">
+                    <div class="sa-public-meta-label">Periode Publik</div>
+                    <div class="sa-public-meta-value text-capitalize" id="saPublicPeriode">-</div>
+                </div>
+
+                <div class="sa-public-meta-item sa-public-meta-item-wide">
+                    <div class="sa-public-meta-label">Terakhir Dipublikasikan</div>
+                    <div class="sa-public-meta-value" id="saPublicPublishedAt">-</div>
+                </div>
+            </div>
         </div>
     </div>
+</div>
 
-    {{-- CARD GRAFIK --}}
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="sa-card-clean">
-                <div class="p-4">
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <div class="text-muted small text-uppercase" style="letter-spacing:.08em;">
-                                Nilai IKM Antar Instansi
+        {{-- CARD GRAFIK --}}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="sa-card-clean">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div>
+                                <div class="sa-section-kicker">Nilai IKM Antar Instansi</div>
+                                <div class="sa-section-title">Grafik Ringkas</div>
                             </div>
-                            <div class="fw-bold">Grafik Ringkas</div>
+
+                            <a href="#" class="btn btn-sm sa-btn-detail">
+                                <i class="bi bi-arrow-right-circle me-2"></i>
+                                Lihat detail
+                            </a>
                         </div>
-                        <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                            Lihat detail
-                        </a>
-                    </div>
 
-                    <div class="rounded-4"
-                         style="min-height:200px; background:#f7f9fc; border:1px dashed #d8deea; padding:12px;">
-                        <canvas id="saChartInstansi" style="width:100%; height:190px;"></canvas>
+                        <div class="sa-chart-box">
+                            <canvas id="saChartInstansi" style="width:100%; height:190px;"></canvas>
+                        </div>
                     </div>
-
                 </div>
             </div>
         </div>
-    </div>
 
-    {{-- TABEL DETAIL --}}
-    <div class="row mt-4" id="detail-instansi">
-        <div class="col-12">
-            <div class="sa-card-clean">
-                <div class="p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div>
-                            <div class="text-muted small text-uppercase" style="letter-spacing:.08em;">
-                                Detail Kinerja Tiap Instansi
+        {{-- TABEL DETAIL --}}
+        <div class="row mt-4" id="detail-instansi">
+            <div class="col-12">
+                <div class="sa-card-clean">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <div>
+                                <div class="sa-section-kicker">Detail Kinerja Tiap Instansi</div>
+                                <div class="sa-section-title">Daftar Instansi</div>
                             </div>
-                            <div class="fw-bold">Daftar Instansi</div>
+
+                            <div class="d-flex gap-2 align-items-center">
+                                <select id="saExportFormat" class="form-select form-select-sm sa-export-select">
+                                    <option value="pdf">PDF</option>
+                                    <option value="xlsx">XLSX</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+
+                                <button id="saExportBtn" type="button" class="btn sa-btn-report">
+                                    <i class="bi bi-file-earmark-text me-2"></i>
+                                    Buat Laporan
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="d-flex gap-2 align-items-center">
-                            <select id="saExportFormat" class="form-select form-select-sm" style="width: 120px;">
-                                <option value="pdf">PDF</option>
-                                <option value="xlsx">XLSX</option>
-                                <option value="csv">CSV</option>
-                            </select>
+                        <div class="table-responsive">
+                            <table class="table sa-table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 56px;">No</th>
+                                        <th>Nama Instansi</th>
+                                        <th style="width: 130px;">Nilai IKM</th>
+                                        <th style="width: 130px;">Total Survei</th>
+                                        <th style="width: 130px;">Status</th>
+                                        <th style="width: 140px;">Responden</th>
+                                    </tr>
+                                </thead>
 
-                            <button id="saExportBtn" type="button"
-                                    class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                                Export
-                            </button>
+                                <tbody id="saTableInstansiBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            Memuat data...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
+
                     </div>
-
-                    <div class="table-responsive">
-                        <table class="table sa-table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th style="width: 56px;">No</th>
-                                    <th>Nama Instansi</th>
-                                    <th style="width: 130px;">Nilai IKM</th>
-                                    <th style="width: 130px;">Total Survei</th>
-                                    <th style="width: 130px;">Status</th>
-                                    <th style="width: 140px;">Responden</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="saTableInstansiBody">
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        Memuat data...
-                                    </td>
-                                </tr>
-                            </tbody>
-
-                        </table>
-                    </div>
-
                 </div>
             </div>
         </div>
-    </div>
 
+    </div>
 </div>
 @endsection
 
@@ -387,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const periodeAktifEl = document.getElementById('saPeriodeAktif');
             const skorIkmEl = document.getElementById('saSkorIKM');
             const updatedAtEl = document.getElementById('saUpdatedAt');
-            const ring = document.querySelector('.sa-score-ring');
+            const ring = document.querySelector('.sa-dashboard-v2 .sa-score-ring');
             const tbody = document.getElementById('saTableInstansiBody');
             const ctx = document.getElementById('saChartInstansi');
 
@@ -417,16 +437,85 @@ document.addEventListener('DOMContentLoaded', () => {
                         datasets: [{
                             label: 'Jumlah Survei',
                             data: values,
-                            tension: 0.35,
-                            fill: false
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3,
+                            borderColor: '#2563eb',
+                            backgroundColor: (context) => {
+                                const { chart } = context;
+                                const { ctx, chartArea } = chart;
+                                if (!chartArea) return 'rgba(37,99,235,0.12)';
+
+                                const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                                gradient.addColorStop(0, 'rgba(37, 99, 235, 0.28)');
+                                gradient.addColorStop(1, 'rgba(6, 182, 212, 0.04)');
+                                return gradient;
+                            },
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#2563eb',
+                            pointBorderWidth: 3,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#06b6d4',
+                            pointHoverBorderColor: '#ffffff',
+                            pointHoverBorderWidth: 3
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    boxWidth: 10,
+                                    color: '#334155',
+                                    font: {
+                                        size: 12,
+                                        weight: '600'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e2e8f0',
+                                padding: 12,
+                                cornerRadius: 12,
+                                displayColors: true
+                            }
+                        },
                         scales: {
+                            x: {
+                                grid: {
+                                    color: 'rgba(148,163,184,0.10)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
                             y: {
-                                beginAtZero: true
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(148,163,184,0.10)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: {
+                                        size: 11
+                                    }
+                                }
                             }
                         }
                     }
@@ -446,13 +535,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 } else {
                     d.top_instansi.forEach((row, i) => {
+                        const nilai = Number(row.rata_nilai ?? 0).toFixed(2);
+                        const statusClass = (row.total_survei ?? 0) > 0 ? 'sa-soft-badge' : 'sa-soft-badge warn';
+                        const statusText = (row.total_survei ?? 0) > 0 ? 'Aktif' : 'Belum Aktif';
+
                         tbody.innerHTML += `
                             <tr>
-                                <td>${i + 1}</td>
-                                <td>${row.nama_instansi ?? '-'}</td>
-                                <td>${Number(row.rata_nilai ?? 0).toFixed(2)}</td>
+                                <td><span class="sa-rank-badge">${i + 1}</span></td>
+                                <td>
+                                    <div class="sa-instansi-name">${row.nama_instansi ?? '-'}</div>
+                                </td>
+                                <td><span class="sa-ikm-pill">${nilai}</span></td>
                                 <td>${row.total_survei ?? 0}</td>
-                                <td><span class="badge bg-success">Aktif</span></td>
+                                <td><span class="${statusClass}">${statusText}</span></td>
                                 <td>${row.responden ?? 0}</td>
                             </tr>
                         `;

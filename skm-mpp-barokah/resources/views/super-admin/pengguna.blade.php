@@ -1,4 +1,3 @@
-{{-- resources/views/super-admin/pengguna.blade.php --}}
 @extends('layouts.super-admin')
 
 @section('title', 'Manajemen Pengguna')
@@ -15,152 +14,134 @@
     }
 @endphp
 
-<style>
-.card.rounded-4.overflow-hidden{ border-radius: 1rem !important; }
+<div class="sa-pengguna-page">
 
-.table-modern th:first-child,
-.table-modern td:first-child { padding-left: 1.25rem !important; }
+    {{-- HERO --}}
+    <div class="sa-pengguna-hero mb-4">
+        <div class="sa-pengguna-hero__content">
+            <div>
+                <div class="sa-pengguna-hero__badge">
+                    <i class="bi bi-people me-2"></i>
+                    Manajemen Pengguna
+                </div>
+                <h3 class="sa-pengguna-hero__title mb-2">Kelola Admin Instansi</h3>
+            </div>
 
-.table-modern th:last-child,
-.table-modern td:last-child { padding-right: 1.25rem !important; }
-
-.table-modern .btn-icon{ border-radius: .75rem; }
-
-.avatar-circle{
-  width: 44px; height: 44px;
-  border-radius: 999px;
-  display:flex; align-items:center; justify-content:center;
-  background:#E9F4FF; color:#0B5ED7;
-  font-weight:700;
-  border:1px solid rgba(13,110,253,.15);
-}
-
-.badge-status{
-  display:inline-flex; align-items:center; gap:.5rem;
-  padding:.45rem .75rem; border-radius:999px;
-  font-weight:600; font-size:.85rem;
-  border:1px solid transparent;
-}
-.badge-status--active{ background:#E7F7EE; color:#198754; border-color:#BFE8CF; }
-.badge-status--inactive{ background:#FFF3CD; color:#B58100; border-color:#FFE69C; }
-
-.dot{ width:8px; height:8px; border-radius:999px; display:inline-block; }
-.dot-success{ background:#198754; }
-.dot-warning{ background:#F0AD4E; }
-.dot-info{ background:#0D6EFD; }
-
-.badge-stat{
-  display:inline-flex; align-items:center; gap:.5rem;
-  padding:.45rem .75rem; border-radius:999px;
-  background:#fff; border:1px solid rgba(0,0,0,.06);
-}
-
-.dropdown-menu{ z-index: 1060; }
-
-.temp-password-box{
-  background: #f8f9fa;
-  border: 1px dashed #cfd4da;
-  border-radius: 12px;
-  padding: 14px 16px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  word-break: break-all;
-}
-</style>
-
-<div class="page-header mb-3">
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-    <div>
-      <h4 class="mb-0 fw-semibold text-dark">Manajemen Pengguna</h4>
+            <div class="sa-pengguna-hero__action">
+                <button class="btn sa-btn-primary-color"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalTambahAdmin">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Tambah Admin
+                </button>
+            </div>
+        </div>
     </div>
 
-    <div class="d-flex gap-2">
-      <button class="btn btn-primary-main btn-sm btn-elev" type="button"
-              data-bs-toggle="modal" data-bs-target="#modalTambahAdmin">
-        <i class="bi bi-plus-lg me-1"></i> Tambah Admin
-      </button>
+    {{-- PANEL --}}
+    <div class="sa-pengguna-panel">
+        <div class="sa-pengguna-panel__top">
+            <div class="sa-pengguna-stat-list">
+                <div class="sa-pengguna-stat-card">
+                    <div class="sa-pengguna-stat-card__icon bg-primary-subtle text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div>
+                        <div class="sa-pengguna-stat-card__label">Total Admin</div>
+                        <div class="sa-pengguna-stat-card__value" id="totalAdmin">0</div>
+                    </div>
+                </div>
+
+                <div class="sa-pengguna-stat-card">
+                    <div class="sa-pengguna-stat-card__icon bg-success-subtle text-success">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="sa-pengguna-stat-card__label">Admin Aktif</div>
+                        <div class="sa-pengguna-stat-card__value" id="aktifAdmin">0</div>
+                    </div>
+                </div>
+
+                <div class="sa-pengguna-stat-card">
+                    <div class="sa-pengguna-stat-card__icon bg-warning-subtle text-warning">
+                        <i class="bi bi-person-dash-fill"></i>
+                    </div>
+                    <div>
+                        <div class="sa-pengguna-stat-card__label">Nonaktif</div>
+                        <div class="sa-pengguna-stat-card__value" id="nonaktifAdmin">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sa-pengguna-toolbar">
+                <form class="sa-pengguna-search" role="search" aria-label="Cari admin" id="formCariPengguna">
+                    <div class="input-group">
+                        <span class="input-group-text sa-pengguna-search__icon">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text"
+                               id="searchPengguna"
+                               class="form-control sa-pengguna-search__input"
+                               placeholder="Cari nama, username, email, instansi..."
+                               aria-label="Cari admin">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="sa-pengguna-table-wrap">
+            <div class="table-responsive">
+                <table class="table sa-pengguna-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">No</th>
+                            <th>Admin</th>
+                            <th style="width: 200px;">Instansi</th>
+                            <th style="width: 150px;">Status</th>
+                            <th style="width: 92px;" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="penggunaTableBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
-  </div>
+
 </div>
 
-<div class="card card-elev border-0 rounded-4 overflow-hidden">
-  <div class="card-body pb-0">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
-      <div class="d-flex flex-wrap gap-2">
-        <span class="badge badge-stat">
-          <span class="dot dot-info"></span>
-          Total: <span id="totalAdmin" class="fw-semibold text-dark ms-1">0</span>
-        </span>
-        <span class="badge badge-stat">
-          <span class="dot dot-success"></span>
-          Aktif: <span id="aktifAdmin" class="fw-semibold text-dark ms-1">0</span>
-        </span>
-        <span class="badge badge-stat">
-          <span class="dot dot-warning"></span>
-          Nonaktif: <span id="nonaktifAdmin" class="fw-semibold text-dark ms-1">0</span>
-        </span>
-      </div>
-
-      <div class="d-flex gap-2 align-items-center">
-        <form class="d-flex" role="search" aria-label="Cari admin" id="formCariPengguna">
-          <div class="input-group input-group-sm input-group-modern">
-            <span class="input-group-text bg-white border-end-0">
-              <i class="bi bi-search"></i>
-            </span>
-            <input type="text"
-                   id="searchPengguna"
-                   class="form-control border-start-0"
-                   placeholder="Cari nama, username, email, instansi..."
-                   aria-label="Cari admin">
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="table-responsive">
-    <table class="table table-modern align-middle mb-0">
-      <thead>
-        <tr>
-          <th class="col-no">No</th>
-          <th>Admin</th>
-          <th class="col-meta">Instansi</th>
-          <th class="col-meta">Status</th>
-          <th class="col-action text-end">Aksi</th>
-        </tr>
-      </thead>
-      <tbody id="penggunaTableBody"></tbody>
-    </table>
-  </div>
-</div>
-
+{{-- MODAL INFO FILTER --}}
 <div class="modal fade" id="modalInfoFilter" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-semibold">Filter</h5>
+        <div>
+            <div class="sa-modal-kicker">Informasi</div>
+            <h5 class="modal-title fw-bold mb-0">Filter Pencarian</h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body pt-2">
-        <div class="alert alert-info border-0 rounded-3 mb-0">
-          Pencarian memfilter: nama_lengkap / username / email / instansi.
+        <div class="alert alert-info border-0 rounded-4 mb-0">
+          Pencarian memfilter: nama lengkap, username, email, dan instansi.
         </div>
       </div>
       <div class="modal-footer border-0">
-        <button class="btn btn-primary-main" data-bs-dismiss="modal">OK</button>
+        <button class="btn sa-btn-primary-color" data-bs-dismiss="modal">OK</button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL TAMBAH ADMIN --}}
 <div class="modal fade" id="modalTambahAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
         <div>
-          <h5 class="modal-title fw-semibold">Tambah Admin</h5>
-          <div class="text-muted small">Password default: <b>admin123</b> (jika dikosongkan)</div>
+          <div class="sa-modal-kicker">Form Data Baru</div>
+          <h5 class="modal-title fw-bold mb-0">Tambah Admin</h5>
+          <div class="text-muted small">Password default: <b>admin123</b> jika dikosongkan.</div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
@@ -170,24 +151,24 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-semibold">Nama Lengkap</label>
-              <input name="nama_lengkap" type="text" class="form-control form-control-modern" required>
+              <input name="nama_lengkap" type="text" class="form-control sa-input-modern" required>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Username</label>
-              <input name="username" type="text" class="form-control form-control-modern" required>
+              <input name="username" type="text" class="form-control sa-input-modern" required>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Email</label>
-              <input name="email" type="email" class="form-control form-control-modern" required>
+              <input name="email" type="email" class="form-control sa-input-modern" required>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Password</label>
               <div class="input-group">
-                <input id="tambah_password" name="kata_sandi" type="password" class="form-control form-control-modern">
-                <button class="btn btn-light" type="button" id="btnToggleTambahPass">
+                <input id="tambah_password" name="kata_sandi" type="password" class="form-control sa-input-modern">
+                <button class="btn sa-btn-soft-color" type="button" id="btnToggleTambahPass">
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
@@ -195,21 +176,21 @@
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Instansi</label>
-              <select id="tambah_id_instansi" name="id_instansi" class="form-select form-control-modern" required>
+              <select id="tambah_id_instansi" name="id_instansi" class="form-select sa-input-modern" required>
                 <option value="" selected disabled>Memuat instansi...</option>
               </select>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Role</label>
-              <select name="role" class="form-select form-control-modern">
+              <select name="role" class="form-select sa-input-modern">
                 <option value="admin_instansi" selected>admin_instansi</option>
               </select>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Status</label>
-              <select name="status" class="form-select form-control-modern">
+              <select name="status" class="form-select sa-input-modern">
                 <option value="aktif" selected>Aktif</option>
                 <option value="nonaktif">Nonaktif</option>
               </select>
@@ -219,19 +200,24 @@
       </div>
 
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" form="formTambahAdmin" class="btn btn-primary-main btn-elev">Simpan</button>
+        <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" form="formTambahAdmin" class="btn sa-btn-primary-color">
+          <i class="bi bi-check2-circle me-1"></i>
+          Simpan
+        </button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL EDIT ADMIN --}}
 <div class="modal fade" id="modalEditAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
         <div>
-          <h5 class="modal-title fw-semibold">Edit Admin</h5>
+          <div class="sa-modal-kicker">Pembaruan Data</div>
+          <h5 class="modal-title fw-bold mb-0">Edit Admin</h5>
           <div class="text-muted small">Kosongkan password jika tidak diubah.</div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -244,25 +230,25 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-semibold">Nama Lengkap</label>
-              <input id="edit_nama_lengkap" name="nama_lengkap" class="form-control form-control-modern" required>
+              <input id="edit_nama_lengkap" name="nama_lengkap" class="form-control sa-input-modern" required>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Username</label>
-              <input id="edit_username" name="username" class="form-control form-control-modern" required>
+              <input id="edit_username" name="username" class="form-control sa-input-modern" required>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Email</label>
-              <input id="edit_email" name="email" type="email" class="form-control form-control-modern" required>
+              <input id="edit_email" name="email" type="email" class="form-control sa-input-modern" required>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Password</label>
               <div class="input-group">
                 <input id="edit_kata_sandi" name="kata_sandi" type="password"
-                       class="form-control form-control-modern" placeholder="Kosongkan jika tidak diubah">
-                <button class="btn btn-light" type="button" id="btnToggleEditPass">
+                       class="form-control sa-input-modern" placeholder="Kosongkan jika tidak diubah">
+                <button class="btn sa-btn-soft-color" type="button" id="btnToggleEditPass">
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
@@ -270,14 +256,14 @@
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Instansi</label>
-              <select id="edit_id_instansi" name="id_instansi" class="form-select form-control-modern" required>
+              <select id="edit_id_instansi" name="id_instansi" class="form-select sa-input-modern" required>
                 <option value="" disabled>Pilih instansi...</option>
               </select>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Role</label>
-              <select id="edit_role" name="role" class="form-select form-control-modern">
+              <select id="edit_role" name="role" class="form-select sa-input-modern">
                 <option value="admin_instansi">admin_instansi</option>
                 <option value="super_admin">super_admin</option>
               </select>
@@ -285,53 +271,63 @@
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Status</label>
-              <select id="edit_status" name="status" class="form-select form-control-modern">
+              <select id="edit_status" name="status" class="form-select sa-input-modern">
                 <option value="aktif">Aktif</option>
                 <option value="nonaktif">Nonaktif</option>
               </select>
             </div>
-
           </div>
         </form>
       </div>
 
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" form="formEditAdmin" class="btn btn-primary-main btn-elev">Simpan Perubahan</button>
+        <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" form="formEditAdmin" class="btn sa-btn-primary-color">
+          <i class="bi bi-save me-1"></i>
+          Simpan Perubahan
+        </button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL TOGGLE STATUS --}}
 <div class="modal fade" id="modalToggleStatus" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-semibold">Ubah Status</h5>
+        <div>
+            <div class="sa-modal-kicker">Konfirmasi</div>
+            <h5 class="modal-title fw-bold mb-0">Ubah Status</h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body pt-2">
-        <div class="alert alert-warning border-0 rounded-3 mb-0">
+        <div class="alert alert-warning border-0 rounded-4 mb-0">
           Ubah status admin <span class="fw-semibold" id="toggle_name">Admin</span>?
         </div>
       </div>
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-primary-main btn-elev" id="btnConfirmToggleStatus">Ya, Ubah</button>
+        <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn sa-btn-primary-color" id="btnConfirmToggleStatus">Ya, Ubah</button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL RESET PASSWORD --}}
 <div class="modal fade" id="modalResetPassword" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-semibold">Reset Password</h5>
+        <div>
+            <div class="sa-modal-kicker text-warning">Keamanan</div>
+            <h5 class="modal-title fw-bold mb-0">Reset Password</h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body pt-2">
-        <div class="alert alert-warning border-0 rounded-3 mb-0">
+        <div class="alert alert-warning border-0 rounded-4 mb-0">
           Buat password sementara untuk <span class="fw-semibold" id="reset_name">Admin</span>?
         </div>
         <div class="small text-muted mt-2">
@@ -339,18 +335,22 @@
         </div>
       </div>
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-warning btn-elev" id="btnConfirmResetPassword">Ya, Reset Password</button>
+        <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn sa-btn-warning-color" id="btnConfirmResetPassword">Ya, Reset Password</button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL PASSWORD SEMENTARA --}}
 <div class="modal fade" id="modalPasswordSementara" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-semibold">Password Sementara</h5>
+        <div>
+            <div class="sa-modal-kicker text-success">Berhasil</div>
+            <h5 class="modal-title fw-bold mb-0">Password Sementara</h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body pt-2">
@@ -364,41 +364,46 @@
         <div class="temp-password-box mb-3" id="temporaryPasswordValue">-</div>
 
         <div class="d-grid">
-          <button type="button" class="btn btn-outline-primary" id="btnCopyTemporaryPassword">
+          <button type="button" class="btn sa-btn-primary-outline-color" id="btnCopyTemporaryPassword">
             <i class="bi bi-clipboard me-1"></i> Salin Password
           </button>
         </div>
       </div>
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-primary-main" data-bs-dismiss="modal">OK</button>
+        <button type="button" class="btn sa-btn-primary-color" data-bs-dismiss="modal">OK</button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL HAPUS ADMIN --}}
 <div class="modal fade" id="modalHapusAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-semibold">Konfirmasi Hapus</h5>
+        <div>
+            <div class="sa-modal-kicker text-danger">Konfirmasi</div>
+            <h5 class="modal-title fw-bold mb-0">Hapus Admin</h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body pt-2">
-        <div class="alert alert-danger border-0 rounded-3 mb-0">
+        <div class="alert alert-danger border-0 rounded-4 mb-0">
           Anda yakin ingin menghapus <span class="fw-semibold" id="hapus_name">Admin</span>?
         </div>
       </div>
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-danger btn-elev" id="btnConfirmHapusAdmin">Ya, Hapus</button>
+        <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn sa-btn-danger-color" id="btnConfirmHapusAdmin">Ya, Hapus</button>
       </div>
     </div>
   </div>
 </div>
 
+{{-- MODAL NOTIF --}}
 <div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4">
+    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
       <div class="modal-body text-center p-4">
         <div id="notifIcon" class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
              style="width:64px;height:64px;">
@@ -406,7 +411,7 @@
         </div>
         <h5 class="fw-bold mb-2" id="notifTitle">Berhasil</h5>
         <p class="text-muted mb-3" id="notifMessage">Data berhasil diproses.</p>
-        <button type="button" class="btn btn-primary-main w-100" data-bs-dismiss="modal">Tutup</button>
+        <button type="button" class="btn sa-btn-primary-color w-100" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
   </div>
@@ -539,7 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const dropdownMenuHtml = isSuperAdmin
         ? `
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm sa-dropdown-menu">
             <li>
               <button class="dropdown-item btn-reset"
                 data-id="${id}"
@@ -551,7 +556,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </ul>
         `
         : `
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm sa-dropdown-menu">
             <li>
               <button class="dropdown-item btn-edit"
                 data-id="${id}"
@@ -597,26 +602,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
       tbody.innerHTML += `
         <tr>
-          <td class="text-muted fw-semibold">${idx+1}</td>
           <td>
-            <div class="d-flex align-items-center gap-3">
-              <div class="avatar-circle">${avatar}</div>
+            <span class="sa-row-number">${idx+1}</span>
+          </td>
+
+          <td>
+            <div class="sa-pengguna-usercell">
+              <div class="sa-pengguna-avatar">${avatar}</div>
               <div>
-                <div class="fw-semibold text-dark">${encodeHTML(nama)}</div>
-                <div class="text-muted small">${encodeHTML(username)} • ${encodeHTML(email)}</div>
+                <div class="sa-pengguna-name">${encodeHTML(nama)}</div>
+                <div class="sa-pengguna-meta">${encodeHTML(username)} • ${encodeHTML(email)}</div>
               </div>
             </div>
           </td>
-          <td class="fw-semibold">${encodeHTML(instansi)}</td>
+
+          <td>
+            <div class="sa-pengguna-instansi">${encodeHTML(instansi)}</div>
+          </td>
+
           <td>
             ${status === "aktif"
-              ? `<span class="badge-status badge-status--active"><span class="dot dot-success"></span>Aktif</span>`
-              : `<span class="badge-status badge-status--inactive"><span class="dot dot-warning"></span>Nonaktif</span>`
+              ? `<span class="sa-status-chip active"><span class="dot dot-success"></span>Aktif</span>`
+              : `<span class="sa-status-chip inactive"><span class="dot dot-warning"></span>Nonaktif</span>`
             }
           </td>
+
           <td class="text-end">
             <div class="dropdown">
-              <button class="btn btn-light btn-sm btn-icon" data-bs-toggle="dropdown">
+              <button class="btn sa-action-btn" data-bs-toggle="dropdown">
                 <i class="bi bi-three-dots-vertical"></i>
               </button>
               ${dropdownMenuHtml}

@@ -1,90 +1,111 @@
-{{-- resources/views/super-admin/pertanyaan.blade.php --}}
 @extends('layouts.super-admin')
 
 @section('title', 'Pertanyaan Kuesioner')
 @section('page-title', 'Pertanyaan Kuesioner')
 
 @section('content')
-<div class="page-header mb-3">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <h4 class="mb-0 fw-semibold text-dark">Pertanyaan Kuesioner</h4>
-            </div>
-        </div>
+<div class="saq-wrap sa-pertanyaan-page">
 
-        <div class="d-flex gap-2">
-            <button class="btn btn-primary-main btn-sm btn-elev"
-                    type="button"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalTambahPertanyaan">
-                <i class="bi bi-plus-lg me-1"></i>
-                Tambah Pertanyaan
-            </button>
+    {{-- HERO --}}
+    <div class="sa-pertanyaan-hero mb-4">
+        <div class="sa-pertanyaan-hero__content">
+            <div>
+                <div class="sa-pertanyaan-hero__badge">
+                    <i class="bi bi-ui-checks-grid me-2"></i>
+                    Manajemen Kuesioner
+                </div>
+                <h3 class="sa-pertanyaan-hero__title mb-2">Pertanyaan Kuesioner</h3>
+            </div>
+
+            <div class="sa-pertanyaan-hero__action">
+                <button class="btn sa-btn-primary-color"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalTambahPertanyaan">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Tambah Pertanyaan
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
-<div class="card card-elev border-0 rounded-4 overflow-hidden">
-    <div class="card-body pb-0">
-        {{-- Toolbar: Search + Info --}}
-        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
-            <div class="text-muted small">
-                Total: <span id="qaTotal" class="fw-semibold text-dark">—</span> pertanyaan
-                <span class="mx-2 text-muted">•</span>
-                Terakhir diperbarui: <span id="qaLastUpdated" class="fw-semibold text-dark">—</span>
+    {{-- PANEL --}}
+    <div class="sa-pertanyaan-panel">
+        <div class="sa-pertanyaan-panel__top">
+            <div class="sa-pertanyaan-info">
+                <div class="sa-pertanyaan-info__item">
+                    <div class="sa-pertanyaan-info__icon bg-primary-subtle text-primary">
+                        <i class="bi bi-patch-question"></i>
+                    </div>
+                    <div>
+                        <div class="sa-pertanyaan-info__label">Total Pertanyaan</div>
+                        <div class="sa-pertanyaan-info__value">
+                            <span id="qaTotal">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sa-pertanyaan-info__item">
+                    <div class="sa-pertanyaan-info__icon bg-info-subtle text-info">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <div class="sa-pertanyaan-info__label">Terakhir Diperbarui</div>
+                        <div class="sa-pertanyaan-info__value">
+                            <span id="qaLastUpdated">—</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <form class="d-flex" role="search" aria-label="Cari pertanyaan" onsubmit="return false;">
-                <div class="input-group input-group-sm input-group-modern">
-                    <span class="input-group-text bg-white border-end-0">
+            <form class="sa-pertanyaan-search" role="search" aria-label="Cari pertanyaan" onsubmit="return false;">
+                <div class="input-group">
+                    <span class="input-group-text sa-pertanyaan-search__icon">
                         <i class="bi bi-search"></i>
                     </span>
                     <input id="qaSearchInput"
                            type="text"
-                           class="form-control border-start-0"
+                           class="form-control sa-pertanyaan-search__input"
                            placeholder="Cari pertanyaan, kategori, jenis jawaban…"
                            aria-label="Cari pertanyaan">
                 </div>
             </form>
         </div>
+
+        <div class="table-responsive">
+            <table class="table sa-pertanyaan-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 44px;"></th>
+                        <th style="width: 70px;">No</th>
+                        <th>Pertanyaan</th>
+                        <th style="width: 170px;">Kategori</th>
+                        <th style="width: 170px;">Jenis Jawaban</th>
+                        <th style="width: 92px;" class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="qaTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Memuat data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-modern align-middle mb-0">
-            <thead>
-            <tr>
-                {{-- ✅ kolom drag handle --}}
-                <th style="width:40px;"></th>
-
-                <th class="col-no">No</th>
-                <th>Pertanyaan</th>
-                <th class="col-meta">Kategori</th>
-                <th class="col-meta">Jenis Jawaban</th>
-                <th class="col-action text-end">Aksi</th>
-            </tr>
-            </thead>
-
-            {{-- ✅ tbody tetap diisi dari API --}}
-            <tbody id="qaTableBody">
-                <tr>
-                    <td colspan="6" class="text-center text-muted py-4">
-                        Memuat data...
-                    </td>
-                </tr>
-            </tbody>
-
-        </table>
-    </div>
 </div>
 
 {{-- MODAL: Tambah Pertanyaan --}}
 <div class="modal fade" id="modalTambahPertanyaan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
+        <div class="modal-content border-0 rounded-4 sa-pertanyaan-modal">
             <div class="modal-header border-0 pb-0">
                 <div>
-                    <h5 class="modal-title fw-semibold">Tambah Pertanyaan</h5>
+                    <div class="sa-modal-kicker">Form Data Baru</div>
+                    <h5 class="modal-title fw-bold mb-0">Tambah Pertanyaan</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -94,7 +115,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Teks Pertanyaan</label>
                         <textarea id="inpTeksPertanyaan"
-                                  class="form-control form-control-modern"
+                                  class="form-control sa-input-modern"
                                   rows="3"
                                   maxlength="250"
                                   placeholder="Contoh: Bagaimana pendapat Anda mengenai kecepatan pelayanan?"
@@ -107,7 +128,7 @@
                             <label class="form-label fw-semibold">Kategori</label>
                             <input id="inpKategori"
                                    type="text"
-                                   class="form-control form-control-modern"
+                                   class="form-control sa-input-modern"
                                    placeholder="Contoh: Waktu Pelayanan"
                                    required>
                             <div class="form-text">Gunakan kategori konsisten agar mudah dikelompokkan.</div>
@@ -115,7 +136,7 @@
 
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Jenis Jawaban</label>
-                            <select id="inpJenisJawaban" class="form-select form-control-modern" required>
+                            <select id="inpJenisJawaban" class="form-select sa-input-modern" required>
                                 <option value="skala_1_5">Skala 1–5</option>
                                 <option value="isian_singkat">Isian singkat</option>
                                 <option value="pilihan_ganda">Pilihan ganda</option>
@@ -127,8 +148,11 @@
             </div>
 
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button id="btnSimpanPertanyaan" type="button" class="btn btn-primary-main btn-elev">Simpan</button>
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button id="btnSimpanPertanyaan" type="button" class="btn sa-btn-primary-color">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Simpan
+                </button>
             </div>
         </div>
     </div>
@@ -137,10 +161,11 @@
 {{-- MODAL: Edit Pertanyaan --}}
 <div class="modal fade" id="modalEditPertanyaan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
+        <div class="modal-content border-0 rounded-4 sa-pertanyaan-modal">
             <div class="modal-header border-0 pb-0">
                 <div>
-                    <h5 class="modal-title fw-semibold">Edit Pertanyaan</h5>
+                    <div class="sa-modal-kicker">Pembaruan Data</div>
+                    <h5 class="modal-title fw-bold mb-0">Edit Pertanyaan</h5>
                     <div class="text-muted small">Perubahan akan langsung berpengaruh pada formulir publik.</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -150,18 +175,18 @@
                 <form id="formEditPertanyaan">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Teks Pertanyaan</label>
-                        <textarea id="editTeksPertanyaan" class="form-control form-control-modern" rows="3" maxlength="250" required></textarea>
+                        <textarea id="editTeksPertanyaan" class="form-control sa-input-modern" rows="3" maxlength="250" required></textarea>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Kategori</label>
-                            <input id="editKategori" type="text" class="form-control form-control-modern" required>
+                            <input id="editKategori" type="text" class="form-control sa-input-modern" required>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Jenis Jawaban</label>
-                            <select id="editJenisJawaban" class="form-select form-control-modern" required>
+                            <select id="editJenisJawaban" class="form-select sa-input-modern" required>
                                 <option value="skala_1_5">Skala 1–5</option>
                                 <option value="isian_singkat">Isian singkat</option>
                                 <option value="pilihan_ganda">Pilihan ganda</option>
@@ -172,8 +197,11 @@
             </div>
 
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button id="btnUpdatePertanyaan" type="button" class="btn btn-primary-main btn-elev">Simpan</button>
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button id="btnUpdatePertanyaan" type="button" class="btn sa-btn-primary-color">
+                    <i class="bi bi-save me-1"></i>
+                    Simpan
+                </button>
             </div>
         </div>
     </div>
@@ -182,22 +210,24 @@
 {{-- MODAL: Hapus --}}
 <div class="modal fade" id="modalHapusPertanyaan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
+        <div class="modal-content border-0 rounded-4 sa-pertanyaan-modal">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-semibold">Konfirmasi Hapus</h5>
+                <div>
+                    <div class="sa-modal-kicker text-danger">Konfirmasi</div>
+                    <h5 class="modal-title fw-bold mb-0">Hapus Pertanyaan</h5>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <div class="modal-body pt-2">
-                <div class="alert alert-warning border-0 rounded-3 mb-0">
-                    Pertanyaan yang dihapus tidak akan tampil pada formulir publik.
-                    Pastikan ini sudah sesuai kebijakan instansi.
+                <div class="alert alert-warning border-0 rounded-4 mb-0">
+                    Pertanyaan yang dihapus tidak akan tampil pada formulir publik. Pastikan ini sudah sesuai kebijakan instansi.
                 </div>
             </div>
 
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button id="btnConfirmHapusPertanyaan" type="button" class="btn btn-danger btn-elev">
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button id="btnConfirmHapusPertanyaan" type="button" class="btn sa-btn-danger-color">
                     <i class="bi bi-trash3 me-1"></i> Hapus
                 </button>
             </div>
@@ -207,7 +237,6 @@
 @endsection
 
 @push('scripts')
-{{-- ✅ SortableJS untuk drag-drop --}}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 
 <script>
@@ -235,20 +264,18 @@
     return meta ? meta.getAttribute('content') : null;
   }
 
-  // ✅ init drag-drop sekali (tabel diisi ulang, tapi sortable cukup sekali)
   let sortableInited = false;
   function initSortable() {
     const search = (searchInput?.value || '').trim();
-    if (search) return; // saat search, drag tidak dipakai (biar aman)
-
+    if (search) return;
     if (sortableInited) return;
+
     sortableInited = true;
 
     new Sortable(tbody, {
       handle: '.drag-handle',
       animation: 150,
       onEnd: async function () {
-        // ambil urutan terbaru
         const order = [...tbody.querySelectorAll('tr')]
           .filter(tr => tr.dataset.id)
           .map((tr, index) => ({
@@ -256,7 +283,6 @@
             urutan: index + 1
           }));
 
-        // kirim ke server
         const res = await fetch('/api/super-admin/pertanyaan/reorder', {
           method: 'POST',
           headers: {
@@ -274,7 +300,6 @@
           return;
         }
 
-        // update nomor tampilan (No) setelah drag
         [...tbody.querySelectorAll('tr')].forEach((tr, idx) => {
           const noCell = tr.querySelector('[data-no]');
           if (noCell) noCell.textContent = idx + 1;
@@ -292,7 +317,6 @@
       url.searchParams.set('per_page', '50');
       if (search) url.searchParams.set('search', search);
 
-      // ✅ FIX PENTING: kirim cookie/session agar tidak 403 Forbidden
       const res = await fetch(url.toString(), {
         headers: { 'Accept': 'application/json' },
         credentials: 'same-origin'
@@ -317,30 +341,41 @@
         const category = escapeHtml(item.category);
         const answerTypeLabel = escapeHtml(item.answer_type_label ?? item.answer_type);
 
+        let answerTypeClass = 'sa-qa-type';
+        if ((item.answer_type ?? '') === 'skala_1_5') answerTypeClass += ' scale';
+        if ((item.answer_type ?? '') === 'isian_singkat') answerTypeClass += ' short';
+        if ((item.answer_type ?? '') === 'pilihan_ganda') answerTypeClass += ' choice';
+
         return `
           <tr data-id="${item.id}">
-            <td class="drag-handle text-muted" style="cursor:grab; user-select:none;">☰</td>
+            <td class="drag-handle text-muted" style="cursor:grab; user-select:none;">
+              <span class="sa-qa-drag">☰</span>
+            </td>
 
-            <td class="text-muted fw-semibold" data-no>${no}</td>
+            <td data-no>
+              <span class="sa-row-number">${no}</span>
+            </td>
 
             <td>
-              <div class="fw-semibold text-dark">${text}</div>
-              <div class="text-muted small">
-                ${(item.is_public ?? true) ? 'Ditampilkan pada formulir publik' : 'Tidak ditampilkan'} • ${answerTypeLabel}
+              <div class="sa-qa-question">
+                <div class="sa-qa-question__title">${text}</div>
+                <div class="sa-qa-question__meta">
+                  ${(item.is_public ?? true) ? 'Ditampilkan pada formulir publik' : 'Tidak ditampilkan'} • ${answerTypeLabel}
+                </div>
               </div>
             </td>
 
             <td>
-              <span class="badge badge-pill">${category}</span>
+              <span class="sa-qa-category">${category}</span>
             </td>
 
             <td>
-              <span class="badge badge-outline">${answerTypeLabel}</span>
+              <span class="${answerTypeClass}">${answerTypeLabel}</span>
             </td>
 
             <td class="text-end">
               <div class="dropdown">
-                <button class="btn btn-light btn-sm btn-icon"
+                <button class="btn sa-action-btn"
                         type="button"
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
@@ -348,7 +383,7 @@
                   <i class="bi bi-three-dots-vertical"></i>
                 </button>
 
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm sa-dropdown-menu">
                   <li>
                     <button class="dropdown-item js-edit"
                             type="button"
@@ -377,7 +412,6 @@
         `;
       }).join('');
 
-      // ✅ aktifkan sortable (setelah tabel terisi)
       initSortable();
 
     } catch (e) {
@@ -400,10 +434,9 @@
 })();
 </script>
 
-{{-- ✅ Script edit/hapus (tetap seperti yang kamu punya) --}}
 <script>
 (function () {
-  let selectedId = null; // id pertanyaan yang sedang dipilih (edit/hapus)
+  let selectedId = null;
 
   const modalEditEl = document.getElementById('modalEditPertanyaan');
   const modalHapusEl = document.getElementById('modalHapusPertanyaan');
@@ -486,7 +519,7 @@
       }
 
       btnUpdate.disabled = true;
-      btnUpdate.textContent = 'Menyimpan...';
+      btnUpdate.innerHTML = 'Menyimpan...';
 
       try {
         await fetchJson(`/api/super-admin/pertanyaan/${selectedId}`, {
@@ -503,7 +536,7 @@
         alert(err.message || 'Gagal menyimpan perubahan.');
       } finally {
         btnUpdate.disabled = false;
-        btnUpdate.textContent = 'Simpan';
+        btnUpdate.innerHTML = '<i class="bi bi-save me-1"></i> Simpan';
       }
     });
   }
@@ -536,7 +569,6 @@
 })();
 </script>
 
-{{-- ✅ Script tambah (tetap seperti yang kamu punya) --}}
 <script>
 (function () {
   const btnSave = document.getElementById('btnSimpanPertanyaan');
@@ -600,7 +632,7 @@
       alert(e.message || 'Terjadi kesalahan.');
     } finally {
       btnSave.disabled = false;
-      btnSave.textContent = 'Simpan';
+      btnSave.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan';
     }
   }
 
