@@ -3,98 +3,130 @@
 @section('title', 'Survei Kepuasan Masyarakat')
 
 @section('content')
+<div class="survey-page">
+    {{-- HERO --}}
+    <div class="survey-hero mb-3 text-center">
+        <div class="form-step-badge mb-2">Langkah 3 dari 4</div>
 
-{{-- HEADER --}}
-<div class="mb-4 text-center">
-    <div class="form-step-label mb-1">Langkah 3 dari 4</div>
-    <h4 class="fw-bold mb-1">Survei Kepuasan Masyarakat</h4>
-    <p class="survey-subtitle mb-0">
-        Berikan penilaian Anda terhadap kualitas pelayanan dengan memberikan rating bintang 1–5
-        pada setiap pertanyaan berikut. Nilai 1 menunjukkan <strong>sangat tidak puas</strong>,
-        sedangkan nilai 5 menunjukkan <strong>sangat puas</strong>.
-    </p>
-    <p class="survey-note-required mt-1 mb-0">
-        <span class="text-danger">*</span> Semua pertanyaan wajib diisi sebelum melanjutkan ke kritik dan saran.
-    </p>
-</div>
+        <h4 class="survey-title mb-2">Survei Kepuasan Masyarakat</h4>
 
-{{-- INSTANSI & JENIS LAYANAN (VERTIKAL) --}}
-<div class="card card-hero survey-meta-card mb-4">
-    <div class="mb-3">
-        <div class="survey-meta-label">Instansi</div>
-        <div class="survey-meta-value" id="namaInstansi">-</div>
+        <p class="survey-subtitle mb-1">
+            Berikan penilaian Anda terhadap kualitas pelayanan dengan memberikan rating bintang 1–5
+            pada setiap pertanyaan berikut. Nilai 1 menunjukkan <strong>sangat tidak puas</strong>,
+            sedangkan nilai 5 menunjukkan <strong>sangat puas</strong>.
+        </p>
+
+        <p class="survey-note-required mb-0">
+            <span class="text-warning">*</span> Semua pertanyaan wajib diisi sebelum melanjutkan ke kritik dan saran.
+        </p>
     </div>
 
-    <div>
-        <label class="form-label mb-1" for="layananSelect">
-            Jenis Layanan yang Anda Terima <span class="text-danger">*</span>
-        </label>
-        <select class="form-select" name="layanan" id="layananSelect">
-            <option value="">Pilih layanan</option>
-        </select>
+    {{-- INFORMASI LAYANAN --}}
+    <div class="card survey-card survey-meta-card mb-3">
+        <div class="survey-card-body">
+            <div class="survey-section-head mb-3">
+                <div>
+                    <h5 class="mb-0">Informasi Layanan</h5>
+                    <small>Pastikan data layanan yang dipilih sudah sesuai</small>
+                </div>
+            </div>
 
-        <div class="survey-help-text mt-1" id="layananHelp">
-            Pilih jenis layanan yang paling sesuai dengan keperluan Anda.
-        </div>
+            <div class="survey-meta-grid">
+                <div class="survey-meta-group">
+                    <div class="survey-meta-label">Instansi</div>
+                    <div class="survey-meta-value" id="namaInstansi">-</div>
+                </div>
 
-        <div id="layananError" class="survey-field-error d-none">
-            Silakan pilih jenis layanan terlebih dahulu.
-        </div>
-    </div>
-</div>
+                <div class="survey-meta-group">
+                    <label class="form-label survey-label mb-2" for="layananSelect">
+                        Jenis Layanan yang Anda Terima <span class="text-danger">*</span>
+                    </label>
 
-{{-- KETERANGAN PENILAIAN --}}
-<div class="card card-hero survey-legend-card mb-4">
-    <div class="survey-legend-label">Keterangan Penilaian</div>
-    <div class="survey-legend-list">
-        <div class="survey-legend-item">
-            <span class="survey-legend-stars">★☆☆☆☆</span>
-            <span>Sangat Tidak Puas</span>
-        </div>
-        <div class="survey-legend-item">
-            <span class="survey-legend-stars">★★☆☆☆</span>
-            <span>Tidak Puas</span>
-        </div>
-        <div class="survey-legend-item">
-            <span class="survey-legend-stars">★★★☆☆</span>
-            <span>Cukup Puas</span>
-        </div>
-        <div class="survey-legend-item">
-            <span class="survey-legend-stars">★★★★☆</span>
-            <span>Puas</span>
-        </div>
-        <div class="survey-legend-item">
-            <span class="survey-legend-stars">★★★★★</span>
-            <span>Sangat Puas</span>
+                    <div class="survey-select-wrap">
+                        <select class="form-select survey-select" name="layanan" id="layananSelect" aria-describedby="layananHelp layananHint">
+                            <option value="">Pilih layanan</option>
+                        </select>
+                    </div>
+
+                    <div class="survey-select-hint mt-1" id="layananHint">
+                        Klik kolom untuk melihat daftar layanan yang tersedia.
+                    </div>
+
+                    <div id="layananError" class="survey-field-error d-none mt-2">
+                        Silakan pilih jenis layanan terlebih dahulu.
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
 
-{{-- PERTANYAAN SURVEI --}}
-<div id="questionContainer"></div>
+    {{-- KETERANGAN PENILAIAN --}}
+    <div class="card survey-card survey-legend-card mb-3">
+        <div class="survey-card-body">
+            <div class="survey-legend-title mb-2">Keterangan Penilaian</div>
 
-{{-- PROGRESS SURVEI --}}
-<div class="card card-hero survey-progress-summary mb-3">
-    <div class="survey-progress-header">
-        <span class="survey-progress-label">Progress Survei</span>
-        <span class="survey-progress-count" data-progress-label>
-            0/0 pertanyaan
-        </span>
+            <div class="survey-legend-strip">
+                <div class="legend-inline-item">
+                    <span class="legend-stars legend-stars-1">★☆☆☆☆</span>
+                    <span class="legend-separator">–</span>
+                    <span class="legend-text">Sangat Tidak Puas</span>
+                </div>
+
+                <div class="legend-inline-item">
+                    <span class="legend-stars legend-stars-2">★★☆☆☆</span>
+                    <span class="legend-separator">–</span>
+                    <span class="legend-text">Tidak Puas</span>
+                </div>
+
+                <div class="legend-inline-item">
+                    <span class="legend-stars legend-stars-3">★★★☆☆</span>
+                    <span class="legend-separator">–</span>
+                    <span class="legend-text">Cukup Puas</span>
+                </div>
+
+                <div class="legend-inline-item">
+                    <span class="legend-stars legend-stars-4">★★★★☆</span>
+                    <span class="legend-separator">–</span>
+                    <span class="legend-text">Puas</span>
+                </div>
+
+                <div class="legend-inline-item">
+                    <span class="legend-stars legend-stars-5">★★★★★</span>
+                    <span class="legend-separator">–</span>
+                    <span class="legend-text">Sangat Puas</span>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="progress-container">
-        <div class="progress-bar-inner" data-progress-bar style="width: 0%;"></div>
+
+    {{-- PERTANYAAN --}}
+    <div id="questionContainer" class="survey-question-list"></div>
+
+    {{-- PROGRESS --}}
+    <div class="card survey-card survey-progress-summary mb-3">
+        <div class="survey-card-body survey-progress-body">
+            <div class="survey-progress-header">
+                <span class="survey-progress-label">Progress Survei</span>
+                <span class="survey-progress-count" data-progress-label>0/0 pertanyaan</span>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar-inner" data-progress-bar style="width: 0%;"></div>
+            </div>
+        </div>
     </div>
-</div>
 
-{{-- pesan error global --}}
-<div id="surveyError" class="form-error-global text-center d-none"></div>
+    {{-- ERROR --}}
+    <div id="surveyError" class="form-error-global text-center d-none"></div>
 
-<div class="text-center mt-3 mb-5">
-    <a href="{{ route('masyarakat.kritik-saran') }}"
-       class="btn btn-primary-main"
-       id="btnNextSurvey">
-        Lanjut ke kritik &amp; saran
-    </a>
+    {{-- BUTTON --}}
+    <div class="text-center mt-3 mb-4">
+        <a href="{{ route('masyarakat.kritik-saran') }}"
+           class="btn btn-survey-next"
+           id="btnNextSurvey">
+            Lanjut ke kritik &amp; saran
+        </a>
+    </div>
 </div>
 @endsection
 
@@ -227,6 +259,28 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     }
 
+    function getRatingText(val) {
+        switch (Number(val)) {
+            case 1: return 'Sangat Tidak Puas';
+            case 2: return 'Tidak Puas';
+            case 3: return 'Cukup Puas';
+            case 4: return 'Puas';
+            case 5: return 'Sangat Puas';
+            default: return 'Belum dipilih';
+        }
+    }
+
+    function getRatingClass(val) {
+        switch (Number(val)) {
+            case 1: return 'rating-badge-simple is-1';
+            case 2: return 'rating-badge-simple is-2';
+            case 3: return 'rating-badge-simple is-3';
+            case 4: return 'rating-badge-simple is-4';
+            case 5: return 'rating-badge-simple is-5';
+            default: return 'rating-badge-simple';
+        }
+    }
+
     async function loadQuestions() {
         const res = await fetch('/api/pertanyaan', {
             credentials: 'same-origin'
@@ -247,21 +301,38 @@ document.addEventListener('DOMContentLoaded', async function () {
             const nilaiExisting = jawabanExisting ? Number(jawabanExisting.nilai) : 0;
 
             container.insertAdjacentHTML('beforeend', `
-                <div class="card card-hero survey-question-card">
-                    <div class="mb-2 fw-semibold">
-                        ${index + 1}. ${q.teks}
-                    </div>
+                <div class="card survey-card survey-question-card">
+                    <div class="survey-card-body survey-question-body">
+                        <div class="survey-question-row">
+                            <div class="survey-question-left">
+                                <div class="survey-question-top">
+                                    <div class="survey-question-number">Pertanyaan ${index + 1}</div>
+                                </div>
 
-                    <div class="star-rating" data-id="${q.id_pertanyaan}">
-                        ${[1,2,3,4,5].map(v =>
-                            `<span class="star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}">★</span>`
-                        ).join('')}
-                    </div>
+                                <div class="survey-question-text">
+                                    ${index + 1}. ${q.teks}
+                                </div>
+                            </div>
 
-                    <input type="hidden"
-                        class="rating-input"
-                        data-id="${q.id_pertanyaan}"
-                        value="${nilaiExisting}">
+                            <div class="survey-question-right">
+                                <div class="${getRatingClass(nilaiExisting)}" data-rating-badge="${q.id_pertanyaan}">
+                                    ${getRatingText(nilaiExisting)}
+                                </div>
+
+                                <div class="star-rating" data-id="${q.id_pertanyaan}" aria-label="Penilaian bintang">
+                                    ${[1,2,3,4,5].map(v =>
+                                        `<button type="button" class="survey-star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}" title="${v} bintang" aria-label="${v} bintang">★</button>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <input
+                            type="hidden"
+                            class="rating-input"
+                            data-id="${q.id_pertanyaan}"
+                            value="${nilaiExisting}">
+                    </div>
                 </div>
             `);
         });
@@ -283,9 +354,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         jawabanDraft = jawaban;
 
         sessionStorage.setItem('jawaban', JSON.stringify(jawaban));
+
         if (instansiId) {
             sessionStorage.setItem('id_instansi', instansiId);
         }
+
         if (layananSelect.value) {
             sessionStorage.setItem('id_layanan', layananSelect.value);
         }
@@ -298,20 +371,28 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
+    function updateRatingBadge(qid, val) {
+        const badge = document.querySelector(`[data-rating-badge="${qid}"]`);
+        if (!badge) return;
+
+        badge.className = getRatingClass(val);
+        badge.innerText = getRatingText(val);
+    }
+
     function initStars() {
         document.querySelectorAll('.star-rating').forEach(box => {
             const qid = box.dataset.id;
 
-            box.querySelectorAll('.star').forEach(star => {
+            box.querySelectorAll('.survey-star').forEach(star => {
                 star.addEventListener('click', async () => {
                     const val = Number(star.dataset.value);
 
-                    box.querySelectorAll('.star').forEach(s => {
+                    box.querySelectorAll('.survey-star').forEach(s => {
                         s.classList.toggle('active', Number(s.dataset.value) <= val);
                     });
 
                     document.querySelector(`.rating-input[data-id="${qid}"]`).value = val;
-
+                    updateRatingBadge(qid, val);
                     updateProgress();
                     hideGlobalError();
 
