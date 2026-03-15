@@ -14,7 +14,7 @@
         }
 
         .page {
-            padding: 22px 26px;
+            padding: 18px 20px;
         }
 
         .page-break {
@@ -87,21 +87,21 @@
         }
 
         .section-title {
-            font-size: 15px;
+            font-size: 13px;
             font-weight: bold;
             color: #0f172a;
             background: #e0ecff;
             border-left: 6px solid #2563eb;
-            padding: 8px 10px;
-            margin-bottom: 12px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
             border-radius: 6px;
         }
 
         .sub-title {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: bold;
             color: #1e3a8a;
-            margin: 12px 0 6px;
+            margin: 8px 0 4px;
         }
 
         .narrative {
@@ -174,8 +174,9 @@
 
         th, td {
             border: 1px solid #cbd5e1;
-            padding: 5px 6px;
+            padding: 4px 5px;
             vertical-align: top;
+            word-break: break-word;
         }
 
         th {
@@ -193,101 +194,35 @@
             text-align: center;
         }
 
+        .text-right {
+            text-align: right;
+        }
+
         .small {
-            font-size: 9px;
-        }
-
-        .info-table td {
-            padding: 4px 6px;
-        }
-
-        .info-table .label {
-            width: 18%;
-            font-weight: bold;
-            background: #eff6ff;
-            color: #1e3a8a;
-        }
-
-        .respondent-card {
-            border: 1px solid #cbd5e1;
-            border-left: 5px solid #3b82f6;
-            border-radius: 10px;
-            padding: 8px 10px;
-            margin-bottom: 10px;
-            page-break-inside: avoid;
-            background: #ffffff;
-        }
-
-        .respondent-title {
-            font-size: 11px;
-            font-weight: bold;
-            color: #1e3a8a;
-            margin-bottom: 6px;
-            padding-bottom: 4px;
-            border-bottom: 1px solid #dbeafe;
+            font-size: 8px;
         }
 
         .compact-table th,
         .compact-table td {
-            font-size: 9px;
-            padding: 4px 5px;
+            font-size: 8px;
+            padding: 3px 4px;
         }
 
-        .compact-table th {
-            background: #3b82f6;
-            color: #ffffff;
+        .answers-matrix-table th,
+        .answers-matrix-table td {
+            font-size: 7px;
+            padding: 2px 3px;
+            text-align: center;
+            vertical-align: middle;
         }
 
-        .note-grid {
-            width: 100%;
-            margin-top: 6px;
-            border-collapse: separate;
-            border-spacing: 6px;
-        }
-
-        .note-grid td {
-            border: none;
-            padding: 0;
-            vertical-align: top;
-        }
-
-        .note-box {
-            border-radius: 8px;
-            padding: 8px 10px;
-            min-height: 40px;
-            font-size: 9px;
-            line-height: 1.5;
-        }
-
-        .kritik-box {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-        }
-
-        .saran-box {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-        }
-
-        .note-title {
-            font-weight: bold;
-            margin-bottom: 4px;
-            font-size: 10px;
-        }
-
-        .answers-table th,
-        .answers-table td {
-            font-size: 9px;
-            padding: 3px 5px;
-        }
-
-        .answers-table th {
-            background: #0ea5e9;
-            color: #ffffff;
+        .answers-matrix-table td:nth-child(2),
+        .answers-matrix-table td:nth-child(3) {
+            text-align: left;
         }
 
         .footer-note {
-            margin-top: 14px;
+            margin-top: 12px;
             font-size: 9px;
             color: #64748b;
             text-align: right;
@@ -310,6 +245,95 @@
             $logoData = file_get_contents($logoPath);
             $logoBase64 = 'data:image/' . $logoType . ';base64,' . base64_encode($logoData);
         }
+
+        $surveyCollection = collect($surveyDetails ?? []);
+
+        // Ambil seluruh pertanyaan unik
+        $allQuestions = $surveyCollection
+            ->flatMap(function ($detail) {
+                return collect($detail['answers'] ?? [])->map(function ($answer) {
+                    return $answer->pertanyaan ?? null;
+                });
+            })
+            ->filter()
+            ->unique()
+            ->values();
+
+        // Buat mapping pertanyaan => kode Q1, Q2, dst
+        $questionMap = collect();
+        $questionStats = collect();
+
+        foreach ($allQuestions as $i => $question) {
+            $kode = 'Q' . ($i + 1);
+            $questionMap[$question] = $kode;
+
+            $values = collect();
+
+            foreach ($surveyCollection as $detail) {
+                foreach (collect($detail['answers'] ?? []) as $answer) {
+                    if (($answer->pertanyaan ?? null) === $question) {
+                        $nilai = (int) ($answer->nilai_bintang ?? 0);
+                        if ($nilai > 0) {
+                            $values->push($nilai);
+                        }
+                    }
+                }
+            }
+
+            $questionStats->push([
+                'kode'       => $kode,
+                'pertanyaan' => $question,
+                'avg'        => $values->count() ? $values->avg() : 0,
+                'count_1'    => $values->filter(function ($v) { return $v == 1; })->count(),
+                'count_2'    => $values->filter(function ($v) { return $v == 2; })->count(),
+                'count_3'    => $values->filter(function ($v) { return $v == 3; })->count(),
+                'count_4'    => $values->filter(function ($v) { return $v == 4; })->count(),
+                'count_5'    => $values->filter(function ($v) { return $v == 5; })->count(),
+                'total'      => $values->count(),
+            ]);
+        }
+
+        // Data responden ringkas untuk lampiran jawaban
+        $respondentRows = collect();
+
+        foreach ($surveyCollection as $index => $detail) {
+            $answers = collect($detail['answers'] ?? []);
+            $normalizedAnswers = [];
+
+            foreach ($questionMap as $questionText => $kode) {
+                $normalizedAnswers[$kode] = '-';
+            }
+
+            foreach ($answers as $answer) {
+                $questionText = $answer->pertanyaan ?? '';
+                if (isset($questionMap[$questionText])) {
+                    $normalizedAnswers[$questionMap[$questionText]] = $answer->nilai_bintang ?? '-';
+                }
+            }
+
+            $respondentRows->push([
+                'kode_responden' => 'R' . str_pad($index + 1, 3, '0', STR_PAD_LEFT),
+                'nama'           => $detail['nama'] ?? '-',
+                'usia'           => $detail['usia'] ?? '-',
+                'jenis_kelamin'  => $detail['jenis_kelamin'] ?? '-',
+                'pekerjaan'      => $detail['pekerjaan'] ?? '-',
+                'pendidikan'     => $detail['pendidikan'] ?? '-',
+                'alamat'         => $detail['alamat'] ?? '-',
+                'nama_layanan'   => $detail['nama_layanan'] ?? '-',
+                'tanggal'        => $detail['created_at'] ?? '-',
+                'avg'            => $answers->count() ? $answers->avg('nilai_bintang') : 0,
+                'answers'        => $normalizedAnswers,
+                'kritik'         => $detail['kritik'] ?? '',
+                'saran'          => $detail['saran'] ?? '',
+            ]);
+        }
+
+        // Hanya kritik/saran yang terisi
+        $filteredNotes = $respondentRows->filter(function ($row) {
+            $kritik = trim((string) ($row['kritik'] ?? ''));
+            $saran = trim((string) ($row['saran'] ?? ''));
+            return $kritik !== '' || $saran !== '';
+        })->values();
     @endphp
 
     {{-- COVER --}}
@@ -449,18 +473,18 @@
     <div class="page page-break">
         <div class="section-title">DETAIL KARAKTERISTIK RESPONDEN</div>
 
-        <table>
+        <table class="compact-table">
             <thead>
                 <tr>
                     <th style="width: 5%;">No</th>
                     <th>Nama</th>
-                    <th>Usia</th>
-                    <th>Jenis Kelamin</th>
+                    <th style="width: 6%;">Usia</th>
+                    <th style="width: 10%;">Jenis Kelamin</th>
                     <th>Pekerjaan</th>
                     <th>Pendidikan</th>
                     <th>Alamat</th>
                     <th>Layanan</th>
-                    <th>Nilai IKM</th>
+                    <th style="width: 10%;">Nilai IKM</th>
                 </tr>
             </thead>
             <tbody>
@@ -485,95 +509,110 @@
         </table>
     </div>
 
-    {{-- DETAIL SURVEI RESPONDEN --}}
-    <div class="page">
-        <div class="section-title">DETAIL SURVEI RESPONDEN</div>
+    {{-- REKAP JAWABAN PER PERTANYAAN --}}
+    <div class="page page-break">
+        <div class="section-title">REKAP JAWABAN PER PERTANYAAN</div>
 
-        @forelse($surveyDetails as $index => $detail)
-            @php
-                $answers = collect($detail['answers'] ?? []);
-                $avgNilaiDetail = $answers->avg('nilai_bintang');
-            @endphp
-
-            <div class="respondent-card">
-                <div class="respondent-title">
-                    Responden #{{ $index + 1 }} - {{ $detail['nama'] ?? '-' }}
-                </div>
-
-                <table class="info-table compact-table">
-                    <tr>
-                        <td class="label">Nama</td>
-                        <td>{{ $detail['nama'] ?? '-' }}</td>
-                        <td class="label">Layanan</td>
-                        <td>{{ $detail['nama_layanan'] ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">Usia</td>
-                        <td>{{ $detail['usia'] ?? '-' }}</td>
-                        <td class="label">Tanggal</td>
-                        <td>{{ $detail['created_at'] ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">JK</td>
-                        <td>{{ $detail['jenis_kelamin'] ?? '-' }}</td>
-                        <td class="label">Pendidikan</td>
-                        <td>{{ $detail['pendidikan'] ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">Pekerjaan</td>
-                        <td>{{ $detail['pekerjaan'] ?? '-' }}</td>
-                        <td class="label">Rata-rata</td>
-                        <td>{{ number_format($avgNilaiDetail ?? 0, 2) }}</td>
-                    </tr>
-                </table>
-
-                <table class="note-grid">
-                    <tr>
-                        <td width="50%">
-                            <div class="note-box kritik-box">
-                                <div class="note-title">Kritik</div>
-                                <div>{{ !empty($detail['kritik']) ? $detail['kritik'] : '-' }}</div>
-                            </div>
-                        </td>
-                        <td width="50%">
-                            <div class="note-box saran-box">
-                                <div class="note-title">Saran</div>
-                                <div>{{ !empty($detail['saran']) ? $detail['saran'] : '-' }}</div>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-
-                <table class="answers-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 8%;">No</th>
-                            <th>Pertanyaan</th>
-                            <th style="width: 12%;">Nilai</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($answers as $aIndex => $answer)
-                            <tr>
-                                <td class="text-center">{{ $aIndex + 1 }}</td>
-                                <td>{{ $answer->pertanyaan ?? '-' }}</td>
-                                <td class="text-center">{{ $answer->nilai_bintang ?? '-' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="3" class="text-center">Tidak ada jawaban.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        @empty
-            <table>
+        <table class="compact-table">
+            <thead>
                 <tr>
-                    <td class="text-center">Tidak ada detail survei.</td>
+                    <th style="width: 8%;">Kode</th>
+                    <th>Pertanyaan</th>
+                    <th style="width: 10%;">Rata-rata</th>
+                    <th style="width: 6%;">1</th>
+                    <th style="width: 6%;">2</th>
+                    <th style="width: 6%;">3</th>
+                    <th style="width: 6%;">4</th>
+                    <th style="width: 6%;">5</th>
+                    <th style="width: 10%;">Total</th>
                 </tr>
-            </table>
-        @endforelse
+            </thead>
+            <tbody>
+                @forelse($questionStats as $item)
+                    <tr>
+                        <td class="text-center">{{ $item['kode'] }}</td>
+                        <td>{{ $item['pertanyaan'] }}</td>
+                        <td class="text-center">{{ number_format($item['avg'], 2) }}</td>
+                        <td class="text-center">{{ $item['count_1'] }}</td>
+                        <td class="text-center">{{ $item['count_2'] }}</td>
+                        <td class="text-center">{{ $item['count_3'] }}</td>
+                        <td class="text-center">{{ $item['count_4'] }}</td>
+                        <td class="text-center">{{ $item['count_5'] }}</td>
+                        <td class="text-center">{{ $item['total'] }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="9" class="text-center">Tidak ada data.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- LAMPIRAN JAWABAN RESPONDEN --}}
+    <div class="page page-break">
+        <div class="section-title">LAMPIRAN JAWABAN RESPONDEN</div>
+
+        <table class="answers-matrix-table">
+            <thead>
+                <tr>
+                    <th style="width: 7%;">Kode</th>
+                    <th style="width: 14%;">Nama</th>
+                    <th style="width: 14%;">Layanan</th>
+                    @foreach($questionStats as $item)
+                        <th style="width: 5%;">{{ $item['kode'] }}</th>
+                    @endforeach
+                    <th style="width: 7%;">Avg</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($respondentRows as $row)
+                    <tr>
+                        <td class="text-center">{{ $row['kode_responden'] }}</td>
+                        <td>{{ $row['nama'] }}</td>
+                        <td>{{ $row['nama_layanan'] }}</td>
+                        @foreach($questionStats as $item)
+                            <td class="text-center">{{ $row['answers'][$item['kode']] ?? '-' }}</td>
+                        @endforeach
+                        <td class="text-center">{{ number_format($row['avg'], 2) }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="{{ 4 + $questionStats->count() }}" class="text-center">Tidak ada data.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- LAMPIRAN KRITIK DAN SARAN --}}
+    <div class="page">
+        <div class="section-title">LAMPIRAN KRITIK DAN SARAN</div>
+
+        <table class="compact-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">Kode</th>
+                    <th style="width: 14%;">Nama</th>
+                    <th style="width: 39%;">Kritik</th>
+                    <th style="width: 39%;">Saran</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($filteredNotes as $row)
+                    <tr>
+                        <td class="text-center">{{ $row['kode_responden'] }}</td>
+                        <td>{{ $row['nama'] }}</td>
+                        <td>{{ trim($row['kritik']) !== '' ? $row['kritik'] : '-' }}</td>
+                        <td>{{ trim($row['saran']) !== '' ? $row['saran'] : '-' }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="text-center">Tidak ada kritik dan saran.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
 
         <div class="footer-note">
             Dicetak pada {{ $dicetak_pada }}

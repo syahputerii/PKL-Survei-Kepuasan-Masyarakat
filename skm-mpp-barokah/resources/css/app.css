@@ -7704,3 +7704,28 @@ main .container {
     color: #64748b;
     font-size: 0.78rem;
 }
+.answers-matrix-table th,
+.answers-matrix-table td {
+    font-size: 8px;
+    padding: 4px 4px;
+    word-wrap: break-word;
+}
+
+.answers-matrix-table th {
+    background: #0ea5e9;
+    color: #ffffff;
+    text-align: center;
+}
+
+.answers-matrix-table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.answers-matrix-table td:nth-child(2) {
+    text-align: left;
+}
+
+.small {
+    font-size: 8px;
+}
