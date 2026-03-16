@@ -7,28 +7,31 @@
 
     // default
     $namaInstansiTopbar = '-';
+    $statusInstansiTopbar = null;
 
-    // Kalau masih ada session dummy lama, tetap hormati (tidak mengubah fitur lama)
+    // Kalau masih ada session dummy lama, tetap hormati
     $namaInstansiTopbar =
         session('dummy.instansi_nama')
         ?? session('admin_instansi.nama_instansi')
         ?? $namaInstansiTopbar;
 
-    // Kalau login DB guard admin, ambil dari tabel instansi berdasarkan id_instansi
-    if ($namaInstansiTopbar === '-' && $admin && !empty($admin->id_instansi)) {
-        // coba kolom umum: nama_instansi, fallback: nama
-        $namaInstansiTopbar = DB::table('instansi')
+    // Ambil data instansi dari DB berdasarkan id_instansi admin
+    if ($admin && !empty($admin->id_instansi)) {
+        $instansiRow = DB::table('instansi')
             ->where('id_instansi', $admin->id_instansi)
-            ->value('nama_instansi');
+            ->first();
 
-        if (empty($namaInstansiTopbar)) {
-            $namaInstansiTopbar = DB::table('instansi')
-                ->where('id_instansi', $admin->id_instansi)
-                ->value('nama');
+        if ($instansiRow) {
+            $namaInstansiTopbar = $namaInstansiTopbar !== '-'
+                ? $namaInstansiTopbar
+                : ($instansiRow->nama_instansi ?? $instansiRow->nama ?? '-');
+
+            $statusInstansiTopbar = strtolower($instansiRow->status ?? '');
         }
-
-        $namaInstansiTopbar = $namaInstansiTopbar ?: '-';
     }
+
+    $isInstansiNonaktif = $statusInstansiTopbar === 'nonaktif';
+    $isInstansiAktif = $statusInstansiTopbar === 'aktif';
 @endphp
 
 <header class="sa-topbar d-flex align-items-center px-3 px-lg-4">
@@ -36,7 +39,6 @@
 
         {{-- Left section --}}
         <div class="d-flex align-items-center gap-3">
-            {{-- Toggle sidebar --}}
             <button
                 type="button"
                 class="sa-hamburger btn btn-sm btn-light"
@@ -53,13 +55,18 @@
 
         {{-- Right section --}}
         <div class="d-flex align-items-center gap-3">
-            <div class="text-muted small" id="tanggal-realtime">
+           <div class="text-muted sa-topbar-date" id="tanggal-realtime">
                 {{ now()->locale('id')->translatedFormat('l, d F Y') }}
             </div>
 
+            @if($statusInstansiTopbar)
+                <span class="instansi-status-badge {{ $isInstansiNonaktif ? 'status-nonaktif' : 'status-aktif' }}">
+                    {{ ucfirst($statusInstansiTopbar) }}
+                </span>
+            @endif
+
             <div class="sa-topbar-divider"></div>
 
-            {{-- Klik untuk buka modal (tanpa dropdown/chevron) --}}
             <button
                 type="button"
                 class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2"
@@ -71,13 +78,44 @@
                 <i class="bi bi-person-circle fs-5"></i>
 
                 <div class="d-flex flex-column align-items-start lh-sm">
-                    <span class="fw-semibold small">Admin Instansi</span>
-                    <span class="text-muted" style="font-size: 12px;">
+                    <span class="fw-semibold sa-topbar-role">Admin Instansi</span>
+                    <span class="text-muted sa-topbar-instansi">
                         {{ $namaInstansiTopbar }}
                     </span>
+                    @if($isInstansiNonaktif)
+                        <span class="text-danger small" style="font-size: 11px;">
+                            Instansi sedang nonaktif
+                        </span>
+                    @endif
                 </div>
             </button>
         </div>
 
     </div>
 </header>
+
+<style>
+    .instansi-status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .status-aktif {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+    }
+
+    .status-nonaktif {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+    }
+</style>

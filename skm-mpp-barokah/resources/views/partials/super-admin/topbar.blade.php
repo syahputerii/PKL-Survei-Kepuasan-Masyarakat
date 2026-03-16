@@ -12,7 +12,7 @@
             <i class="bi bi-list"></i>
         </button>
 
-        <h1 class="fs-4 fw-semibold mb-0">
+        <h1 class="fs-6 fw-semibold mb-0">
             @yield('page-title')
         </h1>
     </div>
