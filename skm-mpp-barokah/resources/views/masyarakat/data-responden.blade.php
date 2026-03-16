@@ -3,128 +3,157 @@
 @section('title', 'Data Responden')
 
 @section('content')
-<div class="text-center mb-4">
-    <div class="form-step-label mb-1">Langkah 1 dari 4</div>
-    <h4 class="fw-bold mb-1">Data Diri Responden</h4>
-    <p class="text-muted mb-0">
-        Terima kasih telah meluangkan waktu untuk mengisi Survei Kepuasan Masyarakat.
-        Data yang Anda berikan bersifat rahasia dan hanya digunakan untuk keperluan analisis.
-    </p>
-</div>
+<div class="respondent-page">
+    {{-- HERO --}}
+    <div class="respondent-hero text-center mb-4">
+        <div class="form-step-badge mb-2">Langkah 1 dari 4</div>
 
-<div class="card card-hero form-card mb-4">
+        <h4 class="respondent-title mb-2">Data Diri Responden</h4>
 
-    <form id="formDataResponden">
-        @csrf
+        <p class="respondent-subtitle mb-0">
+            Terima kasih telah meluangkan waktu untuk mengisi Survei Kepuasan Masyarakat.
+            Data yang Anda berikan bersifat rahasia dan hanya digunakan untuk keperluan analisis.
+        </p>
+    </div>
 
-        <div class="row g-3 mb-3">
-            <div class="col-md-6">
-                <label for="nama" class="form-label">
-                    Nama Lengkap<span class="text-danger">*</span>
-                </label>
-                <input type="text"
-                       class="form-control"
-                       name="nama"
-                       id="nama"
-                       placeholder="Contoh: Budi Santoso"
-                       autocomplete="off">
-                <div class="invalid-feedback" data-default="Nama lengkap wajib diisi.">
-                    Nama lengkap wajib diisi.
+    {{-- CARD FORM --}}
+    <div class="card respondent-card mb-4">
+        <div class="respondent-card-body">
+            <div class="respondent-section-head mb-3">
+                <div>
+                    <h5 class="mb-0">Informasi Responden</h5>
                 </div>
             </div>
 
-            <div class="col-md-6">
-                <label for="umur" class="form-label">
-                    Umur<span class="text-danger">*</span>
-                </label>
-                <input type="number"
-                       class="form-control"
-                       name="umur"
-                       id="umur"
-                       min="1"
-                       placeholder="Contoh: 35">
-                <div class="invalid-feedback" data-default="Umur wajib diisi dengan angka yang valid.">
-                    Umur wajib diisi dengan angka yang valid.
+            <form id="formDataResponden">
+                @csrf
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="respondent-field">
+                            <label for="nama" class="form-label respondent-label">
+                                Nama Lengkap<span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control respondent-input"
+                                   name="nama"
+                                   id="nama"
+                                   placeholder="Contoh: Budi Santoso"
+                                   autocomplete="off">
+                            <div class="invalid-feedback" data-default="Nama lengkap wajib diisi.">
+                                Nama lengkap wajib diisi.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="respondent-field">
+                            <label for="umur" class="form-label respondent-label">
+                                Umur<span class="text-danger">*</span>
+                            </label>
+                            <input type="number"
+                                   class="form-control respondent-input"
+                                   name="umur"
+                                   id="umur"
+                                   min="1"
+                                   placeholder="Contoh: 35">
+                            <div class="invalid-feedback" data-default="Umur wajib diisi dengan angka yang valid.">
+                                Umur wajib diisi dengan angka yang valid.
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="row g-3 mb-3">
-            <div class="col-md-6">
-                <label for="jenis_kelamin" class="form-label">
-                    Jenis Kelamin<span class="text-danger">*</span>
-                </label>
-                <select class="form-select"
-                        name="jenis_kelamin"
-                        id="jenis_kelamin">
-                    <option value="" selected disabled>Pilih jenis kelamin</option>
-                    <option value="Laki-laki">Laki-laki</option>
-                    <option value="Perempuan">Perempuan</option>
-                </select>
-                <div class="invalid-feedback" data-default="Jenis kelamin wajib dipilih.">
-                    Jenis kelamin wajib dipilih.
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="respondent-field">
+                            <label for="jenis_kelamin" class="form-label respondent-label">
+                                Jenis Kelamin<span class="text-danger">*</span>
+                            </label>
+                            <div class="respondent-select-wrap">
+                                <select class="form-select respondent-input"
+                                        name="jenis_kelamin"
+                                        id="jenis_kelamin">
+                                    <option value="" selected disabled>Pilih jenis kelamin</option>
+                                    <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+                            <div class="invalid-feedback" data-default="Jenis kelamin wajib dipilih.">
+                                Jenis kelamin wajib dipilih.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="respondent-field">
+                            <label for="pendidikan" class="form-label respondent-label">
+                                Pendidikan Terakhir<span class="text-danger">*</span>
+                            </label>
+                            <div class="respondent-select-wrap">
+                                <select class="form-select respondent-input"
+                                        name="pendidikan"
+                                        id="pendidikan">
+                                    <option value="" selected disabled>Pilih pendidikan terakhir</option>
+                                    <option value="SMA/Sederajat">SMA/Sederajat</option>
+                                    <option value="D3">D3</option>
+                                    <option value="S1">S1</option>
+                                    <option value="S2">S2</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="invalid-feedback" data-default="Pendidikan terakhir wajib dipilih.">
+                                Pendidikan terakhir wajib dipilih.
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="col-md-6">
-                <label for="pendidikan" class="form-label">
-                    Pendidikan Terakhir<span class="text-danger">*</span>
-                </label>
-                <select class="form-select"
-                        name="pendidikan"
-                        id="pendidikan">
-                    <option value="" selected disabled>Pilih pendidikan terakhir</option>
-                    <option value="SMA/Sederajat">SMA/Sederajat</option>
-                    <option value="D3">D3</option>
-                    <option value="S1">S1</option>
-                    <option value="S2">S2</option>
-                    <option value="Lainnya">Lainnya</option>
-                </select>
-                <div class="invalid-feedback" data-default="Pendidikan terakhir wajib dipilih.">
-                    Pendidikan terakhir wajib dipilih.
+                <div class="mb-3">
+                    <div class="respondent-field">
+                        <label for="pekerjaan" class="form-label respondent-label">
+                            Pekerjaan<span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control respondent-input"
+                               name="pekerjaan"
+                               id="pekerjaan"
+                               placeholder="Contoh: Pegawai swasta, Pedagang, Ibu rumah tangga">
+                        <div class="invalid-feedback" data-default="Pekerjaan wajib diisi.">
+                            Pekerjaan wajib diisi.
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="mb-3">
-            <label for="pekerjaan" class="form-label">
-                Pekerjaan<span class="text-danger">*</span>
-            </label>
-            <input type="text"
-                   class="form-control"
-                   name="pekerjaan"
-                   id="pekerjaan"
-                   placeholder="Contoh: Pegawai swasta, Pedagang, Ibu rumah tangga">
-            <div class="invalid-feedback" data-default="Pekerjaan wajib diisi.">
-                Pekerjaan wajib diisi.
-            </div>
-        </div>
+                <div class="mb-3">
+                    <div class="respondent-field">
+                        <label for="alamat" class="form-label respondent-label">
+                            Alamat<span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control respondent-input respondent-textarea"
+                                  name="alamat"
+                                  id="alamat"
+                                  rows="3"
+                                  placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Kel. X, Kec. Y, Kota Z"></textarea>
+                        <div class="invalid-feedback" data-default="Alamat wajib diisi.">
+                            Alamat wajib diisi.
+                        </div>
+                    </div>
+                </div>
 
-        <div class="mb-3">
-            <label for="alamat" class="form-label">
-                Alamat<span class="text-danger">*</span>
-            </label>
-            <textarea class="form-control"
-                      name="alamat"
-                      id="alamat"
-                      rows="3"
-                      placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Kel. X, Kec. Y, Kota Z"></textarea>
-            <div class="invalid-feedback" data-default="Alamat wajib diisi.">
-                Alamat wajib diisi.
-            </div>
-        </div>
+                <div class="respondent-note mt-3">
+                    <span class="respondent-note-icon">*</span>
+                    Semua data wajib diisi sebelum melanjutkan ke tahap berikutnya.
+                </div>
 
-        <div class="form-note-required mt-2">
-            <span class="text-danger">*</span>
-            Semua data wajib diisi sebelum melanjutkan ke tahap berikutnya.
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn respondent-btn-next">
+                        Selanjutnya
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <div class="text-center mt-4">
-            <button type="submit" class="btn btn-primary-main">
-                Selanjutnya
-            </button>
-        </div>
-    </form>
+    </div>
 </div>
 @endsection
 
@@ -206,7 +235,6 @@ document.addEventListener('DOMContentLoaded', async function () {
             alamat: normalizeInput(document.getElementById('alamat').value)
         };
 
-        // validasi frontend cepat
         if (!data.nama_lengkap) {
             setError('nama', 'Nama lengkap wajib diisi.');
             return;
@@ -253,7 +281,6 @@ document.addEventListener('DOMContentLoaded', async function () {
                 return;
             }
 
-            // simpan ringan ke sessionStorage untuk bantu tampilan step berikutnya
             sessionStorage.setItem('nama_responden', data.nama_lengkap);
 
             window.location.href = "{{ route('masyarakat.pilih-instansi') }}";

@@ -301,40 +301,36 @@ document.addEventListener('DOMContentLoaded', async function () {
             const nilaiExisting = jawabanExisting ? Number(jawabanExisting.nilai) : 0;
 
             container.insertAdjacentHTML('beforeend', `
-                <div class="card survey-card survey-question-card">
-                    <div class="survey-card-body survey-question-body">
-                        <div class="survey-question-row">
-                            <div class="survey-question-left">
-                                <div class="survey-question-top">
-                                    <div class="survey-question-number">Pertanyaan ${index + 1}</div>
-                                </div>
+    <div class="card survey-card survey-question-card">
+        <div class="survey-card-body survey-question-body">
+            <div class="survey-question-top">
+                <div class="survey-question-number">Pertanyaan ${index + 1}</div>
+            </div>
 
-                                <div class="survey-question-text">
-                                    ${index + 1}. ${q.teks}
-                                </div>
-                            </div>
+            <div class="survey-question-text">
+                ${index + 1}. ${q.teks}
+            </div>
 
-                            <div class="survey-question-right">
-                                <div class="${getRatingClass(nilaiExisting)}" data-rating-badge="${q.id_pertanyaan}">
-                                    ${getRatingText(nilaiExisting)}
-                                </div>
-
-                                <div class="star-rating" data-id="${q.id_pertanyaan}" aria-label="Penilaian bintang">
-                                    ${[1,2,3,4,5].map(v =>
-                                        `<button type="button" class="survey-star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}" title="${v} bintang" aria-label="${v} bintang">★</button>`
-                                    ).join('')}
-                                </div>
-                            </div>
-                        </div>
-
-                        <input
-                            type="hidden"
-                            class="rating-input"
-                            data-id="${q.id_pertanyaan}"
-                            value="${nilaiExisting}">
-                    </div>
+            <div class="survey-rating-row">
+                <div class="star-rating" data-id="${q.id_pertanyaan}" aria-label="Penilaian bintang">
+                    ${[1,2,3,4,5].map(v =>
+                        `<button type="button" class="survey-star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}" title="${v} bintang" aria-label="${v} bintang">★</button>`
+                    ).join('')}
                 </div>
-            `);
+
+                <div class="${getRatingClass(nilaiExisting)}" data-rating-badge="${q.id_pertanyaan}">
+                    ${getRatingText(nilaiExisting)}
+                </div>
+            </div>
+
+            <input
+                type="hidden"
+                class="rating-input"
+                data-id="${q.id_pertanyaan}"
+                value="${nilaiExisting}">
+        </div>
+    </div>
+`);
         });
 
         initStars();

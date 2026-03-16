@@ -3,48 +3,61 @@
 @section('title', 'Pilih Instansi')
 
 @section('content')
-<div class="mb-4 text-center">
-    <div class="form-step-label mb-1">Langkah 2 dari 4</div>
-    <h4 class="fw-bold mb-1">Pilih Instansi</h4>
-    <p class="instansi-subtitle mb-0">
-        Silakan memilih instansi yang ingin Anda berikan penilaian pelayanannya.
-        Jenis pelayanan spesifik akan dipilih pada tahap berikutnya.
-    </p>
-</div>
+<div class="instansi-page-modern">
+    {{-- HERO --}}
+    <div class="instansi-hero text-center mb-4">
+        <div class="form-step-badge mb-2">Langkah 2 dari 4</div>
 
-<div class="card card-hero">
-    <div class="instansi-topbar">
-        <div class="instansi-count">
-            Menampilkan <span id="totalInstansi">0</span> instansi terdaftar.
-        </div>
+        <h4 class="instansi-hero-title mb-2">Pilih Instansi</h4>
 
-        <div class="instansi-search">
-            <input type="text"
-                   id="searchInstansi"
-                   class="form-control form-control-sm"
-                   placeholder="Cari nama instansi...">
+        <p class="instansi-hero-subtitle mb-0">
+            Silakan memilih instansi yang ingin Anda berikan penilaian pelayanannya.
+            Jenis pelayanan spesifik akan dipilih pada tahap berikutnya.
+        </p>
+    </div>
+
+    {{-- CARD --}}
+    <div class="card instansi-card-modern">
+        <div class="instansi-card-body">
+            <div class="instansi-card-head mb-3">
+                <div>
+                    <h5 class="mb-0">Daftar Instansi</h5>
+                </div>
+            </div>
+
+            <div class="instansi-toolbar-modern">
+                <div class="instansi-count-modern">
+                    Menampilkan <span id="totalInstansi">0</span> instansi terdaftar.
+                </div>
+
+                <div class="instansi-search-modern">
+                    <input type="text"
+                           id="searchInstansi"
+                           class="form-control instansi-search-input"
+                           placeholder="Cari nama instansi...">
+                </div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table class="table instansi-table-modern align-middle" id="tableInstansi">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;" class="text-center">No</th>
+                            <th>Nama Instansi</th>
+                            <th style="width: 170px;">Singkatan</th>
+                            <th style="width: 180px;">Jenis Pelayanan</th>
+                            <th style="width: 180px;" class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="instansiBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-instansi align-middle" id="tableInstansi">
-            <thead>
-            <tr>
-                <th style="width: 60px;" class="text-center">No</th>
-                <th>Nama Instansi</th>
-                <th style="width: 160px;">Singkatan</th>
-                <th>Jenis Pelayanan</th>
-                <th style="width: 140px;">Aksi</th>
-            </tr>
-            </thead>
-            <tbody id="instansiBody">
-            </tbody>
-        </table>
+    <div class="instansi-footer-note text-center mt-3">
+        Jika instansi yang Anda cari belum tercantum, silakan menghubungi petugas di loket informasi.
     </div>
-</div>
-
-<div class="text-center text-hint mt-3">
-    Jika instansi yang Anda cari belum tercantum, silakan menghubungi petugas di loket informasi.
 </div>
 @endsection
 
@@ -108,29 +121,50 @@ document.addEventListener('DOMContentLoaded', async function () {
     function renderTable(data) {
         tbody.innerHTML = '';
 
+        if (!data.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center py-4">
+                        Tidak ada instansi yang cocok dengan pencarian.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         data.forEach((item, index) => {
             const isSelected = selectedInstansiId === Number(item.id_instansi);
 
             const tr = document.createElement('tr');
             if (isSelected) {
-                tr.classList.add('table-active');
+                tr.classList.add('instansi-row-selected');
             }
 
             tr.innerHTML = `
-                <td class="text-center">${index + 1}</td>
-                <td>
-                    ${item.nama_instansi}
-                    ${isSelected ? '<div class="small text-success mt-1">Instansi terpilih sebelumnya</div>' : ''}
+                <td class="text-center">
+                    <span class="instansi-row-number">${index + 1}</span>
                 </td>
+
                 <td>
-                    <span class="badge-chip">
+                    <div class="instansi-name-cell">
+                        <div class="instansi-name-main">${item.nama_instansi}</div>
+                        ${isSelected ? '<div class="instansi-selected-note">Instansi terpilih sebelumnya</div>' : ''}
+                    </div>
+                </td>
+
+                <td>
+                    <span class="badge-chip instansi-badge-chip">
                         ${item.singkatan ?? '-'}
                     </span>
                 </td>
-                <td>${item.jenis_pelayanan}</td>
+
                 <td>
+                    <span class="instansi-service-count">${item.jenis_pelayanan}</span>
+                </td>
+
+                <td class="text-center">
                     <button type="button"
-                            class="btn btn-survey"
+                            class="btn instansi-btn-survey"
                             data-id="${item.id_instansi}"
                             data-nama="${escapeHtml(item.nama_instansi)}">
                         ${isSelected ? 'Lanjut Isi Survei' : 'Isi Survei'}
@@ -145,7 +179,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     function bindInstansiButtons() {
-        document.querySelectorAll('.btn-survey').forEach(button => {
+        document.querySelectorAll('.instansi-btn-survey').forEach(button => {
             button.addEventListener('click', async function () {
                 const idInstansi = Number(this.dataset.id);
                 const namaInstansi = this.dataset.nama;
@@ -181,7 +215,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         return div.innerHTML;
     }
 
-    // search
     searchInput.addEventListener('keyup', function () {
         const keyword = this.value.toLowerCase().trim();
 

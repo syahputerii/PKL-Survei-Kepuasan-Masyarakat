@@ -3,117 +3,146 @@
 @section('title', 'Kritik & Saran')
 
 @section('content')
-<div class="mb-4 text-center">
-    <div class="form-step-label mb-1">
-        Langkah 4 dari 4
+<div class="survey-page kritik-saran-page">
+    {{-- HERO --}}
+    <div class="survey-hero mb-3 text-center">
+        <div class="form-step-badge mb-2">Langkah 4 dari 4</div>
+
+        <h4 class="survey-title mb-2">Kritik &amp; Saran</h4>
+
+        <p class="survey-subtitle mb-0">
+            Sampaikan kritik dan saran Anda untuk peningkatan kualitas pelayanan.
+        </p>
     </div>
 
-    <h4 class="fw-bold mb-2">Kritik &amp; Saran</h4>
-    <p class="text-muted mb-0">
-        Sampaikan kritik dan saran Anda untuk peningkatan kualitas pelayanan.
-    </p>
-</div>
+    <form id="formKritikSaran" action="#" method="post">
+        @csrf
 
-{{-- Nama instansi --}}
-<div class="card card-hero mb-4">
-    <h5 class="text-center mb-0" id="namaInstansiText">Memuat instansi...</h5>
-</div>
-
-<form id="formKritikSaran" action="#" method="post">
-    @csrf
-
-    {{-- Kepuasan keseluruhan --}}
-    <div class="card card-hero mb-4">
-        <h6 class="mb-2">
-            Kepuasan Keseluruhan<span class="text-danger">*</span>
-        </h6>
-
-        <div class="star-rating mb-1" id="overallRatingStars">
-            <span class="star" data-value="1">★</span>
-            <span class="star" data-value="2">★</span>
-            <span class="star" data-value="3">★</span>
-            <span class="star" data-value="4">★</span>
-            <span class="star" data-value="5">★</span>
-        </div>
-
-        <input type="hidden"
-               name="kepuasan_keseluruhan"
-               id="overallRatingInput"
-               value="0">
-
-        <div class="text-hint mt-1">
-            Berikan penilaian kepuasan keseluruhan terhadap pelayanan.
-        </div>
-
-        <div id="overallError" class="feedback-error mt-1 d-none">
-            Silakan pilih tingkat kepuasan keseluruhan terlebih dahulu.
-        </div>
-    </div>
-
-    {{-- Kritik --}}
-    <div class="card card-hero mb-4">
-        <h6 class="mb-2">Kritik</h6>
-        <textarea class="form-control"
-                  id="kritik"
-                  rows="4"
-                  maxlength="500"
-                  placeholder="Tulis kritik Anda (opsional)"></textarea>
-        <div id="kritikCounter" class="feedback-counter mt-1">
-            Kritik bersifat opsional 0/500 karakter
-        </div>
-    </div>
-
-    {{-- Saran --}}
-    <div class="card card-hero mb-4">
-        <h6 class="mb-2">Saran</h6>
-        <textarea class="form-control"
-                  id="saran"
-                  rows="4"
-                  maxlength="500"
-                  placeholder="Tulis saran Anda (opsional)"></textarea>
-        <div id="saranCounter" class="feedback-counter mt-1">
-            Saran bersifat opsional 0/500 karakter
-        </div>
-    </div>
-
-    <div class="text-center">
-        <button type="button"
-                class="btn btn-primary-main"
-                id="btnKirimSurvei">
-            Kirim Survei
-        </button>
-    </div>
-</form>
-
-{{-- Modal Pop Up Sukses --}}
-<div class="modal fade" id="successModal" tabindex="-1"
-     aria-labelledby="successModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
-            <div class="modal-body text-center p-4">
-
-                <div class="success-icon mb-3 mx-auto">
-                    <span>✔</span>
+        {{-- KEPUASAN KESELURUHAN --}}
+        <div class="card survey-card survey-meta-card mb-3">
+            <div class="survey-card-body">
+                <div class="survey-section-head mb-3">
+                    <div>
+                        <h5 class="mb-0">Kepuasan Keseluruhan <span class="text-danger">*</span></h5>
+                        <small>Berikan nilai akhir untuk pengalaman layanan yang Anda terima</small>
+                    </div>
                 </div>
 
-                <h4 class="fw-bold mb-3" id="successModalLabel">
-                    Survei Berhasil Dikirim!
-                </h4>
-                <p class="mb-1">
-                    Terima kasih atas partisipasi Anda dalam survei kepuasan masyarakat.
-                </p>
-                <p class="mb-3">
-                    Masukan Anda sangat berharga untuk peningkatan kualitas pelayanan.
-                </p>
-                <div class="text-hint mb-4">
-                    Silakan klik tombol di bawah ini untuk kembali ke halaman utama.
+                <div class="ks-rating-block">
+                    <div class="star-rating ks-star-rating" id="overallRatingStars">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+
+                    <div id="overallRatingText" class="ks-rating-text">
+                        Belum dipilih
+                    </div>
                 </div>
 
-                <a href="{{ route('masyarakat.dashboard') }}"
-                   class="btn btn-primary-main w-100"
-                   id="btnTutupSuccess">
-                    Tutup
-                </a>
+                <input type="hidden"
+                       name="kepuasan_keseluruhan"
+                       id="overallRatingInput"
+                       value="0">
+
+                <div class="survey-select-hint mt-2">
+                    Nilai 1 menunjukkan <strong>sangat tidak puas</strong>, sedangkan nilai 5 menunjukkan
+                    <strong>sangat puas</strong>.
+                </div>
+
+                <div id="overallError" class="survey-field-error d-none mt-2">
+                    Silakan pilih tingkat kepuasan keseluruhan terlebih dahulu.
+                </div>
+            </div>
+        </div>
+
+        {{-- KRITIK --}}
+        <div class="card survey-card survey-meta-card mb-3">
+            <div class="survey-card-body">
+                <div class="survey-section-head mb-3">
+                    <div>
+                        <h5 class="mb-0">Kritik</h5>
+                        <small>Opsional, isi bila ada masukan terkait kekurangan layanan</small>
+                    </div>
+                </div>
+
+                <div class="survey-meta-group">
+                    <textarea class="form-control ks-textarea"
+                              id="kritik"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Tulis kritik Anda (opsional)"></textarea>
+                    <div id="kritikCounter" class="ks-counter mt-2">
+                        Kritik bersifat opsional 0/500 karakter
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- SARAN --}}
+        <div class="card survey-card survey-meta-card mb-3">
+            <div class="survey-card-body">
+                <div class="survey-section-head mb-3">
+                    <div>
+                        <h5 class="mb-0">Saran</h5>
+                        <small>Opsional, isi bila ada usulan perbaikan layanan</small>
+                    </div>
+                </div>
+
+                <div class="survey-meta-group">
+                    <textarea class="form-control ks-textarea"
+                              id="saran"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Tulis saran Anda (opsional)"></textarea>
+                    <div id="saranCounter" class="ks-counter mt-2">
+                        Saran bersifat opsional 0/500 karakter
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-3 mb-4">
+            <button type="button"
+                    class="btn btn-survey-next"
+                    id="btnKirimSurvei">
+                Kirim Survei
+            </button>
+        </div>
+    </form>
+
+    {{-- Modal Pop Up Sukses --}}
+    <div class="modal fade" id="successModal" tabindex="-1"
+         aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-body text-center p-4">
+
+                    <div class="success-icon mb-3 mx-auto">
+                        <span>✔</span>
+                    </div>
+
+                    <h4 class="fw-bold mb-3" id="successModalLabel">
+                        Survei Berhasil Dikirim!
+                    </h4>
+                    <p class="mb-1">
+                        Terima kasih atas partisipasi Anda dalam survei kepuasan masyarakat.
+                    </p>
+                    <p class="mb-3">
+                        Masukan Anda sangat berharga untuk peningkatan kualitas pelayanan.
+                    </p>
+                    <div class="text-hint mb-4">
+                        Silakan klik tombol di bawah ini untuk kembali ke halaman utama.
+                    </div>
+
+                    <a href="{{ route('masyarakat.dashboard') }}"
+                       class="btn btn-primary-main w-100"
+                       id="btnTutupSuccess">
+                        Tutup
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -123,13 +152,11 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
-
-    const namaInstansiText = document.getElementById('namaInstansiText');
-
     const starContainer = document.getElementById('overallRatingStars');
     const stars = starContainer ? starContainer.querySelectorAll('.star') : [];
     const ratingInput = document.getElementById('overallRatingInput');
     const overallError = document.getElementById('overallError');
+    const overallRatingText = document.getElementById('overallRatingText');
 
     const kritik = document.getElementById('kritik');
     const saran = document.getElementById('saran');
@@ -144,6 +171,28 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     const maxChars = 500;
 
+    function getOverallRatingText(value) {
+        switch (Number(value)) {
+            case 1: return 'Sangat Tidak Puas';
+            case 2: return 'Tidak Puas';
+            case 3: return 'Cukup Puas';
+            case 4: return 'Puas';
+            case 5: return 'Sangat Puas';
+            default: return 'Belum dipilih';
+        }
+    }
+
+    function getOverallRatingClass(value) {
+        switch (Number(value)) {
+            case 1: return 'ks-rating-text is-1';
+            case 2: return 'ks-rating-text is-2';
+            case 3: return 'ks-rating-text is-3';
+            case 4: return 'ks-rating-text is-4';
+            case 5: return 'ks-rating-text is-5';
+            default: return 'ks-rating-text';
+        }
+    }
+
     function setOverallRating(value) {
         stars.forEach(star => {
             const v = Number(star.dataset.value);
@@ -151,6 +200,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
 
         ratingInput.value = value;
+
+        if (overallRatingText) {
+            overallRatingText.className = getOverallRatingClass(value);
+            overallRatingText.textContent = getOverallRatingText(value);
+        }
     }
 
     function updateCounter(textarea, counterEl, label) {
@@ -186,13 +240,13 @@ document.addEventListener('DOMContentLoaded', async function () {
         try {
             const result = await loadDraft();
 
-            let namaInstansi = sessionStorage.getItem('nama_instansi');
-
             if (result.success && result.data) {
                 const d = result.data;
 
                 if (d.ikm_keseluruhan) {
                     setOverallRating(Number(d.ikm_keseluruhan));
+                } else {
+                    setOverallRating(0);
                 }
 
                 if (kritik) {
@@ -202,18 +256,15 @@ document.addEventListener('DOMContentLoaded', async function () {
                 if (saran) {
                     saran.value = d.saran ?? '';
                 }
+            } else {
+                setOverallRating(0);
             }
-
-            namaInstansiText.textContent = namaInstansi ? namaInstansi : 'Instansi belum dipilih';
         } catch (err) {
             console.error('Gagal memuat draft kritik-saran', err);
-
-            const namaInstansi = sessionStorage.getItem('nama_instansi');
-            namaInstansiText.textContent = namaInstansi ? namaInstansi : 'Instansi belum dipilih';
+            setOverallRating(0);
         }
     }
 
-    // ====== STAR HANDLER ======
     stars.forEach(star => {
         star.addEventListener('click', async function () {
             const value = Number(this.dataset.value);
@@ -228,7 +279,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     });
 
-    // ====== COUNTER ======
     kritik?.addEventListener('input', debounce(async () => {
         updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
 
@@ -252,7 +302,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
     updateCounter(saran, saranCounter, 'Saran bersifat opsional');
 
-    // ====== SUBMIT FINAL DARI DRAFT ======
     btnKirim?.addEventListener('click', async function () {
         const ratingValue = Number(ratingInput.value || 0);
 
@@ -266,10 +315,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         btnKirim.textContent = 'Mengirim...';
 
         try {
-            // simpan draft terakhir dulu
             await saveFinalDraft();
 
-            // submit dari draft
             const result = await submitDraft();
 
             if (!result.success) {
@@ -277,7 +324,6 @@ document.addEventListener('DOMContentLoaded', async function () {
                 return;
             }
 
-            // bersihkan token & session
             clearDraftToken();
             sessionStorage.removeItem('id_instansi');
             sessionStorage.removeItem('nama_instansi');
