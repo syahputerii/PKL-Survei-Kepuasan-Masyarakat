@@ -7,7 +7,6 @@
 
     {{-- HERO PORTAL --}}
     <section class="public-hero-card mb-4">
-        <div class="public-hero-card__badge">Portal Resmi SKM</div>
 
         <h1 class="public-hero-card__title">
             Selamat Datang di Survei Kepuasan Masyarakat Mal Pelayanan Publik Barokah

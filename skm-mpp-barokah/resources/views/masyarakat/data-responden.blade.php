@@ -5,7 +5,7 @@
 @section('content')
 <div class="respondent-page">
     {{-- HERO --}}
-    <div class="respondent-hero text-center mb-4">
+    <div class="survey-hero text-center mb-3">
         <div class="form-step-badge mb-2">Langkah 1 dari 4</div>
 
         <h4 class="respondent-title mb-2">Data Diri Responden</h4>
@@ -22,6 +22,7 @@
             <div class="respondent-section-head mb-3">
                 <div>
                     <h5 class="mb-0">Informasi Responden</h5>
+                    <small>Mohon isi data diri dengan lengkap dan benar</small>
                 </div>
             </div>
 

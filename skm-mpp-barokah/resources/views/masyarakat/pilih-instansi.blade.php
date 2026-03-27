@@ -5,7 +5,7 @@
 @section('content')
 <div class="instansi-page-modern">
     {{-- HERO --}}
-    <div class="instansi-hero text-center mb-4">
+   <div class="survey-hero text-center mb-3">
         <div class="form-step-badge mb-2">Langkah 2 dari 4</div>
 
         <h4 class="instansi-hero-title mb-2">Pilih Instansi</h4>

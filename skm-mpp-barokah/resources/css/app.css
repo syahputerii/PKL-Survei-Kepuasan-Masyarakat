@@ -5310,13 +5310,14 @@ main .container {
     background: linear-gradient(90deg, #c79b2c, #e8c86a);
 }
 
-.survey-page .form-step-badge {
+.survey-page .form-step-badge,
+.respondent-page .form-step-badge {
     display: inline-block;
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     font-weight: 700;
-    font-size: 0.84rem;
-    padding: 0.45rem 0.9rem;
+    font-size: 0.78rem;
+    padding: 0.36rem 0.78rem;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     line-height: 1.2;
@@ -9833,5 +9834,56 @@ main .container {
     margin: 0 auto;
     font-size: 0.9rem;
     line-height: 1.65;
+    color: rgba(255, 255, 255, 0.92);
+}
+.respondent-page .survey-hero {
+    max-width: 100%;
+}
+.respondent-hero .form-step-badge {
+    font-size: 0.75rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+/* === GLOBAL HERO STEP (SEMUA LANGKAH SAMA) === */
+.survey-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b2e5f 0%, #13497b 58%, #256b9b 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 0.95rem 1rem 0.9rem;
+    box-shadow: 0 8px 18px rgba(11, 46, 95, 0.12);
+}
+
+.survey-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #c79b2c, #e8c86a);
+}
+
+.form-step-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.36rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    line-height: 1.2;
+}
+.respondent-page .respondent-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+.respondent-page .respondent-subtitle {
+    max-width: 820px;
+    margin: 0 auto;
+    font-size: 0.82rem;
+    line-height: 1.5;
     color: rgba(255, 255, 255, 0.92);
 }
