@@ -137,7 +137,6 @@
             <div class="modal-footer border-0">
                 <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" form="formTambahInstansi" class="btn sa-btn-primary-color">
-                    <i class="bi bi-check2-circle me-1"></i>
                     Simpan
                 </button>
             </div>
@@ -186,7 +185,6 @@
             <div class="modal-footer border-0">
                 <button class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" form="formEditInstansi" class="btn sa-btn-primary-color">
-                    <i class="bi bi-save me-1"></i>
                     Simpan Perubahan
                 </button>
             </div>

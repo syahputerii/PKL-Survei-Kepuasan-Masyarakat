@@ -13,7 +13,7 @@
     $heroBg = asset('images/hero-skm.jpg');
 @endphp
 
-<div class="sa-dashboard-v2">
+<div class="sa-dashboard-v2 sa-dashboard-v2-compact">
     <div id="saDashboardMarker" class="d-none"></div>
 
     <div class="sa-dashboard-wrap">
@@ -29,17 +29,17 @@
 
             <div class="ikm-hero-content">
                 <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
-                  <div>
-                    <div class="sa-hero-kicker">
-                        <i class="bi bi-speedometer2 me-2"></i>
-                        Dashboard Super Admin
+                    <div>
+                        <div class="sa-hero-kicker">
+                            <i class="bi bi-speedometer2 me-2"></i>
+                            Dashboard Super Admin
+                        </div>
+
+                        <h2 class="sa-hero-title mb-2">Ringkasan Kinerja Survei</h2>
+
+                        <div id="saDashboardError" class="small text-warning mt-2"></div>
+                        <div id="saPublicSettingMessage" class="small text-info mt-2"></div>
                     </div>
-
-                    <h2 class="sa-hero-title mb-2">Ringkasan Kinerja Survei</h2>
-
-                    <div id="saDashboardError" class="small text-warning mt-2"></div>
-                    <div id="saPublicSettingMessage" class="small text-info mt-2"></div>
-                </div>
 
                     {{-- FILTER PERIODE --}}
                     <div class="sa-filter-chip d-flex align-items-center gap-2">
@@ -104,78 +104,109 @@
             </div>
         </div>
 
-        {{-- PENGATURAN PUBLIKASI DI LUAR HERO --}}
+        {{-- PENGATURAN PUBLIKASI --}}
         <div class="row mt-4">
-    <div class="col-12">
-        <div class="sa-public-card sa-public-card-polished">
-            <div class="sa-public-top">
-                <div class="sa-public-left">
-                    <div class="sa-section-kicker">Pengaturan Dashboard Publik</div>
-                    <div class="sa-section-title mb-1">Publikasikan Filter ke Dashboard Masyarakat</div>
-                </div>
-
-            <div class="sa-public-right">
-                <div class="sa-public-action-stack">
-                    <label class="sa-switch-card" for="saSyncPublic">
-                        <div class="form-check form-switch m-0">
-                            <input class="form-check-input" type="checkbox" id="saSyncPublic">
+            <div class="col-12">
+                <div class="sa-public-card sa-public-card-polished">
+                    <div class="sa-public-top">
+                        <div class="sa-public-left">
+                            <div class="sa-section-kicker">Pengaturan Dashboard Publik</div>
+                            <div class="sa-section-title mb-1">Publikasikan Filter ke Dashboard Masyarakat</div>
                         </div>
-                        <div class="sa-switch-text">
-                            <div class="sa-switch-title">Sinkronkan ke Dashboard Masyarakat</div>
-                            <div class="sa-switch-sub">Aktifkan agar filter periode tampil di dashboard publik</div>
+
+                        <div class="sa-public-right">
+                            <div class="sa-public-action-stack">
+                                <label class="sa-switch-card" for="saSyncPublic">
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" id="saSyncPublic">
+                                    </div>
+                                    <div class="sa-switch-text">
+                                        <div class="sa-switch-title">Sinkronkan ke Dashboard Masyarakat</div>
+                                        <div class="sa-switch-sub">Aktifkan agar filter periode tampil di dashboard publik</div>
+                                    </div>
+                                </label>
+
+                                <button id="saSavePublicSettingBtn" type="button" class="btn sa-btn-report sa-btn-public-save">
+                                    <i class="bi bi-megaphone me-2"></i>
+                                    Simpan Pengaturan
+                                </button>
+                            </div>
                         </div>
-                    </label>
+                    </div>
 
-                    <button id="saSavePublicSettingBtn" type="button" class="btn sa-btn-report sa-btn-public-save">
-                        <i class="bi bi-megaphone me-2"></i>
-                        Simpan Pengaturan
-                    </button>
-                </div>
-            </div>
-            </div>
+                    <div class="sa-public-divider"></div>
 
-            <div class="sa-public-divider"></div>
+                    <div class="sa-public-meta-grid">
+                        <div class="sa-public-meta-item">
+                            <div class="sa-public-meta-label">Status Publik</div>
+                            <div class="sa-public-meta-value" id="saPublicStatus">Belum dipublikasikan</div>
+                        </div>
 
-            <div class="sa-public-meta-grid">
-                <div class="sa-public-meta-item">
-                    <div class="sa-public-meta-label">Status Publik</div>
-                    <div class="sa-public-meta-value" id="saPublicStatus">Belum dipublikasikan</div>
-                </div>
+                        <div class="sa-public-meta-item">
+                            <div class="sa-public-meta-label">Periode Publik</div>
+                            <div class="sa-public-meta-value text-capitalize" id="saPublicPeriode">-</div>
+                        </div>
 
-                <div class="sa-public-meta-item">
-                    <div class="sa-public-meta-label">Periode Publik</div>
-                    <div class="sa-public-meta-value text-capitalize" id="saPublicPeriode">-</div>
-                </div>
-
-                <div class="sa-public-meta-item sa-public-meta-item-wide">
-                    <div class="sa-public-meta-label">Terakhir Dipublikasikan</div>
-                    <div class="sa-public-meta-value" id="saPublicPublishedAt">-</div>
+                        <div class="sa-public-meta-item sa-public-meta-item-wide">
+                            <div class="sa-public-meta-label">Terakhir Dipublikasikan</div>
+                            <div class="sa-public-meta-value" id="saPublicPublishedAt">-</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
 
         {{-- CARD GRAFIK --}}
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="sa-card-clean">
+        <div class="row mt-4 g-4 sa-chart-row-compact">
+            <div class="col-12 col-xl-4">
+                <div class="sa-card-clean h-100">
                     <div class="p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                             <div>
-                                <div class="sa-section-kicker">Nilai IKM Antar Instansi</div>
-                                <div class="sa-section-title">Grafik Ringkas</div>
+                                <div class="sa-section-kicker">Peringkat Kinerja Instansi</div>
+                                <div class="sa-section-title">Nilai IKM Antar Instansi</div>
+                                <div class="sa-chart-note">Menampilkan 10 instansi teratas</div>
                             </div>
-
-                            <a href="#" class="btn btn-sm sa-btn-detail">
-                                <i class="bi bi-arrow-right-circle me-2"></i>
-                                Lihat detail
-                            </a>
                         </div>
 
-                        <div class="sa-chart-box">
-                            <canvas id="saChartInstansi" style="width:100%; height:190px;"></canvas>
+                        <div class="sa-chart-box sa-chart-box-compact" id="saChartBoxIkmInstansi">
+                            <canvas id="saChartIkmInstansi"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-4">
+                <div class="sa-card-clean h-100">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+                            <div>
+                                <div class="sa-section-kicker">Tren Kinerja</div>
+                                <div class="sa-section-title">Tren Nilai IKM per Periode</div>
+                                <div class="sa-chart-note">Sesuai periode aktif yang dipilih</div>
+                            </div>
+                        </div>
+
+                        <div class="sa-chart-box sa-chart-box-compact" id="saChartBoxTrendIkm">
+                            <canvas id="saChartTrendIkm"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-4">
+                <div class="sa-card-clean h-100">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+                            <div>
+                                <div class="sa-section-kicker">Volume Partisipasi</div>
+                                <div class="sa-section-title">Jumlah Responden per Instansi</div>
+                                <div class="sa-chart-note">Menampilkan 10 instansi teratas</div>
+                            </div>
+                        </div>
+
+                        <div class="sa-chart-box sa-chart-box-compact" id="saChartBoxRespondenInstansi">
+                            <canvas id="saChartRespondenInstansi"></canvas>
                         </div>
                     </div>
                 </div>
@@ -257,7 +288,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const publicPublishedAtEl = document.getElementById('saPublicPublishedAt');
     const publicMsgEl = document.getElementById('saPublicSettingMessage');
 
-    let chartInstance = null;
+    let ikmInstansiChart = null;
+    let trendIkmChart = null;
+    let respondenInstansiChart = null;
     let activeController = null;
     let latestRequestId = 0;
 
@@ -271,6 +304,25 @@ document.addEventListener('DOMContentLoaded', () => {
             dateStyle: 'long',
             timeStyle: 'short'
         }) + ' WITA';
+    }
+
+    function renderEmptyState(containerId, message) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+
+        box.innerHTML = `
+            <div class="d-flex align-items-center justify-content-center h-100 text-muted fw-semibold text-center px-3">
+                ${message}
+            </div>
+        `;
+    }
+
+    function resetCanvas(containerId, canvasId) {
+        const box = document.getElementById(containerId);
+        if (!box) return null;
+
+        box.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+        return document.getElementById(canvasId);
     }
 
     async function loadPublicSetting() {
@@ -304,7 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (publicPublishedAtEl) {
                 publicPublishedAtEl.textContent = formatDateTime(d.published_at);
             }
-
         } catch (error) {
             console.error('[PUBLIC SETTING LOAD ERROR]', error);
             if (publicMsgEl) {
@@ -357,7 +408,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (publicMsgEl) {
                 publicMsgEl.textContent = json.message || 'Pengaturan berhasil disimpan.';
             }
-
         } catch (error) {
             console.error('[PUBLIC SETTING SAVE ERROR]', error);
             if (publicMsgEl) {
@@ -409,7 +459,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const updatedAtEl = document.getElementById('saUpdatedAt');
             const ring = document.querySelector('.sa-dashboard-v2 .sa-score-ring');
             const tbody = document.getElementById('saTableInstansiBody');
-            const ctx = document.getElementById('saChartInstansi');
 
             if (totalSurveiEl) totalSurveiEl.textContent = cards.total_survei ?? 0;
             if (totalRespondenEl) totalRespondenEl.textContent = cards.total_responden ?? 0;
@@ -422,62 +471,64 @@ document.addEventListener('DOMContentLoaded', () => {
                 ring.style.setProperty('--p', persen);
             }
 
-            const labels = (d.grafik || []).map(item => item.label);
-            const values = (d.grafik || []).map(item => item.total);
+            if (ikmInstansiChart) {
+                ikmInstansiChart.destroy();
+                ikmInstansiChart = null;
+            }
+            if (trendIkmChart) {
+                trendIkmChart.destroy();
+                trendIkmChart = null;
+            }
+            if (respondenInstansiChart) {
+                respondenInstansiChart.destroy();
+                respondenInstansiChart = null;
+            }
 
-            if (ctx && typeof Chart !== 'undefined') {
-                if (chartInstance) {
-                    chartInstance.destroy();
-                }
+            const ikmInstansiTop10 = (d.ikm_antar_instansi || []).slice(0, 10);
+            const ikmInstansiLabels = ikmInstansiTop10.map(item => item.nama_instansi ?? '-');
+            const ikmInstansiValues = ikmInstansiTop10.map(item => Number(item.rata_nilai ?? 0));
 
-                chartInstance = new Chart(ctx, {
-                    type: 'line',
+            const trendIkmLabels = (d.tren_ikm || []).map(item => item.label ?? '-');
+            const trendIkmValues = (d.tren_ikm || []).map(item => Number(item.nilai_ikm ?? 0));
+
+            const respondenTop10 = (d.responden_per_instansi || []).slice(0, 10);
+            const respondenLabels = respondenTop10.map(item => item.nama_instansi ?? '-');
+            const respondenValues = respondenTop10.map(item => Number(item.total_responden ?? 0));
+
+            const ikmInstansiCanvas = resetCanvas('saChartBoxIkmInstansi', 'saChartIkmInstansi');
+            const trendIkmCanvas = resetCanvas('saChartBoxTrendIkm', 'saChartTrendIkm');
+            const respondenInstansiCanvas = resetCanvas('saChartBoxRespondenInstansi', 'saChartRespondenInstansi');
+
+            if (!ikmInstansiLabels.length || !ikmInstansiValues.length) {
+                renderEmptyState('saChartBoxIkmInstansi', 'Belum ada data nilai IKM antar instansi');
+            } else if (ikmInstansiCanvas && typeof Chart !== 'undefined') {
+                ikmInstansiChart = new Chart(ikmInstansiCanvas, {
+                    type: 'bar',
                     data: {
-                        labels: labels,
+                        labels: ikmInstansiLabels,
                         datasets: [{
-                            label: 'Jumlah Survei',
-                            data: values,
-                            tension: 0.4,
-                            fill: true,
-                            borderWidth: 3,
+                            label: 'Nilai IKM',
+                            data: ikmInstansiValues,
+                            backgroundColor: 'rgba(37, 99, 235, 0.85)',
                             borderColor: '#2563eb',
-                            backgroundColor: (context) => {
-                                const { chart } = context;
-                                const { ctx, chartArea } = chart;
-                                if (!chartArea) return 'rgba(37,99,235,0.12)';
-
-                                const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                                gradient.addColorStop(0, 'rgba(37, 99, 235, 0.28)');
-                                gradient.addColorStop(1, 'rgba(6, 182, 212, 0.04)');
-                                return gradient;
-                            },
-                            pointBackgroundColor: '#ffffff',
-                            pointBorderColor: '#2563eb',
-                            pointBorderWidth: 3,
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#06b6d4',
-                            pointHoverBorderColor: '#ffffff',
-                            pointHoverBorderWidth: 3
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                            barThickness: 18
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        interaction: {
-                            intersect: false,
-                            mode: 'index'
-                        },
+                        indexAxis: 'y',
                         plugins: {
                             legend: {
                                 display: true,
                                 labels: {
-                                    usePointStyle: true,
-                                    pointStyle: 'circle',
-                                    boxWidth: 10,
+                                    boxWidth: 12,
                                     color: '#334155',
                                     font: {
-                                        size: 12,
+                                        size: 11,
                                         weight: '600'
                                     }
                                 }
@@ -486,35 +537,206 @@ document.addEventListener('DOMContentLoaded', () => {
                                 backgroundColor: '#0f172a',
                                 titleColor: '#ffffff',
                                 bodyColor: '#e2e8f0',
-                                padding: 12,
-                                cornerRadius: 12,
-                                displayColors: true
+                                padding: 10,
+                                cornerRadius: 10,
+                                displayColors: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        return ` Nilai IKM: ${Number(context.raw).toFixed(2)}`;
+                                    }
+                                }
                             }
                         },
                         scales: {
                             x: {
-                                grid: {
-                                    color: 'rgba(148,163,184,0.10)',
-                                    drawBorder: false
-                                },
+                                beginAtZero: true,
+                                max: 100,
                                 ticks: {
                                     color: '#64748b',
                                     font: {
-                                        size: 11
+                                        size: 10
                                     }
+                                },
+                                grid: {
+                                    color: 'rgba(148,163,184,0.12)',
+                                    drawBorder: false
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    color: '#334155',
+                                    autoSkip: false,
+                                    font: {
+                                        size: 10
+                                    }
+                                },
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (!trendIkmLabels.length || !trendIkmValues.length) {
+                renderEmptyState('saChartBoxTrendIkm', 'Belum ada data tren IKM untuk periode ini');
+            } else if (trendIkmCanvas && typeof Chart !== 'undefined') {
+                trendIkmChart = new Chart(trendIkmCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: trendIkmLabels,
+                        datasets: [{
+                            label: 'Tren Nilai IKM',
+                            data: trendIkmValues,
+                            tension: 0.35,
+                            fill: true,
+                            borderWidth: 2.5,
+                            borderColor: '#06b6d4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.12)',
+                            pointBackgroundColor: '#06b6d4',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    boxWidth: 12,
+                                    color: '#334155',
+                                    font: {
+                                        size: 11,
+                                        weight: '600'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e2e8f0',
+                                padding: 10,
+                                cornerRadius: 10,
+                                displayColors: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        return ` Nilai IKM: ${Number(context.raw).toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: '#64748b',
+                                    font: {
+                                        size: 10
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(148,163,184,0.10)',
+                                    drawBorder: false
                                 }
                             },
                             y: {
                                 beginAtZero: true,
-                                grid: {
-                                    color: 'rgba(148,163,184,0.10)',
-                                    drawBorder: false
-                                },
+                                max: 100,
                                 ticks: {
                                     color: '#64748b',
                                     font: {
-                                        size: 11
+                                        size: 10
                                     }
+                                },
+                                grid: {
+                                    color: 'rgba(148,163,184,0.12)',
+                                    drawBorder: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (!respondenLabels.length || !respondenValues.length) {
+                renderEmptyState('saChartBoxRespondenInstansi', 'Belum ada data responden per instansi');
+            } else if (respondenInstansiCanvas && typeof Chart !== 'undefined') {
+                respondenInstansiChart = new Chart(respondenInstansiCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: respondenLabels,
+                        datasets: [{
+                            label: 'Jumlah Responden',
+                            data: respondenValues,
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                            borderColor: '#10b981',
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                            barThickness: 18
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    boxWidth: 12,
+                                    color: '#334155',
+                                    font: {
+                                        size: 11,
+                                        weight: '600'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e2e8f0',
+                                padding: 10,
+                                cornerRadius: 10,
+                                displayColors: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        return ` Jumlah Responden: ${context.raw}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#64748b',
+                                    precision: 0,
+                                    font: {
+                                        size: 10
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(148,163,184,0.12)',
+                                    drawBorder: false
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    color: '#334155',
+                                    autoSkip: false,
+                                    font: {
+                                        size: 10
+                                    }
+                                },
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
                                 }
                             }
                         }
@@ -556,7 +778,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (errorBox) errorBox.textContent = '';
-
         } catch (error) {
             if (error.name === 'AbortError') {
                 return;

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Exports\LaporanSuperAdminExport;
+use App\Services\IkmService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -47,6 +48,11 @@ class LaporanControllerSA extends Controller
                 $endDate   = $now->copy()->endOfWeek()->toDateString();
                 break;
 
+            case 'triwulan':
+                $startDate = $now->copy()->startOfQuarter()->toDateString();
+                $endDate   = $now->copy()->endOfQuarter()->toDateString();
+                break;
+
             case 'tahunan':
                 $startDate = $now->copy()->startOfYear()->toDateString();
                 $endDate   = $now->copy()->endOfYear()->toDateString();
@@ -61,6 +67,7 @@ class LaporanControllerSA extends Controller
             default:
                 $startDate = $now->copy()->startOfMonth()->toDateString();
                 $endDate   = $now->copy()->endOfMonth()->toDateString();
+                $periode   = 'bulanan';
                 break;
         }
 
@@ -166,18 +173,19 @@ class LaporanControllerSA extends Controller
         })->toArray();
     }
 
-    protected function getSummaryData(array $items, string $periodLabel): array
+    protected function getSummaryData(array $items, string $periodLabel, ?string $start, ?string $end): array
     {
         $totalInstansi  = count($items);
         $instansiAktif  = collect($items)->where('total_survei', '>', 0)->count();
         $totalSurvei    = collect($items)->sum('total_survei');
         $totalResponden = collect($items)->sum('responden');
 
-        $avgIkm = $totalInstansi > 0
-            ? round(collect($items)->avg(function ($item) {
-                return (float) ($item['nilai_ikm'] ?? 0);
-            }), 2)
-            : 0;
+        $base = DB::table('survei')
+            ->where('survei.status_submit', 1);
+
+        $this->applyDateFilter($base, 'survei.created_at', $start, $end);
+
+        $avgIkm = IkmService::hitungIKM(clone $base);
 
         return [
             'total_instansi'  => $totalInstansi,
@@ -197,7 +205,9 @@ class LaporanControllerSA extends Controller
         $items = $this->getInstansiRows($start, $end);
         $summary = $this->getSummaryData(
             $items,
-            $this->getPeriodLabel($start, $end, $periode)
+            $this->getPeriodLabel($start, $end, $periode),
+            $start,
+            $end
         );
 
         return response()->json([
@@ -247,7 +257,7 @@ class LaporanControllerSA extends Controller
         $now = $this->nowLocal();
         $items = $this->getInstansiRows($start, $end);
         $periodLabel = $this->getPeriodLabel($start, $end, $periode);
-        $summary = $this->getSummaryData($items, $periodLabel);
+        $summary = $this->getSummaryData($items, $periodLabel, $start, $end);
 
         $chartRows = collect($items)->map(function ($item, $index) {
             return [

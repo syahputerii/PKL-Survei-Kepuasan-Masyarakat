@@ -48,12 +48,12 @@
         }
 
         .logo-img {
-            width: 86px;
-            height: 86px;
             display: block;
             margin: 0 auto 12px;
-            object-fit: contain;
-            background: transparent;
+            max-width: 120px;
+            max-height: 86px;
+            width: auto;
+            height: auto;
         }
 
         .logo-box {

@@ -44,11 +44,12 @@
         }
 
         .logo-img {
-            width: 82px;
-            height: 82px;
             display: block;
-            margin: 0 auto 10px;
-            object-fit: contain;
+            margin: 0 auto 12px;
+            max-width: 120px;
+            max-height: 86px;
+            width: auto;
+            height: auto;
         }
 
         .logo-box {
