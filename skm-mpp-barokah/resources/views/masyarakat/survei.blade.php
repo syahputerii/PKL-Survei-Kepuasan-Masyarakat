@@ -103,7 +103,7 @@
     <div id="questionContainer" class="survey-question-list"></div>
 
     {{-- PROGRESS --}}
-    <div class="card survey-card survey-progress-summary mb-3">
+    <div class="card survey-card survey-progress-summary mt-3 mb-3">
         <div class="survey-card-body survey-progress-body">
             <div class="survey-progress-header">
                 <span class="survey-progress-label">Progress Survei</span>

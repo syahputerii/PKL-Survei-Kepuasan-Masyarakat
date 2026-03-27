@@ -67,14 +67,25 @@ class LoginController extends Controller
 
         $user = Admin::where('email', $credentials['email'])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->kata_sandi)) {
+        if (!$user) {
             $retryAfter = $this->hitFail($request, $key);
 
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
                 ->withErrors([
-                    'email' => 'Email atau password salah.'
+                    'email' => 'Alamat email yang dimasukkan tidak terdaftar.'
+                ]);
+        }
+
+        if (!Hash::check($credentials['password'], $user->kata_sandi)) {
+            $retryAfter = $this->hitFail($request, $key);
+
+            return back()
+                ->withInput($request->only('email'))
+                ->with('retry_after', $retryAfter)
+                ->withErrors([
+                    'password' => 'Email atau password salah.'
                 ]);
         }
 

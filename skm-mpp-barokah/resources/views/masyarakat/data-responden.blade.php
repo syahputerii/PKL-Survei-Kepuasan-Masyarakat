@@ -142,12 +142,12 @@
                     </div>
                 </div>
 
-                <div class="respondent-note mt-3">
+                <div class="respondent-note mt-2">
                     <span class="respondent-note-icon">*</span>
                     Semua data wajib diisi sebelum melanjutkan ke tahap berikutnya.
                 </div>
 
-                <div class="text-center mt-4">
+                <div class="text-center mt-3">
                     <button type="submit" class="btn respondent-btn-next">
                         Selanjutnya
                     </button>

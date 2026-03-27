@@ -90,9 +90,9 @@
 
           {{-- ✅ Lock box (muncul via JS / kalau server kirim retry_after) --}}
           <div class="errorbox lockbox" id="lockBox" style="display:none;">
-            Terlalu banyak percobaan login. Silakan tunggu
+            Percobaan login melebihi batas. Silakan tunggu
             <b><span id="lockTimer">04:59</span></b>
-            untuk mencoba lagi.
+            sebelum mencoba kembali.
           </div>
 
           <form method="POST" action="{{ route('login.perform') }}" id="loginForm">

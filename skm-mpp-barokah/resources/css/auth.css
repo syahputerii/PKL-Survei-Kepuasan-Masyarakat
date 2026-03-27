@@ -60,16 +60,18 @@ body {
 .topbar-inner {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 14px 18px;
+    padding: 10px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
 }
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 .brand-badge {
     width: 38px;
@@ -83,11 +85,15 @@ body {
 }
 .brand-title {
     font-weight: 800;
+    font-size: 13px;
     color: #fff;
 }
 .topbar-date {
     color: rgba(255, 255, 255, 0.85);
     font-weight: 700;
+    flex: 0 0 auto;
+    text-align: right;
+    white-space: nowrap;
 }
 
 /* LAYOUT */
@@ -116,7 +122,7 @@ body {
 
 .panel {
     background: var(--surface-2);
-    padding: 44px 46px;
+    padding: 44px 40px;
 }
 
 .title {
@@ -128,9 +134,9 @@ body {
 .subtitle {
     margin: 8px 0 18px;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.5;
-    max-width: 54ch;
+    max-width: 100%;
 }
 .line {
     width: 140px;
@@ -219,14 +225,14 @@ body {
 .btn-login {
     width: 100%;
     border: 0;
-    border-radius: 14px;
-    padding: 13px 16px;
-    font-weight: 900;
-    font-size: 16px;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-weight: 800;
+    font-size: 14px;
     color: #fff;
     cursor: pointer;
     background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.22);
 }
 .btn-login:hover {
     filter: brightness(1.03);
@@ -234,14 +240,15 @@ body {
 
 /* ERROR */
 .errorbox {
-    border-radius: 14px;
-    padding: 12px 14px;
-    background: #fff1f2;
-    border: 1px solid #fecdd3;
-    color: #9f1239;
-    margin-bottom: 16px;
-    font-weight: 700;
-    font-size: 13.5px;
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border: 1px solid #d7dee8;
+    color: #b91c1c;
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 12.5px;
+    line-height: 1.45;
 }
 
 /* RIGHT */
@@ -249,8 +256,8 @@ body {
     padding: 34px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
+    justify-content: flex-start;
+    gap: 14px;
     background:
         radial-gradient(
             500px 280px at 50% 15%,
@@ -286,6 +293,7 @@ body {
 .footer-note {
     color: rgba(15, 23, 42, 0.75);
     font-size: 12.5px;
+    margin-top: auto;
 }
 
 /* RESPONSIVE */
@@ -318,14 +326,12 @@ body {
     opacity: 0.55;
     cursor: not-allowed;
 }
-
-/* Lock box style */
 .errorbox.lockbox {
-    background: #fff7ed;
-    color: #9a3412;
-    border-color: #fed7aa;
+    background: #fffaf0;
+    color: #7c2d12;
+    border-color: #f3d3a1;
+    font-weight: 600;
 }
-/* ✅ supaya shell tidak kepotong dan panel bisa scroll internal */
 .shell {
     max-height: calc(100vh - 110px);
 }

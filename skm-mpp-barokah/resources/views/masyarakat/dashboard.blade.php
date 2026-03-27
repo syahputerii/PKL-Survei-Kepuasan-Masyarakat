@@ -66,7 +66,7 @@
 
             <div class="mt-4">
                 <a href="{{ route('masyarakat.data-responden') }}"
-                   class="btn btn-primary-main public-ikm-btn"
+                   class="btn public-ikm-btn"
                    id="btnMulaiSurvei">
                     Mulai Isi Survei
                 </a>
