@@ -183,7 +183,7 @@
   </div>
 
   @push('modals')
-  <div class="modal fade modal-modern" id="modalJawaban" tabindex="-1" aria-hidden="true">
+  <div class="modal fade modal-modern modal-jawaban-laporan" id="modalJawaban" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -215,14 +215,14 @@
                 <div class="detail-item"><strong>Tanggal Isi</strong><span id="surveyTanggal">-</span></div>
 
                 <div class="mt-3">
-                  <div class="fw-semibold mb-2">Kritik</div>
+                  <div class="detail-card-title mb-2">Kritik</div>
                   <div id="kritikText" class="feedback-box">-</div>
                 </div>
 
-                <div class="mt-3">
-                  <div class="fw-semibold mb-2">Saran</div>
-                  <div id="saranText" class="feedback-box">-</div>
-                </div>
+               <div class="mt-3">
+                <div class="detail-card-title mb-2">Saran</div>
+                <div id="saranText" class="feedback-box">-</div>
+              </div>
               </div>
             </div>
           </div>
