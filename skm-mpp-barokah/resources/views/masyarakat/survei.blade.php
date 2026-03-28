@@ -1,6 +1,6 @@
 @extends('layouts.masyarakat')
 
-@section('title', 'Survei Kepuasan Masyarakat')
+@section('title', 'Survei Masyarakat')
 
 @section('content')
 <div class="survey-page">
@@ -17,7 +17,8 @@
         </p>
 
         <p class="survey-note-required mb-0">
-            <span class="text-warning">*</span> Semua pertanyaan wajib diisi sebelum melanjutkan ke kritik dan saran.
+            <span class="text-warning fw-bold">*</span> Tanda bintang menunjukkan pertanyaan wajib diisi.
+            Semua pertanyaan wajib diisi sebelum melanjutkan ke kritik dan saran.
         </p>
     </div>
 
@@ -99,6 +100,9 @@
         </div>
     </div>
 
+    {{-- ERROR --}}
+    <div id="surveyError" class="form-error-global d-none mb-3"></div>
+
     {{-- PERTANYAAN --}}
     <div id="questionContainer" class="survey-question-list"></div>
 
@@ -115,9 +119,6 @@
             </div>
         </div>
     </div>
-
-    {{-- ERROR --}}
-    <div id="surveyError" class="form-error-global text-center d-none"></div>
 
     {{-- BUTTON --}}
     <div class="text-center mt-3 mb-4">
@@ -161,6 +162,23 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     function hideLayananError() {
         layananError.classList.add('d-none');
+    }
+
+    function clearQuestionErrors() {
+        document.querySelectorAll('.survey-question-card').forEach(card => {
+            card.classList.remove('error');
+        });
+    }
+
+    function markIncompleteQuestions() {
+        document.querySelectorAll('.survey-question-card').forEach(card => {
+            const input = card.querySelector('.rating-input');
+            if (input && Number(input.value) === 0) {
+                card.classList.add('error');
+            } else {
+                card.classList.remove('error');
+            }
+        });
     }
 
     async function initDraftData() {
@@ -266,20 +284,20 @@ document.addEventListener('DOMContentLoaded', async function () {
             case 3: return 'Cukup Puas';
             case 4: return 'Puas';
             case 5: return 'Sangat Puas';
-            default: return 'Belum dipilih';
+            default: return '';
         }
     }
 
     function getRatingClass(val) {
-        switch (Number(val)) {
-            case 1: return 'rating-badge-simple is-1';
-            case 2: return 'rating-badge-simple is-2';
-            case 3: return 'rating-badge-simple is-3';
-            case 4: return 'rating-badge-simple is-4';
-            case 5: return 'rating-badge-simple is-5';
-            default: return 'rating-badge-simple';
-        }
+    switch (Number(val)) {
+        case 1: return 'rating-badge-simple is-1';
+        case 2: return 'rating-badge-simple is-2';
+        case 3: return 'rating-badge-simple is-3';
+        case 4: return 'rating-badge-simple is-4';
+        case 5: return 'rating-badge-simple is-5';
+        default: return 'rating-badge-simple is-empty';
     }
+}
 
     async function loadQuestions() {
         const res = await fetch('/api/pertanyaan', {
@@ -308,7 +326,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             </div>
 
             <div class="survey-question-text">
-                ${index + 1}. ${q.teks}
+                ${index + 1}. ${q.teks} <span class="question-required-star">*</span>
             </div>
 
             <div class="survey-rating-row">
@@ -392,6 +410,11 @@ document.addEventListener('DOMContentLoaded', async function () {
                     updateProgress();
                     hideGlobalError();
 
+                    const card = box.closest('.survey-question-card');
+                    if (card) {
+                        card.classList.remove('error');
+                    }
+
                     try {
                         await saveSurveyDraft();
                     } catch (e) {
@@ -429,10 +452,12 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         hideGlobalError();
         hideLayananError();
+        clearQuestionErrors();
 
         if (!layananSelect.value) {
             showLayananError();
             showGlobalError('Silakan pilih jenis layanan terlebih dahulu.');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
 
@@ -440,7 +465,9 @@ document.addEventListener('DOMContentLoaded', async function () {
             .some(r => Number(r.value) === 0);
 
         if (incomplete) {
-            showGlobalError('Masih ada pertanyaan yang belum diisi.');
+            markIncompleteQuestions();
+            showGlobalError('Masih ada pertanyaan bertanda * yang belum diisi. Silakan lengkapi terlebih dahulu.');
+            surveyError.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
@@ -449,6 +476,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             if (!result.success) {
                 showGlobalError('Gagal menyimpan draft survei.');
+                surveyError.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
 
@@ -456,6 +484,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         } catch (err) {
             console.error(err);
             showGlobalError('Terjadi kesalahan saat menyimpan draft.');
+            surveyError.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     });
 
