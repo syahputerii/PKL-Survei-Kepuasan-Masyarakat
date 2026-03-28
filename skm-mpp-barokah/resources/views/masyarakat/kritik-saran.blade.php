@@ -169,7 +169,39 @@ document.addEventListener('DOMContentLoaded', async function () {
     const modalEl = document.getElementById('successModal');
     const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl) : null;
 
+    const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
+    const CHANNEL_NAME = 'survey_draft_channel';
+    const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
+
     const maxChars = 500;
+
+    function clearSurveySession() {
+        sessionStorage.removeItem('id_instansi');
+        sessionStorage.removeItem('nama_instansi');
+        sessionStorage.removeItem('id_layanan');
+        sessionStorage.removeItem('jawaban');
+        sessionStorage.removeItem('nama_responden');
+    }
+
+    function forceRedirectToDashboard(message) {
+        alert(message || 'Survei ini sudah tidak dapat digunakan.');
+        clearDraftToken();
+        clearSurveySession();
+        window.location.href = DASHBOARD_URL;
+    }
+
+    surveyChannel.onmessage = function (event) {
+        const currentDraftToken = getDraftToken();
+
+        if (!event.data || !currentDraftToken) return;
+
+        if (
+            event.data.type === 'SURVEY_SUBMITTED' &&
+            event.data.draftToken === currentDraftToken
+        ) {
+            forceRedirectToDashboard('Survei ini sudah dikirim dari tab lain.');
+        }
+    };
 
     function getOverallRatingText(value) {
         switch (Number(value)) {
@@ -240,7 +272,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         try {
             const result = await loadDraft();
 
-            if (result.success && result.data) {
+            if (result && result.success && result.data) {
                 const d = result.data;
 
                 if (d.ikm_keseluruhan) {
@@ -272,7 +304,8 @@ document.addEventListener('DOMContentLoaded', async function () {
             hideOverallError();
 
             try {
-                await saveFinalDraft();
+                const result = await saveFinalDraft();
+                if (!result) return;
             } catch (err) {
                 console.error('Gagal autosave rating keseluruhan', err);
             }
@@ -283,7 +316,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
 
         try {
-            await saveFinalDraft();
+            const result = await saveFinalDraft();
+            if (!result) return;
         } catch (err) {
             console.error('Gagal autosave kritik', err);
         }
@@ -293,7 +327,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         updateCounter(saran, saranCounter, 'Saran bersifat opsional');
 
         try {
-            await saveFinalDraft();
+            const result = await saveFinalDraft();
+            if (!result) return;
         } catch (err) {
             console.error('Gagal autosave saran', err);
         }
@@ -315,7 +350,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         btnKirim.textContent = 'Mengirim...';
 
         try {
-            await saveFinalDraft();
+            const saveResult = await saveFinalDraft();
+            if (!saveResult) {
+                return;
+            }
 
             const result = await submitDraft();
 
@@ -324,12 +362,13 @@ document.addEventListener('DOMContentLoaded', async function () {
                 return;
             }
 
+            surveyChannel.postMessage({
+                type: 'SURVEY_SUBMITTED',
+                draftToken: result?.data?.draft_token || getDraftToken()
+            });
+
             clearDraftToken();
-            sessionStorage.removeItem('id_instansi');
-            sessionStorage.removeItem('nama_instansi');
-            sessionStorage.removeItem('id_layanan');
-            sessionStorage.removeItem('jawaban');
-            sessionStorage.removeItem('nama_responden');
+            clearSurveySession();
 
             bootstrapModal?.show();
 
@@ -344,7 +383,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     btnTutupSuccess?.addEventListener('click', function () {
         clearDraftToken();
-        sessionStorage.clear();
+        clearSurveySession();
     });
 
     await initDraftData();

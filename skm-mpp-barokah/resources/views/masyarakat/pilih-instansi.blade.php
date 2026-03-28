@@ -69,14 +69,37 @@ document.addEventListener('DOMContentLoaded', async function () {
     const totalEl = document.getElementById('totalInstansi');
     const searchInput = document.getElementById('searchInstansi');
 
+    const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
+    const CHANNEL_NAME = 'survey_draft_channel';
+    const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
+
     let instansiData = [];
     let selectedInstansiId = null;
+
+    function forceRedirectToDashboard(message) {
+        alert(message || 'Draft sudah tidak dapat digunakan.');
+        window.location.href = DASHBOARD_URL;
+    }
+
+    surveyChannel.onmessage = function (event) {
+        const currentDraftToken = getDraftToken();
+
+        if (!event.data || !currentDraftToken) return;
+
+        if (
+            event.data.type === 'SURVEY_SUBMITTED' &&
+            event.data.draftToken === currentDraftToken
+        ) {
+            clearDraftToken();
+            forceRedirectToDashboard('Survei ini sudah dikirim dari tab lain.');
+        }
+    };
 
     async function initDraftData() {
         try {
             const result = await loadDraft();
 
-            if (result.success && result.data && result.data.id_instansi) {
+            if (result && result.success && result.data && result.data.id_instansi) {
                 selectedInstansiId = Number(result.data.id_instansi);
                 sessionStorage.setItem('id_instansi', result.data.id_instansi);
             } else {
@@ -189,6 +212,10 @@ document.addEventListener('DOMContentLoaded', async function () {
                         last_step: 2,
                         id_instansi: idInstansi
                     });
+
+                    if (!result) {
+                        return;
+                    }
 
                     if (!result.success) {
                         alert(result.message || 'Gagal menyimpan pilihan instansi.');

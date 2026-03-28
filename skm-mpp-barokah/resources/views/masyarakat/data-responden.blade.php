@@ -164,6 +164,29 @@ document.addEventListener('DOMContentLoaded', async function () {
     const form = document.getElementById('formDataResponden');
     const fields = ['nama','umur','jenis_kelamin','pendidikan','pekerjaan','alamat'];
 
+    const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
+    const CHANNEL_NAME = 'survey_draft_channel';
+    const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
+
+    function forceRedirectToDashboard(message) {
+        alert(message || 'Draft sudah tidak dapat digunakan.');
+        window.location.href = DASHBOARD_URL;
+    }
+
+    surveyChannel.onmessage = function (event) {
+        const currentDraftToken = getDraftToken();
+
+        if (!event.data || !currentDraftToken) return;
+
+        if (
+            event.data.type === 'SURVEY_SUBMITTED' &&
+            event.data.draftToken === currentDraftToken
+        ) {
+            clearDraftToken();
+            forceRedirectToDashboard('Survei ini sudah dikirim dari tab lain.');
+        }
+    };
+
     function resetErrors() {
         fields.forEach(id => {
             const el = document.getElementById(id);
@@ -213,7 +236,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         try {
             const result = await loadDraft();
 
-            if (result.success && result.data) {
+            if (result && result.success && result.data) {
                 fillForm(result.data);
             }
         } catch (err) {
@@ -276,6 +299,10 @@ document.addEventListener('DOMContentLoaded', async function () {
                 pekerjaan: data.pekerjaan,
                 alamat: data.alamat
             });
+
+            if (!result) {
+                return;
+            }
 
             if (!result.success) {
                 alert(result.message || 'Gagal menyimpan draft data responden.');

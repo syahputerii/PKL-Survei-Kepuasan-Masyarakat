@@ -141,10 +141,33 @@ document.addEventListener('DOMContentLoaded', async function () {
     const layananError = document.getElementById('layananError');
     const namaInstansiEl = document.getElementById('namaInstansi');
 
+    const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
+    const CHANNEL_NAME = 'survey_draft_channel';
+    const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
+
     let totalQuestions = 0;
     let instansiId = null;
     let instansiNama = '-';
     let jawabanDraft = [];
+
+    function forceRedirectToDashboard(message) {
+        alert(message || 'Draft sudah tidak dapat digunakan.');
+        window.location.href = DASHBOARD_URL;
+    }
+
+    surveyChannel.onmessage = function (event) {
+        const currentDraftToken = getDraftToken();
+
+        if (!event.data || !currentDraftToken) return;
+
+        if (
+            event.data.type === 'SURVEY_SUBMITTED' &&
+            event.data.draftToken === currentDraftToken
+        ) {
+            clearDraftToken();
+            forceRedirectToDashboard('Survei ini sudah dikirim dari tab lain.');
+        }
+    };
 
     function showGlobalError(message) {
         surveyError.classList.remove('d-none');
@@ -185,7 +208,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         try {
             const result = await loadDraft();
 
-            if (result.success && result.data) {
+            if (result && result.success && result.data) {
                 const d = result.data;
 
                 instansiId = d.id_instansi ?? sessionStorage.getItem('id_instansi');
@@ -289,15 +312,15 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     function getRatingClass(val) {
-    switch (Number(val)) {
-        case 1: return 'rating-badge-simple is-1';
-        case 2: return 'rating-badge-simple is-2';
-        case 3: return 'rating-badge-simple is-3';
-        case 4: return 'rating-badge-simple is-4';
-        case 5: return 'rating-badge-simple is-5';
-        default: return 'rating-badge-simple is-empty';
+        switch (Number(val)) {
+            case 1: return 'rating-badge-simple is-1';
+            case 2: return 'rating-badge-simple is-2';
+            case 3: return 'rating-badge-simple is-3';
+            case 4: return 'rating-badge-simple is-4';
+            case 5: return 'rating-badge-simple is-5';
+            default: return 'rating-badge-simple is-empty';
+        }
     }
-}
 
     async function loadQuestions() {
         const res = await fetch('/api/pertanyaan', {
@@ -416,7 +439,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                     }
 
                     try {
-                        await saveSurveyDraft();
+                        const result = await saveSurveyDraft();
+                        if (!result) return;
                     } catch (e) {
                         console.error('Gagal autosave jawaban', e);
                     }
@@ -441,7 +465,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         hideGlobalError();
 
         try {
-            await saveSurveyDraft();
+            const result = await saveSurveyDraft();
+            if (!result) return;
         } catch (e) {
             console.error('Gagal autosave layanan', e);
         }
@@ -473,6 +498,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         try {
             const result = await saveSurveyDraft();
+
+            if (!result) {
+                return;
+            }
 
             if (!result.success) {
                 showGlobalError('Gagal menyimpan draft survei.');

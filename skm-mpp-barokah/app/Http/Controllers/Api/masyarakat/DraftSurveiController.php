@@ -19,6 +19,14 @@ class DraftSurveiController extends Controller
             ->where('expired_at', '>', now())
             ->first();
 
+        if (!$draft) {
+            return response()->json([
+                'success' => false,
+                'code' => 'DRAFT_NOT_FOUND',
+                'message' => 'Draft tidak ditemukan, sudah dikirim, atau sudah kedaluwarsa',
+            ], 404);
+        }
+
         return response()->json([
             'success' => true,
             'data' => $draft
@@ -122,38 +130,44 @@ class DraftSurveiController extends Controller
             'draft_token' => ['required', 'string', 'max:100'],
         ]);
 
-        $draft = DraftSurvei::where('draft_token', $request->draft_token)
-            ->where('expired_at', '>', now())
-            ->first();
-
-        if (!$draft) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Draft tidak ditemukan atau sudah kedaluwarsa'
-            ], 404);
-        }
-
-        if (
-            !$draft->nama_lengkap ||
-            !$draft->usia ||
-            !$draft->jenis_kelamin ||
-            !$draft->pendidikan_terakhir ||
-            !$draft->pekerjaan ||
-            !$draft->alamat ||
-            !$draft->id_instansi ||
-            !$draft->id_layanan ||
-            !$draft->ikm_keseluruhan ||
-            empty($draft->jawaban_json)
-        ) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Data draft belum lengkap'
-            ], 422);
-        }
-
         DB::beginTransaction();
 
         try {
+            $draft = DraftSurvei::where('draft_token', $request->draft_token)
+                ->where('expired_at', '>', now())
+                ->lockForUpdate()
+                ->first();
+
+            if (!$draft) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'code' => 'DRAFT_NOT_FOUND',
+                    'message' => 'Draft tidak ditemukan atau sudah kedaluwarsa'
+                ], 404);
+            }
+
+            if (
+                !$draft->nama_lengkap ||
+                !$draft->usia ||
+                !$draft->jenis_kelamin ||
+                !$draft->pendidikan_terakhir ||
+                !$draft->pekerjaan ||
+                !$draft->alamat ||
+                !$draft->id_instansi ||
+                !$draft->id_layanan ||
+                !$draft->ikm_keseluruhan ||
+                empty($draft->jawaban_json)
+            ) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data draft belum lengkap'
+                ], 422);
+            }
+
             $idResponden = DB::table('responden')->insertGetId([
                 'nama_lengkap' => $draft->nama_lengkap,
                 'usia' => $draft->usia,
@@ -188,6 +202,8 @@ class DraftSurveiController extends Controller
                 ]);
             }
 
+            $submittedDraftToken = $draft->draft_token;
+
             $draft->delete();
 
             DB::commit();
@@ -198,6 +214,7 @@ class DraftSurveiController extends Controller
                 'data' => [
                     'id_responden' => $idResponden,
                     'id_survei' => $idSurvei,
+                    'draft_token' => $submittedDraftToken,
                 ]
             ], 201);
 
@@ -218,7 +235,15 @@ class DraftSurveiController extends Controller
             'draft_token' => ['required', 'string', 'max:100'],
         ]);
 
-        DraftSurvei::where('draft_token', $request->draft_token)->delete();
+        $deleted = DraftSurvei::where('draft_token', $request->draft_token)->delete();
+
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'code' => 'DRAFT_NOT_FOUND',
+                'message' => 'Draft tidak ditemukan'
+            ], 404);
+        }
 
         return response()->json([
             'success' => true,

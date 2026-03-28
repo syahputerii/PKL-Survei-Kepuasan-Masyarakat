@@ -45,12 +45,14 @@
    - kritik-saran.blade.php
 ========================================= --}}
 <script>
+    const DRAFT_TOKEN_KEY = 'draft_survei_token';
+
     function getDraftToken() {
-        let token = localStorage.getItem('draft_survei_token');
+        let token = localStorage.getItem(DRAFT_TOKEN_KEY);
 
         if (!token) {
             token = crypto.randomUUID();
-            localStorage.setItem('draft_survei_token', token);
+            localStorage.setItem(DRAFT_TOKEN_KEY, token);
         }
 
         return token;
@@ -59,7 +61,7 @@
     async function loadDraft() {
         const token = getDraftToken();
 
-        const response = await fetch(`/draft-survei/load?draft_token=${token}`, {
+        const response = await fetch(`/draft-survei/load?draft_token=${encodeURIComponent(token)}`, {
             method: 'GET',
             credentials: 'same-origin',
             headers: {
@@ -132,7 +134,7 @@
     }
 
     function clearDraftToken() {
-        localStorage.removeItem('draft_survei_token');
+        localStorage.removeItem(DRAFT_TOKEN_KEY);
     }
 
     function debounce(func, delay = 500) {
