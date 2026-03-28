@@ -151,9 +151,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     let jawabanDraft = [];
 
     function forceRedirectToDashboard(message) {
-        alert(message || 'Draft sudah tidak dapat digunakan.');
+    showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
         window.location.href = DASHBOARD_URL;
-    }
+    });
+}
 
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();

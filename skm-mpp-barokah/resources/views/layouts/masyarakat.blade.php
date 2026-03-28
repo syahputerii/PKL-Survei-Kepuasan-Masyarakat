@@ -58,6 +58,10 @@
         return token;
     }
 
+    function clearDraftToken() {
+        localStorage.removeItem(DRAFT_TOKEN_KEY);
+    }
+
     async function loadDraft() {
         const token = getDraftToken();
 
@@ -133,8 +137,44 @@
         return await response.json();
     }
 
-    function clearDraftToken() {
-        localStorage.removeItem(DRAFT_TOKEN_KEY);
+    function showSyncInfoModal(message, onClose) {
+        const modalEl = document.getElementById('syncInfoModal');
+        const messageEl = document.getElementById('syncInfoModalMessage');
+        const buttonEl = document.getElementById('syncInfoModalButton');
+
+        if (!modalEl || !messageEl || !buttonEl || typeof bootstrap === 'undefined') {
+            alert(message || 'Survei ini sudah dikirim dari tab lain.');
+            if (typeof onClose === 'function') {
+                onClose();
+            }
+            return;
+        }
+
+        messageEl.textContent = message || 'Survei ini sudah dikirim dari tab lain.';
+
+        const modalInstance = new bootstrap.Modal(modalEl);
+
+        const handleClose = () => {
+            buttonEl.removeEventListener('click', handleClick);
+            modalEl.removeEventListener('hidden.bs.modal', handleHidden);
+
+            if (typeof onClose === 'function') {
+                onClose();
+            }
+        };
+
+        const handleClick = () => {
+            modalInstance.hide();
+        };
+
+        const handleHidden = () => {
+            handleClose();
+        };
+
+        buttonEl.addEventListener('click', handleClick);
+        modalEl.addEventListener('hidden.bs.modal', handleHidden, { once: true });
+
+        modalInstance.show();
     }
 
     function debounce(func, delay = 500) {
@@ -147,6 +187,32 @@
 </script>
 
 {{-- tempat script tambahan per-halaman --}}
+{{-- MODAL GLOBAL UNTUK NOTIFIKASI SINKRONISASI ANTAR TAB --}}
+<div class="modal fade" id="syncInfoModal" tabindex="-1" aria-labelledby="syncInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-body text-center p-4">
+                <div class="success-icon mb-3 mx-auto">
+                    <span>!</span>
+                </div>
+
+                <h4 class="fw-bold mb-3" id="syncInfoModalLabel">
+                    Informasi
+                </h4>
+
+                <p class="mb-3" id="syncInfoModalMessage">
+                    Survei ini sudah dikirim dari tab lain.
+                </p>
+
+                <button type="button"
+                        class="btn btn-primary-main w-100"
+                        id="syncInfoModalButton">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @yield('scripts')
 
 </body>

@@ -184,11 +184,13 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     function forceRedirectToDashboard(message) {
-        alert(message || 'Survei ini sudah tidak dapat digunakan.');
-        clearDraftToken();
-        clearSurveySession();
+    clearDraftToken();
+    clearSurveySession();
+
+    showSyncInfoModal(message || 'Survei ini sudah tidak dapat digunakan.', function () {
         window.location.href = DASHBOARD_URL;
-    }
+    });
+}
 
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();
