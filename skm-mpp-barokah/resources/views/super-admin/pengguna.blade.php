@@ -17,7 +17,7 @@
 <div class="sa-pengguna-page">
 
     {{-- HERO --}}
-    <div class="sa-pengguna-hero mb-4">
+    <div class="sa-pengguna-hero mb-3">
         <div class="sa-pengguna-hero__content">
             <div>
                 <div class="sa-pengguna-hero__badge">

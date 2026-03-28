@@ -14,10 +14,10 @@
     }
 @endphp
 
-<div class="sa2-wrap sa-instansi-page">
+<div class="sa-instansi-page">
 
     {{-- HERO / HEADER --}}
-    <div class="sa-instansi-hero mb-4">
+    <div class="sa-instansi-hero mb-3">
         <div class="sa-instansi-hero__content">
             <div>
                 <div class="sa-instansi-hero__badge">

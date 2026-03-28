@@ -4,10 +4,10 @@
 @section('page-title', 'Pertanyaan Kuesioner')
 
 @section('content')
-<div class="saq-wrap sa-pertanyaan-page">
+<div class="sa-pertanyaan-page">
 
     {{-- HERO --}}
-    <div class="sa-pertanyaan-hero mb-4">
+    <div class="sa-pertanyaan-hero mb-3">
         <div class="sa-pertanyaan-hero__content">
             <div>
                 <div class="sa-pertanyaan-hero__badge">
