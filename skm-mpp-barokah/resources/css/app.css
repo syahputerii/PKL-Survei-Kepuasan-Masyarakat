@@ -2492,7 +2492,7 @@ main .container {
 }
 
 /* ==========================================================================
-   10. SUPER ADMIN - SIDEBAR / TOPBAR / LAYOUT
+   SUPER ADMIN - SIDEBAR / TOPBAR / LAYOUT
    ========================================================================== */
 .sa-wrapper {
     min-height: 100vh;
@@ -2712,6 +2712,40 @@ main .container {
 
 .sa-backdrop {
     pointer-events: none;
+}
+
+@media (min-width: 992px) {
+    .sa-wrapper {
+        display: flex;
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    .sa-wrapper .sa-sidebar {
+        width: var(--sa-side-w);
+        flex: 0 0 var(--sa-side-w);
+        min-width: var(--sa-side-w);
+        margin-left: 0;
+        opacity: 1;
+        transition:
+            margin-left 0.28s ease,
+            opacity 0.2s ease;
+        will-change: margin-left, opacity;
+        backface-visibility: hidden;
+        transform: translateZ(0);
+    }
+
+    .sa-wrapper.sidebar-collapsed .sa-sidebar {
+        margin-left: calc(-1 * var(--sa-side-w));
+        opacity: 0;
+        border-right: 0 !important;
+        pointer-events: none;
+    }
+
+    .sa-wrapper .sa-main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
 }
 
 /* ==========================================================================

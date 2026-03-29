@@ -46,6 +46,9 @@ use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
 use App\Http\Controllers\Api\AdminInstansi\ProfilControllerIns;
 
+use App\Http\Controllers\SuperAdmin\QrSurveyController;
+use App\Http\Controllers\AdminInstansi\AdminQrSurveyController;
+
 /*
 |--------------------------------------------------------------------------
 | Auth
@@ -205,6 +208,9 @@ Route::prefix('super-admin')
         Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
         Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan');
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
+
+        Route::get('/qr-survei/preview', [QrSurveyController::class, 'preview'])->name('qr.preview');
+        Route::get('/qr-survei/download', [QrSurveyController::class, 'download'])->name('qr.download');
     });
 
 /*
@@ -251,6 +257,7 @@ Route::prefix('admin-instansi')
         Route::post('/penerima/ajax', [PenerimaController::class, 'storeAjax'])->name('penerima.store.ajax');
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+        Route::get('/qr-survei/download', [AdminQrSurveyController::class, 'download'])->name('qr.download');
 
         Route::view('/kritik-saran', 'admin-instansi.dashboard')->name('kritik');
     });

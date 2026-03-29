@@ -39,14 +39,25 @@
             <div class="section-title">Daftar Penerima</div>
           </div>
 
-          <button
-            type="button"
-            class="btn btn-add-recipient"
-            data-bs-toggle="modal"
-            data-bs-target="#modalAddRecipient"
-          >
-            <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
-          </button>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#modalQrSurvey"
+            >
+              <i class="bi bi-qr-code me-1"></i> QR Survei
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-add-recipient"
+              data-bs-toggle="modal"
+              data-bs-target="#modalAddRecipient"
+            >
+              <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
+            </button>
+          </div>
         </div>
 
         <div class="skm-card filter-panel p-3 mb-3">
@@ -274,6 +285,73 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade skm-modal" id="modalQrSurvey" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">QR Survei</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <div class="mb-3 d-flex justify-content-center">
+          {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(2)->generate(route('masyarakat.survei')) !!}
+        </div>
+
+        <p class="text-muted small mb-3" id="adminInstansiSurveyLink">
+          {{ route('masyarakat.survei') }}
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="{{ route('admin-instansi.qr.download') }}"
+             class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-download"></i>
+            <span>Download QR</span>
+          </a>
+
+          <button type="button"
+                  class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+                  onclick="copyAdminSurveyLink()">
+            <i class="bi bi-link-45deg"></i>
+            <span>Salin Link</span>
+          </button>
+
+          <button type="button"
+                  class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-2"
+                  onclick="printAdminQrOnly()">
+            <i class="bi bi-printer"></i>
+            <span>Cetak</span>
+          </button>
+        </div>
+
+        <div class="mt-3">
+          <small class="text-muted">
+            Gunakan QR ini untuk membantu penerima mengakses survei dengan cepat.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1080">
+  <div id="adminQrToast"
+       class="toast align-items-center text-bg-success border-0"
+       role="alert"
+       aria-live="assertive"
+       aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        Link survei berhasil disalin.
+      </div>
+      <button type="button"
+              class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast"
+              aria-label="Close"></button>
+    </div>
+  </div>
+</div>
 @endpush
 
 @push('scripts')
@@ -458,6 +536,85 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+function copyAdminSurveyLink() {
+  const surveyUrl = "{{ route('masyarakat.survei') }}";
+  const toastEl = document.getElementById('adminQrToast');
+  const toastBody = toastEl.querySelector('.toast-body');
+
+  navigator.clipboard.writeText(surveyUrl)
+    .then(() => {
+      toastEl.classList.remove('text-bg-danger');
+      toastEl.classList.add('text-bg-success');
+      toastBody.textContent = 'Link survei berhasil disalin.';
+
+      const toast = new bootstrap.Toast(toastEl, {
+        delay: 2000
+      });
+      toast.show();
+    })
+    .catch(() => {
+      toastEl.classList.remove('text-bg-success');
+      toastEl.classList.add('text-bg-danger');
+      toastBody.textContent = 'Gagal menyalin link survei.';
+
+      const toast = new bootstrap.Toast(toastEl, {
+        delay: 2500
+      });
+      toast.show();
+    });
+}
+
+function printAdminQrOnly() {
+  const surveyUrl = "{{ route('masyarakat.survei') }}";
+
+  const printWindow = window.open('', '_blank', 'width=800,height=600');
+
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>Cetak QR Survei</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+          }
+          .wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+          }
+          svg {
+            width: 300px;
+            height: auto;
+            margin-bottom: 20px;
+          }
+          h2 {
+            margin-bottom: 10px;
+          }
+          p {
+            color: #555;
+            word-break: break-all;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="wrapper">
+          <h2>QR Survei Kepuasan Masyarakat</h2>
+          {!! str_replace(["\r", "\n"], '', \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(300)->margin(2)->generate(route('masyarakat.survei'))) !!}
+          <p>${surveyUrl}</p>
+        </div>
+      </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+
+  setTimeout(() => {
+    printWindow.print();
+  }, 500);
+}
 </script>
 @endpush
 
