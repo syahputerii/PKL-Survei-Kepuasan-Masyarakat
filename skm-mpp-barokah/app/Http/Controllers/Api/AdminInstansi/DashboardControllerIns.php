@@ -56,7 +56,6 @@ class DashboardControllerIns extends Controller
         /*
         =========================
         TOTAL SURVEI DIKIRIM
-        Tetap dari penerima_survei
         =========================
         */
        $totalSent = DB::table('penerima_survei')
