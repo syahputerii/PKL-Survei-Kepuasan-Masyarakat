@@ -99,9 +99,8 @@ class LaporanController extends Controller
     {
         $baseSurvei = $this->baseSurveyQuery($idInstansi, $start, $end);
 
-        $totalRespondents = (clone $baseSurvei)
-            ->distinct()
-            ->count('survei.id_responden');
+        // Total semua survei valid yang masuk
+        $totalRespondents = (clone $baseSurvei)->count();
 
         $avgBintang = (clone $baseSurvei)
             ->join('jawaban', 'jawaban.id_survei', '=', 'survei.id_survei')
@@ -109,16 +108,28 @@ class LaporanController extends Controller
 
         $avgIkm = $avgBintang ? round($avgBintang * 20, 2) : 0;
 
+        // Total undangan WhatsApp yang benar-benar berhasil dikirim
         $sentCountQuery = DB::table('penerima_survei')
             ->join('layanan', 'layanan.id_layanan', '=', 'penerima_survei.id_layanan')
-            ->where('layanan.id_instansi', $idInstansi);
+            ->where('layanan.id_instansi', $idInstansi)
+            ->where('penerima_survei.send_status', 'sent');
 
-        $this->applyDateFilter($sentCountQuery, 'penerima_survei.created_at', $start, $end);
+        $this->applyDateFilter($sentCountQuery, 'penerima_survei.tanggal_kirim', $start, $end);
 
         $sentCount = $sentCountQuery->count();
 
+        // Total undangan WhatsApp yang sudah mengisi
+        $filledCountQuery = DB::table('penerima_survei')
+            ->join('layanan', 'layanan.id_layanan', '=', 'penerima_survei.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi)
+            ->where('penerima_survei.status', 'filled');
+
+        $this->applyDateFilter($filledCountQuery, 'penerima_survei.tanggal_isi', $start, $end);
+
+        $filledCount = $filledCountQuery->count();
+
         $responseRate = $sentCount > 0
-            ? round(($totalRespondents / $sentCount) * 100, 1)
+            ? round(($filledCount / $sentCount) * 100, 1)
             : 0;
 
         return [

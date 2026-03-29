@@ -98,7 +98,7 @@
 
     <div class="col-12 col-lg-4">
       <div class="skm-card h-100 wf-kpi kpi-rate">
-        <div class="kpi-label">Tingkat Respon</div>
+        <div class="kpi-label">Tingkat Respon Survei Dikirim</div>
         <div class="kpi-value" id="kpiResponseRate">0.0%</div>
         <div class="kpi-foot" id="kpiSentCount">Dari 0 survei dikirim</div>
       </div>
