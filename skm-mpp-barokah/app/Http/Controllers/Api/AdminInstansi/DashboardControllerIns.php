@@ -59,17 +59,18 @@ class DashboardControllerIns extends Controller
         Tetap dari penerima_survei
         =========================
         */
-        $totalSent = DB::table('penerima_survei')
-            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
-            ->where('layanan.id_instansi', $idInstansi)
-            ->whereBetween('penerima_survei.created_at', [$start, $end])
-            ->count();
+       $totalSent = DB::table('penerima_survei')
+        ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+        ->where('layanan.id_instansi', $idInstansi)
+        ->where('penerima_survei.send_status', 'sent')
+        ->count();
 
         $sentDelta = DB::table('penerima_survei')
-            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
-            ->where('layanan.id_instansi', $idInstansi)
-            ->where('penerima_survei.created_at', '>=', now()->subWeek())
-            ->count();
+        ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+        ->where('layanan.id_instansi', $idInstansi)
+        ->where('penerima_survei.send_status', 'sent')
+        ->where('penerima_survei.tanggal_kirim', '>=', now()->subWeek())
+        ->count();
 
         /*
         =========================

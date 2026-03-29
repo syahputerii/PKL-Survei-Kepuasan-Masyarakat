@@ -3,62 +3,92 @@
 namespace App\Http\Controllers\AdminInstansi;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendWhatsappJob;
 use App\Models\Layanan;
 use App\Models\PenerimaSurvei;
-use App\Services\FonnteService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class PenerimaController extends Controller
 {
     public function index(Request $request)
     {
-        // Dropdown layanan
-        $services = Layanan::orderBy('nama_layanan')->get(['id_layanan', 'nama_layanan']);
+        $user = Auth::guard('admin_instansi')->user();
 
-        // Query penerima
-        $query = PenerimaSurvei::query();
+        if (!$user || !$user->id_instansi) {
+            abort(403, 'Instansi admin tidak ditemukan.');
+        }
 
-        // Filter status (opsional)
+        $idInstansi = $user->id_instansi;
+
+        // Hanya layanan milik instansi admin
+        $services = Layanan::where('id_instansi', $idInstansi)
+            ->orderBy('nama_layanan')
+            ->get(['id_layanan', 'nama_layanan']);
+
+        // Hanya penerima milik instansi admin
+        $query = PenerimaSurvei::query()
+            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi)
+            ->select('penerima_survei.*');
+
         if ($request->filled('status') && $request->status !== 'Semua') {
-            $query->where('status', $request->status);
+            $status = $request->status;
+
+            if (in_array($status, ['queued', 'sending', 'failed'], true)) {
+                $query->where('penerima_survei.send_status', $status);
+            } else {
+                $query->where('penerima_survei.status', $status);
+            }
         }
 
-        // Filter tanggal (opsional)
         if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->start_date);
+            $query->whereDate('penerima_survei.created_at', '>=', $request->start_date);
         }
+
         if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->end_date);
+            $query->whereDate('penerima_survei.created_at', '<=', $request->end_date);
         }
 
-        $rows = $query->latest()->get();
+        $rows = $query->latest('penerima_survei.id_penerima')->get();
 
-        // Summary
         $summary = [
-            'sent'       => PenerimaSurvei::where('status', 'sent')->count(),
-            'not_filled' => PenerimaSurvei::where('status', 'not_filled')->count(),
-            'filled'     => PenerimaSurvei::where('status', 'filled')->count(),
+            'sent' => PenerimaSurvei::join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+                ->where('layanan.id_instansi', $idInstansi)
+                ->where('penerima_survei.send_status', 'sent')
+                ->count(),
+
+            'not_filled' => PenerimaSurvei::join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+                ->where('layanan.id_instansi', $idInstansi)
+                ->where('penerima_survei.send_status', 'sent')
+                ->where('penerima_survei.status', 'not_filled')
+                ->count(),
+
+            'filled' => PenerimaSurvei::join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+                ->where('layanan.id_instansi', $idInstansi)
+                ->where('penerima_survei.status', 'filled')
+                ->count(),
         ];
 
-        // Format untuk blade
         $recipients = $rows->map(function ($p) {
             $serviceName = Layanan::where('id_layanan', $p->id_layanan)->value('nama_layanan');
 
             return [
-                'name'      => $p->nama,
-                'wa'        => $p->no_whatsapp,
-                'service'   => $serviceName ?? '-',
-                'sent_at'   => $p->tanggal_kirim ? $p->tanggal_kirim->format('Y-m-d H:i') : null,
-                'status'    => $p->status,
-                'filled_at' => $p->tanggal_isi ? $p->tanggal_isi->format('Y-m-d H:i') : null,
+                'id'          => $p->id_penerima,
+                'name'        => $p->nama,
+                'wa'          => $p->no_whatsapp,
+                'service'     => $serviceName ?? '-',
+                'sent_at'     => $p->tanggal_kirim ? $p->tanggal_kirim->format('Y-m-d') : null,
+                'status'      => $this->resolveDisplayStatus($p),
+                'filled_at'   => $p->tanggal_isi ? $p->tanggal_isi->format('Y-m-d') : null,
+                'send_status' => $p->send_status,
+                'last_error'  => $p->last_error,
             ];
         });
 
-        // contoh link preview (token asli dibuat saat submit)
         $exampleSurveyUrl = url('/survei?token=contoh-token');
 
         return view('admin-instansi.penerima', compact(
@@ -69,20 +99,15 @@ class PenerimaController extends Controller
         ));
     }
 
-    /**
-     * Fallback non-AJAX (optional)
-     * Kalau form submit biasa (bukan fetch) tetap bisa jalan.
-     */
-    public function store(Request $request, FonnteService $fonnte)
+    public function store(Request $request)
     {
-        // Kamu bisa arahkan ke storeAjax agar logic satu pintu
-        $resp = $this->storeAjax($request, $fonnte);
-
-        // Jika storeAjax return JSON, untuk store biasa kita redirect
+        $resp = $this->storeAjax($request);
         $data = $resp->getData(true);
 
         if (!($data['ok'] ?? false)) {
-            return back()->withErrors(['wa' => $data['message'] ?? 'Gagal mengirim.'])->withInput();
+            return back()
+                ->withErrors(['wa' => $data['message'] ?? 'Gagal memproses pengiriman.'])
+                ->withInput();
         }
 
         return redirect()
@@ -90,55 +115,54 @@ class PenerimaController extends Controller
             ->with('success', $data['message'] ?? 'Berhasil.');
     }
 
-    /**
-     * ✅ AJAX endpoint: route('admin-instansi.penerima.store.ajax')
-     * Kirim langsung TANPA queue, tapi minim spam:
-     * - lock per nomor (anti double click)
-     * - cooldown per nomor
-     * - rate limit global per menit & per jam
-     * - fonnte delay random + typing (di FonnteService)
-     */
-    public function storeAjax(Request $request, FonnteService $fonnte)
+    public function storeAjax(Request $request)
     {
+        $user = Auth::guard('admin_instansi')->user();
+
+        if (!$user || !$user->id_instansi) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Instansi admin tidak ditemukan.',
+            ], 403);
+        }
+
+        $idInstansi = $user->id_instansi;
+
         $data = $request->validate([
             'name'    => ['required', 'string', 'max:100'],
             'wa'      => ['required', 'string', 'max:20'],
-            'service' => ['required', 'exists:layanan,id_layanan'],
+            'service' => ['required', 'integer'],
         ]);
 
-        $phone   = $this->normalizePhone($data['wa']);
-        $layanan = Layanan::where('id_layanan', $data['service'])->firstOrFail();
+        $phone = $this->normalizePhone($data['wa']);
 
-        // ✅ Lock per nomor (butuh cache driver yang mendukung lock; database cache OK kalau cache_locks ada)
+        // Pastikan layanan milik instansi admin
+        $layanan = Layanan::where('id_layanan', $data['service'])
+            ->where('id_instansi', $idInstansi)
+            ->first();
+
+        if (!$layanan) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Layanan tidak valid untuk instansi Anda.',
+            ], 422);
+        }
+
         $lock = Cache::lock("wa:lock:{$phone}", 20);
 
         if (!$lock->get()) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Permintaan sedang diproses. Coba lagi sebentar.',
+                'message' => 'Permintaan untuk nomor ini sedang diproses. Coba lagi sebentar.',
             ], 429);
         }
 
         try {
-            // ✅ Cooldown per nomor
             $cooldownMinutes = (int) config('whatsapp.cooldown_minutes', 10);
 
             $recent = PenerimaSurvei::where('no_whatsapp', $phone)
-                ->where(function ($q) {
-                    // pakai last_sent_at kalau ada, kalau tidak pakai tanggal_kirim
-                    if (Schema::hasColumn('penerima_survei', 'last_sent_at')) {
-                        $q->whereNotNull('last_sent_at');
-                    } else {
-                        $q->whereNotNull('tanggal_kirim');
-                    }
-                })
-                ->where(function ($q) use ($cooldownMinutes) {
-                    if (Schema::hasColumn('penerima_survei', 'last_sent_at')) {
-                        $q->where('last_sent_at', '>=', now()->subMinutes($cooldownMinutes));
-                    } else {
-                        $q->where('tanggal_kirim', '>=', now()->subMinutes($cooldownMinutes));
-                    }
-                })
+                ->whereNotNull('last_sent_at')
+                ->where('last_sent_at', '>=', now()->subMinutes($cooldownMinutes))
                 ->exists();
 
             if ($recent) {
@@ -148,14 +172,13 @@ class PenerimaController extends Controller
                 ], 429);
             }
 
-            // ✅ Rate limit global
-            $perMinute = (int) config('whatsapp.quota_per_minute', 12);
-            $perHour   = (int) config('whatsapp.quota_per_hour', 120);
+            $perMinute = (int) config('whatsapp.quota_per_minute', 6);
+            $perHour   = (int) config('whatsapp.quota_per_hour', 40);
 
             if (RateLimiter::tooManyAttempts('wa:minute', $perMinute)) {
                 return response()->json([
                     'ok' => false,
-                    'message' => 'Terlalu banyak pengiriman per menit. Coba lagi sebentar.',
+                    'message' => 'Terlalu banyak permintaan pengiriman per menit. Coba lagi sebentar.',
                 ], 429);
             }
 
@@ -169,87 +192,75 @@ class PenerimaController extends Controller
             RateLimiter::hit('wa:minute', 60);
             RateLimiter::hit('wa:hour', 3600);
 
-            // Token unik untuk link survei
             $token = Str::random(32);
 
-            // Route survei kamu: masyarakat.survei -> GET /survei
-            // Akan jadi /survei?token=xxx
-            $link = route('masyarakat.survei', ['token' => $token]);
-
-            // Pesan + opt-out (mengurangi report)
-            $message =
-                "Halo {$data['name']}!\n" .
-                "Mohon bantu isi survei kepuasan layanan \"{$layanan->nama_layanan}\".\n" .
-                "Link: {$link}\n" .
-                "Terima kasih 🙏\n\n" .
-                "Jika tidak berkenan menerima pesan ini, balas: STOP";
-
-            // Simpan penerima dulu
             $penerima = PenerimaSurvei::create([
                 'nama'        => $data['name'],
                 'no_whatsapp' => $phone,
                 'id_layanan'  => $layanan->id_layanan,
                 'token'       => $token,
                 'status'      => 'not_filled',
-                'send_status' => 'pending',
+                'send_status' => 'queued',
+                'last_error'  => null,
             ]);
 
-            // delay kecil random di server (opsional) biar tidak terlalu "robot instan"
-            usleep(random_int(200, 900) * 1000); // 0.2 - 0.9 detik
-
-            // Kirim via Fonnte
-            $result = $fonnte->sendMessage($phone, $message);
-
-            if ($result['ok']) {
-                $penerima->update([
-                    'send_status'   => 'sent',
-                    'status'        => 'sent',
-                    'tanggal_kirim' => now(),
-                    'last_sent_at'  => now(),
-                    'last_error'    => null,
-                ]);
-
-                return response()->json([
-                    'ok' => true,
-                    'message' => 'Penerima tersimpan dan pesan WhatsApp berhasil dikirim.',
-                    'recipient' => [
-                        'name' => $penerima->nama,
-                        'wa' => $penerima->no_whatsapp,
-                        'service' => $layanan->nama_layanan,
-                        'sent_at' => now()->format('Y-m-d H:i'),
-                        'status' => 'sent',
-                        'filled_at' => null,
-                    ],
-                ]);
-            }
-
-            // gagal kirim
-            $penerima->update([
-                'send_status' => 'failed',
-                'last_error'  => $result['message'] ?? 'Unknown error',
-            ]);
+            SendWhatsappJob::dispatch($penerima->id_penerima)->onQueue('whatsapp');
 
             return response()->json([
-                'ok' => false,
-                'message' => 'Penerima tersimpan, tapi gagal mengirim WhatsApp: ' . ($result['message'] ?? '-'),
-            ], 500);
-
+                'ok' => true,
+                'message' => 'Penerima tersimpan dan pesan masuk antrean pengiriman.',
+                'recipient' => [
+                    'id'        => $penerima->id_penerima,
+                    'name'      => $penerima->nama,
+                    'wa'        => $penerima->no_whatsapp,
+                    'service'   => $layanan->nama_layanan,
+                    'sent_at'   => null,
+                    'status'    => 'queued',
+                    'filled_at' => null,
+                ],
+            ]);
         } finally {
             optional($lock)->release();
         }
     }
 
-    /**
-     * Normalisasi nomor:
-     * - hapus karakter non-digit
-     * - 08xxx -> 628xxx
-     */
+    private function resolveDisplayStatus(PenerimaSurvei $p): string
+    {
+        if ($p->status === 'filled') {
+            return 'filled';
+        }
+
+        if ($p->send_status === 'queued') {
+            return 'queued';
+        }
+
+        if ($p->send_status === 'sending') {
+            return 'sending';
+        }
+
+        if ($p->send_status === 'failed') {
+            return 'failed';
+        }
+
+        if ($p->send_status === 'sent' && $p->status === 'not_filled') {
+            return 'not_filled';
+        }
+
+        if ($p->send_status === 'sent') {
+            return 'sent';
+        }
+
+        return $p->status ?? 'queued';
+    }
+
     private function normalizePhone(string $phone): string
     {
         $p = preg_replace('/\D+/', '', $phone);
 
         if (str_starts_with($p, '08')) {
             $p = '62' . substr($p, 1);
+        } elseif (str_starts_with($p, '8')) {
+            $p = '62' . $p;
         }
 
         return $p;

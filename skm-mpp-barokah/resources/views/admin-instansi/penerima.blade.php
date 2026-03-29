@@ -39,8 +39,12 @@
             <div class="section-title">Daftar Penerima</div>
           </div>
 
-          <button type="button" class="btn btn-add-recipient"
-                  data-bs-toggle="modal" data-bs-target="#modalAddRecipient">
+          <button
+            type="button"
+            class="btn btn-add-recipient"
+            data-bs-toggle="modal"
+            data-bs-target="#modalAddRecipient"
+          >
             <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
           </button>
         </div>
@@ -53,9 +57,12 @@
               <label class="form-label">Status</label>
               <select class="form-select" name="status">
                 <option value="">Semua</option>
+                <option value="queued" @selected(request('status')==='queued')>Dalam antrean</option>
+                <option value="sending" @selected(request('status')==='sending')>Sedang dikirim</option>
                 <option value="sent" @selected(request('status')==='sent')>Sudah dikirim</option>
                 <option value="not_filled" @selected(request('status')==='not_filled')>Belum diisi</option>
                 <option value="filled" @selected(request('status')==='filled')>Sudah isi</option>
+                <option value="failed" @selected(request('status')==='failed')>Gagal kirim</option>
               </select>
             </div>
 
@@ -128,9 +135,12 @@
               <tbody>
                 @php
                   $map = [
-                    'sent' => 'Sudah dikirim',
+                    'queued'     => 'Dalam antrean',
+                    'sending'    => 'Sedang dikirim',
+                    'sent'       => 'Sudah dikirim',
                     'not_filled' => 'Belum diisi',
-                    'filled' => 'Sudah isi',
+                    'filled'     => 'Sudah isi',
+                    'failed'     => 'Gagal kirim',
                   ];
                 @endphp
 
@@ -153,20 +163,29 @@
                     <td>
                       @php
                         $statusClass = match($r['status']) {
+                          'queued' => 'badge-not-filled',
+                          'sending' => 'badge-not-filled',
                           'sent' => 'badge-sent',
                           'not_filled' => 'badge-not-filled',
                           'filled' => 'badge-filled',
+                          'failed' => 'badge-failed',
                           default => ''
                         };
                       @endphp
 
                       <span class="badge-soft {{ $statusClass }}">
-                        @if($r['status'] === 'sent')
+                        @if($r['status'] === 'queued')
+                          <i class="bi bi-hourglass-split"></i>
+                        @elseif($r['status'] === 'sending')
+                          <i class="bi bi-arrow-repeat"></i>
+                        @elseif($r['status'] === 'sent')
                           <i class="bi bi-send"></i>
                         @elseif($r['status'] === 'not_filled')
                           <i class="bi bi-clock-history"></i>
                         @elseif($r['status'] === 'filled')
                           <i class="bi bi-check2-circle"></i>
+                        @elseif($r['status'] === 'failed')
+                          <i class="bi bi-x-circle"></i>
                         @else
                           <i class="bi bi-info-circle"></i>
                         @endif
@@ -239,7 +258,7 @@
                   <i class="bi bi-whatsapp text-success me-1"></i>
                   Preview Pesan WhatsApp
                 </div>
-                <textarea class="form-control" rows="4" id="waPreview" readonly></textarea>
+                <textarea class="form-control" rows="5" id="waPreview" readonly></textarea>
               </div>
             </div>
 
@@ -269,10 +288,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const surveyUrl = document.getElementById('surveyUrlHidden')?.value || '';
 
   function buildPreview(serviceName) {
-    const layanan = serviceName ? ` layanan "${serviceName}"` : ' layanan';
-    return `Halo! Kami mengundang Anda untuk mengisi survei kepuasan${layanan} yang baru saja Anda terima.\n` +
-           `Klik link berikut: ${surveyUrl}\n` +
-           `Terima kasih! 🙏`;
+    const layananText = serviceName ? `"${serviceName}"` : 'layanan yang dipilih';
+    return `Halo!\n` +
+      `Mohon bantu isi survei kepuasan untuk layanan ${layananText}.\n` +
+      `Link survei: ${surveyUrl}\n` +
+      `Terima kasih 🙏\n\n` +
+      `Jika tidak berkenan menerima pesan ini, balas: STOP`;
   }
 
   function renderPreview() {
@@ -293,12 +314,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, (m) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;',
     }[m]));
   }
 
   function buildStatusBadge(status) {
     const map = {
+      queued: {
+        label: 'Dalam antrean',
+        cls: 'badge-not-filled',
+        icon: 'bi-hourglass-split'
+      },
+      sending: {
+        label: 'Sedang dikirim',
+        cls: 'badge-not-filled',
+        icon: 'bi-arrow-repeat'
+      },
       sent: {
         label: 'Sudah dikirim',
         cls: 'badge-sent',
@@ -313,6 +348,11 @@ document.addEventListener('DOMContentLoaded', () => {
         label: 'Sudah isi',
         cls: 'badge-filled',
         icon: 'bi-check2-circle'
+      },
+      failed: {
+        label: 'Gagal kirim',
+        cls: 'badge-failed',
+        icon: 'bi-x-circle'
       }
     };
 
@@ -330,13 +370,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const submitBtn = form.querySelector('button[type="submit"]');
     const oldText = submitBtn.textContent;
+
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Mengirim...';
+    submitBtn.textContent = 'Menyimpan...';
 
     try {
       const csrf =
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
-        || form.querySelector('input[name="_token"]')?.value;
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+        form.querySelector('input[name="_token"]')?.value;
 
       const fd = new FormData(form);
 
@@ -352,7 +393,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const text = await res.text();
       let data = {};
-      try { data = JSON.parse(text); } catch (_) {}
+      try {
+        data = JSON.parse(text);
+      } catch (_) {}
 
       if (!res.ok || !data.ok) {
         if (data?.errors) {
@@ -362,18 +405,19 @@ document.addEventListener('DOMContentLoaded', () => {
           if (res.status === 419) {
             showAlert('danger', 'CSRF token mismatch. Pastikan meta csrf-token ada di layout dan domain akses tetap sama.');
           } else {
-            showAlert('danger', data.message || 'Pengiriman gagal.');
+            showAlert('danger', data.message || 'Proses gagal.');
           }
         }
         return;
       }
 
-      showAlert('success', data.message || 'Penerima tersimpan & pesan WhatsApp terkirim.');
+      showAlert('success', data.message || 'Penerima tersimpan dan pesan masuk antrean pengiriman.');
 
       const recipient = data.recipient;
       if (recipient) {
         const tbody = document.querySelector('#recipientsTable tbody');
         const emptyRow = document.getElementById('emptyRow');
+
         if (emptyRow) emptyRow.remove();
 
         const initial = (recipient.name || 'P').trim().charAt(0).toUpperCase();
@@ -395,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>${buildStatusBadge(recipient.status)}</td>
           <td>${escapeHtml(recipient.filled_at || '-')}</td>
         `;
+
         tbody.prepend(tr);
       }
 

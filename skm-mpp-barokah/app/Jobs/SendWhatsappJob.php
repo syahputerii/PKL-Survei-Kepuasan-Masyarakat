@@ -9,47 +9,112 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class SendWhatsappJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(public int $penerimaId) {}
+    public int $tries = 2;
+
+    public int $timeout = 180;
+
+    public function __construct(public int $penerimaId)
+    {
+    }
+
+    public function backoff(): array
+    {
+        return [300, 900];
+    }
 
     public function handle(FonnteService $fonnte): void
     {
         $p = PenerimaSurvei::find($this->penerimaId);
-        if (!$p) return;
 
-        $message = $this->buildMessage($p);
+        if (!$p) {
+            return;
+        }
 
-        $result = $fonnte->sendMessage($p->no_whatsapp, $message);
+        if (in_array($p->send_status, ['sent', 'sending'], true)) {
+            return;
+        }
 
-        if ($result['ok']) {
+        if ($p->status === 'filled') {
+            return;
+        }
+
+        $lock = Cache::lock('fonnte:single-device', 120);
+
+        if (!$lock->get()) {
+            $this->release(random_int(20, 60));
+            return;
+        }
+
+        try {
             $p->update([
-                'send_status'  => 'sent',
-                'status'       => 'sent',
-                'tanggal_kirim'=> now(),
-                'last_sent_at' => now(),
-                'last_error'   => null,
+                'send_status' => 'sending',
             ]);
-        } else {
+
+            sleep(random_int(
+                (int) config('whatsapp.queue_min_gap_seconds', 25),
+                (int) config('whatsapp.queue_max_gap_seconds', 60)
+            ));
+
+            $message = $this->buildMessage($p);
+
+            $result = $fonnte->sendMessage($p->no_whatsapp, $message);
+
+            if ($result['ok']) {
+                $p->update([
+                    'send_status'   => 'sent',
+                    'status'        => 'not_filled',
+                    'tanggal_kirim' => now(),
+                    'last_sent_at'  => now(),
+                    'last_error'    => null,
+                ]);
+
+                return;
+            }
+
             $p->update([
                 'send_status' => 'failed',
-                'last_error'  => is_array($result['body']) ? json_encode($result['body']) : (string) $result['body'],
+                'last_error'  => $result['message'] ?? 'Unknown error',
             ]);
+
+            Log::warning('SendWhatsappJob failed', [
+                'penerima_id' => $p->id_penerima,
+                'phone'       => $p->no_whatsapp,
+                'error'       => $result['message'] ?? 'Unknown error',
+                'result'      => $result,
+            ]);
+        } catch (\Throwable $e) {
+            $p->update([
+                'send_status' => 'failed',
+                'last_error'  => $e->getMessage(),
+            ]);
+
+            Log::error('SendWhatsappJob exception', [
+                'penerima_id' => $p->id_penerima,
+                'phone'       => $p->no_whatsapp,
+                'error'       => $e->getMessage(),
+            ]);
+
+            throw $e;
+        } finally {
+            optional($lock)->release();
         }
     }
 
     private function buildMessage(PenerimaSurvei $p): string
     {
-        // pesan dibuat "tidak identik" (anti spam)
+        $layanan = optional($p->layanan)->nama_layanan ?? 'layanan';
         $link = route('masyarakat.survei', ['token' => $p->token]);
 
-        return "Halo! Kami mengundang Anda untuk mengisi survei kepuasan layanan.\n"
-            . "Klik link berikut: {$link}\n"
-            . "Kode: {$p->token}\n"
-            . "Waktu: " . now()->format('Y-m-d H:i') . "\n"
-            . "Terima kasih! 🙏";
+        return "Halo {$p->nama}!\n"
+            . "Mohon bantu isi survei kepuasan untuk layanan \"{$layanan}\".\n"
+            . "Link survei: {$link}\n"
+            . "Terima kasih 🙏\n\n";
     }
 }
