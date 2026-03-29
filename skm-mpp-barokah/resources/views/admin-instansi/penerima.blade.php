@@ -370,8 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `Halo!\n` +
       `Mohon bantu isi survei kepuasan untuk layanan ${layananText}.\n` +
       `Link survei: ${surveyUrl}\n` +
-      `Terima kasih 🙏\n\n` +
-      `Jika tidak berkenan menerima pesan ini, balas: STOP`;
+      `Terima kasih 🙏\n\n`;
   }
 
   function renderPreview() {

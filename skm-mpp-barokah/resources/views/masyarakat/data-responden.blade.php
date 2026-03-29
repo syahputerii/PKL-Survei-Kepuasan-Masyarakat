@@ -57,7 +57,7 @@
                                    name="umur"
                                    id="umur"
                                    min="1"
-                                   placeholder="Contoh: 35">
+                                   placeholder="Contoh: 17">
                             <div class="invalid-feedback" data-default="Umur wajib diisi dengan angka yang valid.">
                                 Umur wajib diisi dengan angka yang valid.
                             </div>
@@ -169,10 +169,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
 
     function forceRedirectToDashboard(message) {
-    showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
-        window.location.href = DASHBOARD_URL;
-    });
-}
+        showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
+            window.location.href = DASHBOARD_URL;
+        });
+    }
 
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     };
 
-    function resetErrors() {
+     function resetErrors() {
         fields.forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         document.getElementById('alamat').value = data.alamat ?? '';
     }
 
-    async function loadExistingDraft() {
+     async function loadExistingDraft() {
         try {
             const result = await loadDraft();
 
@@ -260,33 +260,38 @@ document.addEventListener('DOMContentLoaded', async function () {
             alamat: normalizeInput(document.getElementById('alamat').value)
         };
 
-        if (!data.nama_lengkap) {
+        let isValid = true;
+
+         if (!data.nama_lengkap) {
             setError('nama', 'Nama lengkap wajib diisi.');
-            return;
+            isValid = false;
         }
 
-        if (!data.usia || Number(data.usia) < 17 || Number(data.usia) > 100) {
+       if (!data.usia || Number(data.usia) < 17 || Number(data.usia) > 100) {
             setError('umur', 'Umur harus diisi antara 17 sampai 100 tahun.');
-            return;
+            isValid = false;
         }
 
-        if (!data.jenis_kelamin) {
+         if (!data.jenis_kelamin) {
             setError('jenis_kelamin', 'Jenis kelamin wajib dipilih.');
-            return;
+            isValid = false;
         }
 
         if (!data.pendidikan_terakhir) {
             setError('pendidikan', 'Pendidikan terakhir wajib dipilih.');
-            return;
+            isValid = false;
         }
 
         if (!data.pekerjaan) {
             setError('pekerjaan', 'Pekerjaan wajib diisi.');
-            return;
+            isValid = false;
         }
 
         if (!data.alamat) {
             setError('alamat', 'Alamat wajib diisi.');
+            isValid = false;
+        }
+        if (!isValid) {
             return;
         }
 
@@ -301,7 +306,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 alamat: data.alamat
             });
 
-            if (!result) {
+             if (!result) {
                 return;
             }
 
