@@ -106,10 +106,10 @@
             <div class="col-md-4">
                 <div class="public-info-mini-card h-100">
                     <div class="public-info-mini-card__label">Kontak Resmi</div>
-                    <div class="public-info-mini-card__main">+62 511 4721000</div>
+                    <div class="public-info-mini-card__main">(0511)4721000</div>
                     <div class="public-info-mini-card__text">
                         Layanan informasi dan bantuan pengisian survei pada hari dan jam kerja.
-                        Email: dpmptspkab.banjar@gmail.com.
+                        Email: dpmptspukab.banjar@gmail.com.
                     </div>
                 </div>
             </div>
@@ -118,7 +118,7 @@
                 <div class="public-info-mini-card h-100">
                     <div class="public-info-mini-card__label">Lokasi Mall Pelayanan Publik</div>
                     <div class="public-info-mini-card__main">
-                        Jl. Jend. Ahmad Yani KM.40 No.6A, Cindai Alus, Kec. Martapura, Kabupaten Banjar.
+                        Jalan Jendral Ahmad Yani Km.39 Gedung Juang No.21, Martapura, Kabupaten Banjar, Provinsi Kalimantan Selatan, Kode pos 70611, Indonesia.
                     </div>
                     <div class="public-info-mini-card__text">
                         Pengelola: Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kabupaten Banjar (DPMPTSP).
