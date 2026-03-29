@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             event.data.type === 'SURVEY_SUBMITTED' &&
             event.data.draftToken === currentDraftToken
         ) {
-            forceRedirectToDashboard('Survei ini sudah dikirim dari tab lain.');
+            forceRedirectToDashboard('Survei ini sudah dikirim.');
         }
     };
 

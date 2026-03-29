@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             event.data.draftToken === currentDraftToken
         ) {
             clearDraftToken();
-            forceRedirectToDashboard('Survei ini sudah dikirim dari tab lain.');
+            forceRedirectToDashboard('Survei ini sudah dikirim.');
         }
     };
 
