@@ -11,6 +11,10 @@
     {{-- Bootstrap CDN --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('img/logo-dpmptsp.png') }}">
+    <link rel="shortcut icon" href="{{ asset('img/logo-dpmptsp.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/logo-dpmptsp.png') }}">
+
     {{-- CSS & JS Laravel via Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

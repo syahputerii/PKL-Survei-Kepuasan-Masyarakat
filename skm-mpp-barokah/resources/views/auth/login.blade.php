@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login | Survei Kepuasan Masyarakat</title>
 
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('img/logo-dpmptsp.png') }}">
+  <link rel="shortcut icon" href="{{ asset('img/logo-dpmptsp.png') }}">
+  <link rel="apple-touch-icon" href="{{ asset('img/logo-dpmptsp.png') }}">
+
   @vite('resources/css/auth.css')
 
   <style>

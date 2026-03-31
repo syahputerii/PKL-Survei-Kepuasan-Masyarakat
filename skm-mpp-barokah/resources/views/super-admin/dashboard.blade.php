@@ -344,6 +344,34 @@
         </div>
     </div>
 </div>
+
+{{-- MODAL DOWNLOAD BERHASIL --}}
+<div class="modal fade modal-modern" id="saDownloadSuccessModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content rounded-4 border-0 shadow-sm">
+            <div class="modal-header border-0 pb-1 px-4 pt-4">
+                <h5 class="modal-title fw-bold mb-0" style="font-size: 1.75rem;">Download Berhasil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <div class="modal-body text-center px-4 pt-2 pb-2">
+                <div class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                </div>
+
+                <p class="mb-0 text-muted" id="saDownloadSuccessText" style="font-size: 1rem;">
+                    Laporan berhasil didownload.
+                </p>
+            </div>
+
+            <div class="modal-footer border-0 justify-content-center pt-2 pb-4">
+                <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -363,6 +391,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const publicPeriodeEl = document.getElementById('saPublicPeriode');
     const publicPublishedAtEl = document.getElementById('saPublicPublishedAt');
     const publicMsgEl = document.getElementById('saPublicSettingMessage');
+
+    const saDownloadSuccessModalEl = document.getElementById('saDownloadSuccessModal');
+    const saDownloadSuccessText = document.getElementById('saDownloadSuccessText');
+    const saDownloadSuccessModal = saDownloadSuccessModalEl ? new bootstrap.Modal(saDownloadSuccessModalEl) : null;
 
     let ikmInstansiChart = null;
     let trendIkmChart = null;
@@ -433,6 +465,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
         }).join('');
+    }
+
+    function getFilenameFromDisposition(disposition, fallback = 'laporan_super_admin') {
+        if (!disposition) return fallback;
+
+        const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        if (utf8Match && utf8Match[1]) {
+            return decodeURIComponent(utf8Match[1]);
+        }
+
+        const asciiMatch = disposition.match(/filename="?([^"]+)"?/i);
+        if (asciiMatch && asciiMatch[1]) {
+            return asciiMatch[1];
+        }
+
+        return fallback;
     }
 
     async function loadPublicSetting() {
@@ -1000,11 +1048,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     savePublicBtn?.addEventListener('click', savePublicSetting);
 
-    exportBtn?.addEventListener('click', () => {
+    exportBtn?.addEventListener('click', async () => {
         const periode = periodeSelect?.value || 'bulanan';
         const format = exportFormat?.value || 'pdf';
         const url = `/api/super-admin/laporan/export?format=${encodeURIComponent(format)}&periode=${encodeURIComponent(periode)}`;
-        window.open(url, '_blank');
+
+        const originalText = exportBtn.innerHTML;
+        exportBtn.disabled = true;
+        exportBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i> Memproses...';
+
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': '*/*'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal mendownload laporan.');
+            }
+
+            const blob = await response.blob();
+
+            if (!blob || blob.size === 0) {
+                throw new Error('File laporan kosong atau gagal dibuat.');
+            }
+
+            const disposition = response.headers.get('Content-Disposition');
+            const ext = format === 'pdf' ? 'pdf' : format;
+            const fallbackName = `laporan_super_admin_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.${ext}`;
+            const filename = getFilenameFromDisposition(disposition, fallbackName);
+
+            const blobUrl = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(blobUrl);
+
+            if (saDownloadSuccessText) {
+                saDownloadSuccessText.textContent = 'Laporan berhasil didownload.';
+            }
+
+            if (saDownloadSuccessModal) {
+                saDownloadSuccessModal.show();
+            } else {
+                alert('Laporan berhasil didownload.');
+            }
+        } catch (error) {
+            console.error(error);
+            alert(error.message || 'Terjadi kesalahan saat mendownload laporan.');
+        } finally {
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = originalText;
+        }
     });
 
     document.addEventListener('click', (event) => {

@@ -219,10 +219,10 @@
                   <div id="kritikText" class="feedback-box">-</div>
                 </div>
 
-               <div class="mt-3">
-                <div class="detail-card-title mb-2">Saran</div>
-                <div id="saranText" class="feedback-box">-</div>
-              </div>
+                <div class="mt-3">
+                  <div class="detail-card-title mb-2">Saran</div>
+                  <div id="saranText" class="feedback-box">-</div>
+                </div>
               </div>
             </div>
           </div>
@@ -252,6 +252,32 @@
       </div>
     </div>
   </div>
+
+  <div class="modal fade modal-modern" id="modalDownloadSuccess" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content rounded-4 border-0 shadow-sm">
+      <div class="modal-header border-0 pb-1 px-4 pt-4">
+        <h5 class="modal-title fw-bold mb-0" style="font-size: 1.75rem;">Download Berhasil</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+
+        <div class="modal-body text-center px-4 pt-2 pb-2">
+        <div class="mb-3">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+        </div>
+        <p class="mb-0 text-muted" id="downloadSuccessText" style="font-size: 1rem;">
+          Laporan berhasil didownload.
+        </p>
+      </div>
+
+        <div class="modal-footer border-0 justify-content-center pt-2 pb-4">
+        <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
   @endpush
 
   @push('scripts')
@@ -292,6 +318,10 @@
       const surveyTanggal = document.getElementById('surveyTanggal');
       const kritikText = document.getElementById('kritikText');
       const saranText = document.getElementById('saranText');
+
+      const modalDownloadSuccessEl = document.getElementById('modalDownloadSuccess');
+      const downloadSuccessText = document.getElementById('downloadSuccessText');
+      const downloadSuccessModal = modalDownloadSuccessEl ? new bootstrap.Modal(modalDownloadSuccessEl) : null;
 
       let serviceChart = null;
       let satisfactionChart = null;
@@ -604,7 +634,23 @@
         searchTimer = setTimeout(() => loadAll(1), 400);
       });
 
-      btnExport?.addEventListener('click', function () {
+      function getFilenameFromDisposition(disposition, fallback = 'laporan') {
+        if (!disposition) return fallback;
+
+        const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        if (utf8Match && utf8Match[1]) {
+          return decodeURIComponent(utf8Match[1]);
+        }
+
+        const asciiMatch = disposition.match(/filename="?([^"]+)"?/i);
+        if (asciiMatch && asciiMatch[1]) {
+          return asciiMatch[1];
+        }
+
+        return fallback;
+      }
+
+      btnExport?.addEventListener('click', async function () {
         const formData = new FormData(formFilter);
         const params = new URLSearchParams();
 
@@ -616,7 +662,60 @@
         if (endDate) params.set('end_date', endDate);
         params.set('format', format);
 
-        window.open(`/api/admin-instansi/laporan/export?${params.toString()}`, '_blank');
+        const originalText = btnExport.innerHTML;
+        btnExport.disabled = true;
+        btnExport.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Memproses...';
+
+        try {
+          const response = await fetch(`/api/admin-instansi/laporan/export?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'Accept': '*/*'
+            },
+            credentials: 'same-origin'
+          });
+
+          if (!response.ok) {
+            throw new Error('Gagal mendownload laporan.');
+          }
+
+          const blob = await response.blob();
+
+          if (!blob || blob.size === 0) {
+            throw new Error('File laporan kosong atau gagal dibuat.');
+          }
+
+          const disposition = response.headers.get('Content-Disposition');
+          const ext = format === 'pdf' ? 'pdf' : format;
+          const fallbackName = `laporan_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.${ext}`;
+          const filename = getFilenameFromDisposition(disposition, fallbackName);
+
+          const blobUrl = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.URL.revokeObjectURL(blobUrl);
+
+          if (downloadSuccessText) {
+            downloadSuccessText.textContent = 'Laporan berhasil didownload.';
+          }
+
+          if (downloadSuccessModal) {
+            downloadSuccessModal.show();
+          } else {
+            alert('Laporan berhasil didownload.');
+          }
+        } catch (error) {
+          console.error(error);
+          alert(error.message || 'Terjadi kesalahan saat mendownload laporan.');
+        } finally {
+          btnExport.disabled = false;
+          btnExport.innerHTML = originalText;
+        }
       });
 
       modalEl?.addEventListener('show.bs.modal', async function (event) {
