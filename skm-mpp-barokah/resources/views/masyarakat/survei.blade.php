@@ -482,7 +482,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         if (!layananSelect.value) {
             showLayananError();
-            showGlobalError('Silakan pilih jenis layanan terlebih dahulu.');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }

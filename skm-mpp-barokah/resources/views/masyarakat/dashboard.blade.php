@@ -1,127 +1,159 @@
 @extends('layouts.masyarakat')
 
 @section('title', 'Dashboard')
+@section('fullwidth')
 
 @section('content')
-<div class="public-dashboard-page">
+<div class="landing-public-page-v2">
 
-    {{-- HERO PORTAL --}}
-    <section class="public-hero-card mb-4">
+    {{-- HERO --}}
+    <section class="lpv2-hero">
+        <div class="lpv2-hero__shape lpv2-hero__shape--1"></div>
+        <div class="lpv2-hero__shape lpv2-hero__shape--2"></div>
+        <div class="lpv2-hero__overlay"></div>
 
-        <h1 class="public-hero-card__title">
-            Selamat Datang di Survei Kepuasan Masyarakat Mal Pelayanan Publik Barokah
-        </h1>
-
-        <p class="public-hero-card__desc mb-0">
-            Sistem Survei Kepuasan Masyarakat untuk menilai kualitas pelayanan publik.
-            Partisipasi Anda sangat berharga dalam meningkatkan kualitas pelayanan instansi pemerintah.
-        </p>
-    </section>
-
-    {{-- HERO IKM --}}
-    <section class="public-ikm-hero mb-4"
-             style="background-image: url('{{ asset('img/mpp-barokah-interior.jpg') }}');">
-        <div class="public-ikm-hero__overlay"></div>
-
-        <div class="public-ikm-hero__content text-center">
-            <div class="public-ikm-hero__badge">Indeks Kepuasan Masyarakat</div>
-
-            <h2 class="public-ikm-hero__title">
-                Nilai Kepuasan Pelayanan Publik
-            </h2>
-
-            <p class="public-ikm-hero__subtitle">
-                Nilai rata-rata kepuasan masyarakat terhadap pelayanan publik
-            </p>
-
-            <div id="ikmCircle" class="public-ikm-circle mb-4">
-                <div class="public-ikm-circle__inner">
-                    <div class="public-ikm-circle__value" id="ikmValue">-</div>
-                    <div class="public-ikm-circle__label">Skor IKM</div>
-                </div>
-            </div>
-
-            <div class="row g-3 public-ikm-stats-row">
-                <div class="col-md-4">
-                    <div class="public-ikm-stat-card">
-                        <div class="public-ikm-stat-card__label">Total Responden</div>
-                        <div class="public-ikm-stat-card__value" id="totalResponden">-</div>
+        <div class="container lpv2-hero__container">
+            <div class="row align-items-center g-4 lpv2-hero__row">
+                <div class="col-lg-7">
+                    <div class="lpv2-kicker lpv2-kicker--light">
+                        Portal Resmi Survei Kepuasan Masyarakat
                     </div>
-                </div>
 
-                <div class="col-md-4">
-                    <div class="public-ikm-stat-card">
-                        <div class="public-ikm-stat-card__label">Periode Aktif</div>
-                        <div class="public-ikm-stat-card__value text-capitalize" id="publicPeriodeLabel">-</div>
+                    <h1 class="lpv2-hero__title">
+                        Survei Kepuasan Masyarakat
+                        <span>Mal Pelayanan Publik Barokah</span>
+                    </h1>
+
+                    <p class="lpv2-hero__desc">
+                        Sistem Survei Kepuasan Masyarakat untuk menilai kualitas pelayanan publik.
+                        Partisipasi Anda sangat berharga dalam membantu peningkatan mutu layanan
+                        instansi pemerintah secara transparan, cepat, dan berkelanjutan.
+                    </p>
+
+                    <div class="lpv2-hero__actions">
+                        <a href="{{ route('masyarakat.data-responden') }}"
+                           class="btn lpv2-btn-primary"
+                           id="btnMulaiSurvei">
+                            Mulai Isi Survei
+                        </a>
+
+                        <a href="#ikm-section" class="btn lpv2-btn-outline">
+                            Lihat Nilai IKM
+                        </a>
                     </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="public-ikm-stat-card">
-                        <div class="public-ikm-stat-card__label">Dipublikasikan</div>
-                        <div class="public-ikm-stat-card__value" id="publicPublishedAt">-</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-4">
-                <a href="{{ route('masyarakat.data-responden') }}"
-                   class="btn public-ikm-btn"
-                   id="btnMulaiSurvei">
-                    Mulai Isi Survei
-                </a>
-
-                <div class="public-ikm-note mt-2">
-                    Waktu pengisian survei sekitar 5–10 menit.
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- INFORMASI LAYANAN --}}
-    <section class="public-info-card">
+    {{-- IKM --}}
+    <section id="ikm-section" class="lpv2-section lpv2-section--ikm-split">
+        <div class="container lpv2-section__container">
 
-        <div class="public-info-card__head">
-            <h3 class="public-info-card__title">
-                Informasi Layanan Survei Kepuasan Masyarakat
-            </h3>
-            <p class="public-info-card__subtitle mb-0">
-                Portal resmi Survei Kepuasan Masyarakat Mall Pelayanan Publik Barokah Kabupaten Banjar.
-            </p>
+            <div class="row align-items-center g-4 lpv2-section__row">
+                <div class="col-lg-6">
+                    <div class="lpv2-ikm-visual lpv2-ikm-visual--centered">
+                        <div class="lpv2-ikm-photo-card"
+                             style="background-image: url('{{ asset('img/mpp-barokah-interior.jpg') }}');">
+                        </div>
+
+                        <div class="lpv2-ikm-floating-circle lpv2-ikm-floating-circle--center">
+                            <div id="ikmCircle" class="public-ikm-circle lpv2-ikm-circle">
+                                <div class="public-ikm-circle__inner">
+                                    <div class="public-ikm-circle__value" id="ikmValue">-</div>
+                                    <div class="public-ikm-circle__label">Skor IKM</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="lpv2-ikm-copy lpv2-ikm-copy--plain">
+
+                        <h3 class="lpv2-ikm-copy__title lpv2-ikm-copy__title--dark">
+                            Hasil survei mencerminkan pengalaman masyarakat terhadap kualitas layanan
+                        </h3>
+
+                        <p class="lpv2-ikm-copy__desc lpv2-ikm-copy__desc--dark">
+                            Nilai ini diperoleh dari respons masyarakat yang telah mengikuti survei
+                            pada periode aktif yang dipublikasikan.
+                        </p>
+
+                        <div class="row g-3 lpv2-public-meta-row">
+                            <div class="col-md-4">
+                                <div class="lpv2-stat-box lpv2-stat-box--light h-100">
+                                    <div class="lpv2-stat-box__label lpv2-stat-box__label--dark">Total Responden</div>
+                                    <div class="lpv2-stat-box__value lpv2-stat-box__value--dark" id="totalResponden">-</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="lpv2-stat-box lpv2-stat-box--light h-100">
+                                    <div class="lpv2-stat-box__label lpv2-stat-box__label--dark">Periode Aktif</div>
+                                    <div class="lpv2-stat-box__value lpv2-stat-box__value--dark text-capitalize" id="publicPeriodeLabel">-</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="lpv2-stat-box lpv2-stat-box--light h-100">
+                                    <div class="lpv2-stat-box__label lpv2-stat-box__label--dark">Dipublikasikan</div>
+                                    <div class="lpv2-stat-box__value lpv2-stat-box__value--dark" id="publicPublishedAt">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <a href="{{ route('masyarakat.data-responden') }}"
+                               class="btn lpv2-btn-primary"
+                               id="btnMulaiSurveiBottom">
+                                Isi Survei Sekarang
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="public-info-card__divider"></div>
-
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="public-info-mini-card h-100">
-                    <div class="public-info-mini-card__label">Jam Layanan Survei</div>
-                    <div class="public-info-mini-card__main">Daring 24 jam / 7 hari</div>
-                    <div class="public-info-mini-card__text">
-                        Survei dapat diakses kapan saja melalui portal SKM, termasuk di luar jam operasional Mall Pelayanan Publik.
-                    </div>
-                </div>
+    {{-- INFORMASI --}}
+    <section class="lpv2-section lpv2-section--info">
+        <div class="container lpv2-section__container">
+            <div class="lpv2-section-heading text-center">
+                <h2 class="lpv2-section-heading__title">Survei Kepuasan Masyarakat</h2>
             </div>
 
-            <div class="col-md-4">
-                <div class="public-info-mini-card h-100">
-                    <div class="public-info-mini-card__label">Kontak Resmi</div>
-                    <div class="public-info-mini-card__main">(0511)4721000</div>
-                    <div class="public-info-mini-card__text">
-                        Layanan informasi dan bantuan pengisian survei pada hari dan jam kerja.
-                        Email: dpmptspukab.banjar@gmail.com.
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="lpv2-info-box h-100">
+                        <div class="lpv2-info-box__label">Jam Layanan Survei</div>
+                        <div class="lpv2-info-box__main">Daring 24 jam / 7 hari</div>
+                        <div class="lpv2-info-box__text">
+                            Survei dapat diakses kapan saja melalui portal SKM, termasuk di luar jam operasional Mall Pelayanan Publik.
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-md-4">
-                <div class="public-info-mini-card h-100">
-                    <div class="public-info-mini-card__label">Lokasi Mall Pelayanan Publik</div>
-                    <div class="public-info-mini-card__main">
-                        Jalan Jendral Ahmad Yani Km.39 Gedung Juang No.21, Martapura, Kabupaten Banjar, Provinsi Kalimantan Selatan, Kode pos 70611, Indonesia.
+                <div class="col-md-4">
+                    <div class="lpv2-info-box h-100">
+                        <div class="lpv2-info-box__label">Kontak Resmi</div>
+                        <div class="lpv2-info-box__main">(0511)4721000</div>
+                        <div class="lpv2-info-box__text">
+                            Layanan informasi dan bantuan pengisian survei pada hari dan jam kerja.
+                            Email: dpmptspukab.banjar@gmail.com.
+                        </div>
                     </div>
-                    <div class="public-info-mini-card__text">
-                        Pengelola: Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kabupaten Banjar (DPMPTSP).
+                </div>
+
+                <div class="col-md-4">
+                    <div class="lpv2-info-box h-100">
+                        <div class="lpv2-info-box__label">Lokasi Mall Pelayanan Publik</div>
+                        <div class="lpv2-info-box__main">
+                            Jalan Jendral Ahmad Yani Km.39 Gedung Juang No.21, Martapura, Kabupaten Banjar, Provinsi Kalimantan Selatan, Kode pos 70611, Indonesia.
+                        </div>
+                        <div class="lpv2-info-box__text">
+                            Pengelola: Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kabupaten Banjar (DPMPTSP).
+                        </div>
                     </div>
                 </div>
             </div>
@@ -135,10 +167,17 @@
 document.addEventListener('DOMContentLoaded', async function () {
 
     const btn = document.getElementById('btnMulaiSurvei');
+    const btnBottom = document.getElementById('btnMulaiSurveiBottom');
     const ikmCircle = document.getElementById('ikmCircle');
 
     if (btn) {
         btn.addEventListener('click', function () {
+            sessionStorage.setItem('startedSurvey', '1');
+        });
+    }
+
+    if (btnBottom) {
+        btnBottom.addEventListener('click', function () {
             sessionStorage.setItem('startedSurvey', '1');
         });
     }

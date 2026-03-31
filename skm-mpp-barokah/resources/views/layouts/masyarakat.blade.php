@@ -28,11 +28,17 @@
     </div>
 </nav>
 
-<main class="py-4">
-    <div class="container">
+@hasSection('fullwidth')
+    <main class="public-main public-main--fullwidth">
         @yield('content')
-    </div>
-</main>
+    </main>
+@else
+    <main class="public-main py-0">
+        <div class="container">
+            @yield('content')
+        </div>
+    </main>
+@endif
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -186,7 +192,6 @@
     }
 </script>
 
-{{-- tempat script tambahan per-halaman --}}
 {{-- MODAL GLOBAL UNTUK NOTIFIKASI SINKRONISASI ANTAR TAB --}}
 <div class="modal fade" id="syncInfoModal" tabindex="-1" aria-labelledby="syncInfoModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -213,6 +218,7 @@
         </div>
     </div>
 </div>
+
 @yield('scripts')
 
 </body>
