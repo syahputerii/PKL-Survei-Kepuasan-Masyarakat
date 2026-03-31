@@ -248,12 +248,13 @@
                                         <th style="width: 130px;">Total Survei</th>
                                         <th style="width: 130px;">Status</th>
                                         <th style="width: 140px;">Responden</th>
+                                        <th style="width: 140px;">Aksi</th>
                                     </tr>
                                 </thead>
 
                                 <tbody id="saTableInstansiBody">
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">
+                                        <td colspan="7" class="text-center text-muted py-4">
                                             Memuat data...
                                         </td>
                                     </tr>
@@ -266,6 +267,81 @@
             </div>
         </div>
 
+    </div>
+</div>
+
+{{-- MODAL RINGKASAN RESPONDEN --}}
+<div class="modal fade" id="saRespondenModal" tabindex="-1" aria-labelledby="saRespondenModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="saRespondenModalLabel">Ringkasan Responden</h5>
+                    <div class="text-muted small mt-1" id="saRespondenModalSubtext">Memuat data...</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body pt-3">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">Total Responden</div>
+                                <div class="fs-3 fw-bold text-dark" id="saModalTotalResponden">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Distribusi Usia</h6>
+                                <div id="saDistribusiUsia"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Distribusi Jenis Kelamin</h6>
+                                <div id="saDistribusiGender"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Distribusi Pendidikan</h6>
+                                <div id="saDistribusiPendidikan"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Distribusi Pekerjaan</h6>
+                                <div id="saDistribusiPekerjaan"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Distribusi Alamat</h6>
+                                <div id="saDistribusiAlamat"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 @endsection
@@ -323,6 +399,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
         box.innerHTML = `<canvas id="${canvasId}"></canvas>`;
         return document.getElementById(canvasId);
+    }
+
+    function renderDistribusiList(containerId, items, totalResponden = 0) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+
+        if (!items || items.length === 0) {
+            el.innerHTML = `<div class="text-muted small">Belum ada data</div>`;
+            return;
+        }
+
+        el.innerHTML = items.map(item => {
+            const total = Number(item.total ?? 0);
+            const persen = totalResponden > 0 ? ((total / totalResponden) * 100).toFixed(1) : 0;
+
+            return `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-1">
+                        <span class="fw-semibold text-dark">${item.label ?? '-'}</span>
+                        <span class="text-muted small text-end">${total} orang (${persen}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div
+                            class="progress-bar"
+                            role="progressbar"
+                            style="width: ${persen}%;"
+                            aria-valuenow="${persen}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                        ></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
     async function loadPublicSetting() {
@@ -413,6 +523,82 @@ document.addEventListener('DOMContentLoaded', () => {
             if (publicMsgEl) {
                 publicMsgEl.textContent = 'Gagal menyimpan pengaturan publik.';
             }
+        }
+    }
+
+    async function loadRespondenInstansi(idInstansi, namaInstansi) {
+        const modalEl = document.getElementById('saRespondenModal');
+        if (!modalEl || typeof bootstrap === 'undefined') return;
+
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+        const modalTitle = document.getElementById('saRespondenModalLabel');
+        const modalSubtext = document.getElementById('saRespondenModalSubtext');
+        const totalRespondenEl = document.getElementById('saModalTotalResponden');
+
+        if (modalTitle) {
+            modalTitle.textContent = `Ringkasan Responden - ${namaInstansi}`;
+        }
+
+        if (modalSubtext) {
+            modalSubtext.textContent = 'Memuat data...';
+        }
+
+        if (totalRespondenEl) {
+            totalRespondenEl.textContent = '0';
+        }
+
+        document.getElementById('saDistribusiUsia').innerHTML = '<div class="text-muted small">Memuat...</div>';
+        document.getElementById('saDistribusiGender').innerHTML = '<div class="text-muted small">Memuat...</div>';
+        document.getElementById('saDistribusiPendidikan').innerHTML = '<div class="text-muted small">Memuat...</div>';
+        document.getElementById('saDistribusiPekerjaan').innerHTML = '<div class="text-muted small">Memuat...</div>';
+        document.getElementById('saDistribusiAlamat').innerHTML = '<div class="text-muted small">Memuat...</div>';
+
+        modal.show();
+
+        try {
+            const periode = periodeSelect?.value || 'bulanan';
+            const res = await fetch(`/api/super-admin/dashboard/responden-instansi/${idInstansi}?periode=${encodeURIComponent(periode)}`, {
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const json = await res.json();
+            const d = json.data || {};
+            const distribusi = d.distribusi || {};
+            const totalResponden = Number(d.total_responden ?? 0);
+
+            if (modalSubtext) {
+                modalSubtext.textContent = `Ringkasan umum responden untuk ${d.instansi?.nama_instansi ?? namaInstansi}`;
+            }
+
+            if (totalRespondenEl) {
+                totalRespondenEl.textContent = totalResponden;
+            }
+
+            renderDistribusiList('saDistribusiUsia', distribusi.usia || [], totalResponden);
+            renderDistribusiList('saDistribusiGender', distribusi.jenis_kelamin || [], totalResponden);
+            renderDistribusiList('saDistribusiPendidikan', distribusi.pendidikan || [], totalResponden);
+            renderDistribusiList('saDistribusiPekerjaan', distribusi.pekerjaan || [], totalResponden);
+            renderDistribusiList('saDistribusiAlamat', distribusi.alamat || [], totalResponden);
+        } catch (error) {
+            console.error('[RESPONDEN INSTANSI ERROR]', error);
+
+            if (modalSubtext) {
+                modalSubtext.textContent = 'Gagal memuat data responden.';
+            }
+
+            document.getElementById('saDistribusiUsia').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
+            document.getElementById('saDistribusiGender').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
+            document.getElementById('saDistribusiPendidikan').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
+            document.getElementById('saDistribusiPekerjaan').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
+            document.getElementById('saDistribusiUsia').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
         }
     }
 
@@ -750,7 +936,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!d.top_instansi || d.top_instansi.length === 0) {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="7" class="text-center text-muted py-4">
                                 Tidak ada data
                             </td>
                         </tr>
@@ -771,6 +957,17 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <td>${row.total_survei ?? 0}</td>
                                 <td><span class="${statusClass}">${statusText}</span></td>
                                 <td>${row.responden ?? 0}</td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-primary sa-btn-lihat-responden"
+                                        data-id="${row.id_instansi ?? ''}"
+                                        data-nama="${row.nama_instansi ?? '-'}"
+                                    >
+                                        <i class="bi bi-people me-1"></i>
+                                        Lihat
+                                    </button>
+                                </td>
                             </tr>
                         `;
                     });
@@ -808,6 +1005,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const format = exportFormat?.value || 'pdf';
         const url = `/api/super-admin/laporan/export?format=${encodeURIComponent(format)}&periode=${encodeURIComponent(periode)}`;
         window.open(url, '_blank');
+    });
+
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest('.sa-btn-lihat-responden');
+        if (!btn) return;
+
+        const idInstansi = btn.getAttribute('data-id');
+        const namaInstansi = btn.getAttribute('data-nama') || '-';
+
+        if (!idInstansi) {
+            console.warn('id_instansi tidak ditemukan pada data tombol.');
+            return;
+        }
+
+        loadRespondenInstansi(idInstansi, namaInstansi);
     });
 });
 </script>

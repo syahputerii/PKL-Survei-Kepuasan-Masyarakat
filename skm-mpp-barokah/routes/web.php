@@ -289,6 +289,7 @@ Route::prefix('api/super-admin')
         Route::get('/dashboard', [ApiSuperDashboard::class, 'index']);
         Route::get('/dashboard/public-setting', [ApiSuperDashboard::class, 'publicSetting']);
         Route::post('/dashboard/public-setting', [ApiSuperDashboard::class, 'savePublicSetting']);
+        Route::get('/dashboard/responden-instansi/{id_instansi}', [ApiSuperDashboard::class, 'respondenInstansi']);
 
         Route::get('/laporan/export', [LaporanControllerSA::class, 'export']);
 
