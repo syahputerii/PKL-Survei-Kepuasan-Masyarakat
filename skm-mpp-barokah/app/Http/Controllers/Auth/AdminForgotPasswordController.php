@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 
 class AdminForgotPasswordController extends Controller
@@ -16,19 +17,41 @@ class AdminForgotPasswordController extends Controller
     public function send(Request $request)
     {
         $request->validate([
-            'email' => ['required', 'email'],
+            'email'    => ['required', 'email'],
+            'username' => ['required', 'string'],
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'email.required'    => 'Email wajib diisi.',
+            'email.email'       => 'Format email tidak valid.',
+            'username.required' => 'Username wajib diisi.',
         ]);
 
-        // Kirim link reset untuk broker 'admins'
-        $status = Password::broker('admins')->sendResetLink(
-            $request->only('email')
-        );
+        // Cek apakah kombinasi email + username ada di tabel admin
+        $admin = DB::table('admin')
+            ->where('email', $request->email)
+            ->where('username', $request->username)
+            ->first();
 
-        // Demi keamanan: jangan bocorkan apakah email terdaftar atau tidak.
-        // Jadi tetap balik dengan pesan umum.
-        return back()->with('status', 'link reset password dikirim ke email yang diinputkan tersebut.');
+        if (!$admin) {
+            return back()
+                ->withErrors([
+                    'login' => 'Email atau username tidak ditemukan di database.'
+                ])
+                ->withInput();
+        }
+
+        // Jika ditemukan, kirim link reset password berdasarkan email
+        $status = Password::broker('admins')->sendResetLink([
+            'email' => $request->email
+        ]);
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with('status', 'Link reset password berhasil dikirim ke email Anda.');
+        }
+
+        return back()
+            ->withErrors([
+                'login' => 'Gagal mengirim link reset password. Silakan coba lagi.'
+            ])
+            ->withInput();
     }
 }

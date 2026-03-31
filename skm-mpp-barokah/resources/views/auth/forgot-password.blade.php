@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lupa Password | Survei Kepuasan Masyarakat</title>
 
-  {{-- CSS SUDAH ADA – JANGAN DIUBAH --}}
   @vite('resources/css/auth.css')
 </head>
 <body>
@@ -32,7 +31,7 @@
       <div class="panel">
         <h1 class="title">LUPA PASSWORD</h1>
         <p class="subtitle">
-          Masukkan email akun admin. Silahkan cek email yang diinputkan.
+          Masukkan email dan username akun admin. Silakan cek email yang diinputkan.
         </p>
         <div class="line"></div>
 
@@ -56,6 +55,13 @@
             <input type="email" name="email" class="input"
               value="{{ old('email') }}"
               placeholder="Masukkan Email" required>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label class="label">Username</label>
+            <input type="text" name="username" class="input"
+              value="{{ old('username') }}"
+              placeholder="Masukkan Username" required>
           </div>
 
           <button class="btn-login" type="submit">Kirim Link Reset</button>
