@@ -217,7 +217,6 @@
         <div>
           <div class="sa-modal-kicker">Pembaruan Data</div>
           <h5 class="modal-title fw-bold mb-0">Edit Admin</h5>
-          <div class="text-muted small">Kosongkan password jika tidak diubah.</div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
@@ -262,7 +261,7 @@
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Role</label>
-              <select id="edit_role" name="role" class="form-select sa-input-modern">
+              <select id="edit_role" name="role" class="form-select sa-input-modern" disabled>
                 <option value="admin_instansi">admin_instansi</option>
                 <option value="super_admin">super_admin</option>
               </select>
@@ -495,6 +494,58 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+function setEditModeByRole(role) {
+  const isSuperAdmin = (role || "").toLowerCase() === "super_admin";
+
+  const namaEl = document.getElementById("edit_nama_lengkap");
+  const usernameEl = document.getElementById("edit_username");
+  const emailEl = document.getElementById("edit_email");
+  const passwordEl = document.getElementById("edit_kata_sandi");
+  const instansiEl = document.getElementById("edit_id_instansi");
+  const roleEl = document.getElementById("edit_role");
+  const statusEl = document.getElementById("edit_status");
+
+  if (isSuperAdmin) {
+    namaEl.disabled = true;
+    usernameEl.disabled = true;
+    emailEl.disabled = true;
+
+    instansiEl.disabled = true;
+    statusEl.disabled = true;
+    roleEl.disabled = true;
+
+    passwordEl.disabled = false;
+    passwordEl.readOnly = false;
+
+    namaEl.classList.add("bg-light");
+    usernameEl.classList.add("bg-light");
+    emailEl.classList.add("bg-light");
+    instansiEl.classList.add("bg-light");
+    statusEl.classList.add("bg-light");
+    roleEl.classList.add("bg-light");
+  } else {
+    namaEl.disabled = false;
+    usernameEl.disabled = false;
+    emailEl.disabled = false;
+
+    instansiEl.disabled = false;
+    statusEl.disabled = false;
+    roleEl.disabled = true;
+
+    passwordEl.disabled = false;
+    passwordEl.readOnly = false;
+
+    roleEl.value = "admin_instansi";
+
+    namaEl.classList.remove("bg-light");
+    usernameEl.classList.remove("bg-light");
+    emailEl.classList.remove("bg-light");
+    instansiEl.classList.remove("bg-light");
+    statusEl.classList.remove("bg-light");
+    roleEl.classList.add("bg-light");
+  }
+}
+
   async function loadAdmins(){
     const res = await fetch(API_ADMINS, { credentials:"same-origin", headers: { "Accept":"application/json" } });
     const json = await res.json().catch(()=> ({}));
@@ -544,11 +595,15 @@ document.addEventListener("DOMContentLoaded", () => {
         ? `
           <ul class="dropdown-menu dropdown-menu-end shadow-sm sa-dropdown-menu">
             <li>
-              <button class="dropdown-item btn-reset"
+              <button class="dropdown-item btn-edit"
                 data-id="${id}"
-                data-name="${encodeHTML(nama)}"
-                data-email="${encodeHTML(email)}">
-                <i class="bi bi-key me-2"></i> Reset Password
+                data-nama="${encodeHTML(nama)}"
+                data-username="${encodeHTML(username)}"
+                data-email="${encodeHTML(email)}"
+                data-instansi="${a.id_instansi ?? ''}"
+                data-role="${encodeHTML(a.role ?? 'super_admin')}"
+                data-status="${encodeHTML(status)}">
+                <i class="bi bi-pencil-square me-2"></i> Edit
               </button>
             </li>
           </ul>
@@ -565,24 +620,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 data-role="${encodeHTML(a.role ?? 'admin_instansi')}"
                 data-status="${encodeHTML(status)}">
                 <i class="bi bi-pencil-square me-2"></i> Edit
-              </button>
-            </li>
-
-            <li>
-              <button class="dropdown-item btn-toggle"
-                data-id="${id}"
-                data-name="${encodeHTML(nama)}">
-                <i class="bi bi-arrow-repeat me-2"></i>
-                ${status === "aktif" ? 'Nonaktifkan' : 'Aktifkan'}
-              </button>
-            </li>
-
-            <li>
-              <button class="dropdown-item btn-reset"
-                data-id="${id}"
-                data-name="${encodeHTML(nama)}"
-                data-email="${encodeHTML(email)}">
-                <i class="bi bi-key me-2"></i> Reset Password
               </button>
             </li>
 
@@ -667,15 +704,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function attachEvents(){
     document.querySelectorAll(".btn-edit").forEach(btn => {
       btn.onclick = async () => {
+        const role = (btn.dataset.role || "").toLowerCase();
+
         document.getElementById("edit_id_pengguna").value = btn.dataset.id;
         document.getElementById("edit_nama_lengkap").value = btn.dataset.nama || "";
         document.getElementById("edit_username").value = btn.dataset.username || "";
         document.getElementById("edit_email").value = btn.dataset.email || "";
-        document.getElementById("edit_role").value = btn.dataset.role || "admin_instansi";
+        document.getElementById("edit_role").value = role || "admin_instansi";
         document.getElementById("edit_status").value = (btn.dataset.status || "aktif");
+        document.getElementById("edit_kata_sandi").value = "";
 
         await loadInstansi();
         fillInstansiSelect(document.getElementById("edit_id_instansi"), btn.dataset.instansi || "");
+
+        setEditModeByRole(role);
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).show();
       };
@@ -757,31 +799,66 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("formEditAdmin").addEventListener("submit", async function(e){
-    e.preventDefault();
-    const id = document.getElementById("edit_id_pengguna").value;
+  e.preventDefault();
 
-    try{
-      const fd = new FormData(this);
-      fd.append("_method", "PUT");
+  const id = document.getElementById("edit_id_pengguna").value;
+  const role = (document.getElementById("edit_role").value || "").toLowerCase();
+  const isSuperAdmin = role === "super_admin";
 
-      const res = await fetch(`${API_ADMINS}/${id}`, {
-        method:"POST",
-        headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" },
-        body: fd
+  try{
+    const fd = new FormData();
+
+    fd.append("nama_lengkap", document.getElementById("edit_nama_lengkap").value || "");
+    fd.append("username", document.getElementById("edit_username").value || "");
+    fd.append("email", document.getElementById("edit_email").value || "");
+    fd.append("kata_sandi", document.getElementById("edit_kata_sandi").value || "");
+    fd.append("role", document.getElementById("edit_role").value || "");
+    fd.append("status", document.getElementById("edit_status").value || "");
+    fd.append("id_instansi", document.getElementById("edit_id_instansi").value || "");
+    fd.append("_method", "PUT");
+
+    const res = await fetch(`${API_ADMINS}/${id}`, {
+      method:"POST",
+      headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" },
+      body: fd
+    });
+
+    const json = await res.json().catch(()=> ({}));
+    if(!res.ok) throw new Error(json.message || `Gagal menyimpan perubahan. (${res.status})`);
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).hide();
+
+    const forceRelogin = json?.data?.force_relogin === true;
+    const redirectTo = json?.data?.redirect_to || "{{ route('login') }}";
+
+    if (forceRelogin) {
+      showNotif(
+        "success",
+        "Password Berhasil Diubah",
+        "Password Super Admin berhasil diperbarui. Silakan login kembali."
+      );
+
+      modalNotifEl.addEventListener("hidden.bs.modal", function handleRelogin() {
+        modalNotifEl.removeEventListener("hidden.bs.modal", handleRelogin);
+        window.location.href = redirectTo;
       });
 
-      const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal menyimpan perubahan. (${res.status})`);
-
-      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).hide();
-
-      await loadAdmins();
-      showNotif("success", "Berhasil Diperbarui", "Data admin berhasil diperbarui.");
-    }catch(err){
-      console.error(err);
-      showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+      return;
     }
-  });
+
+    await loadAdmins();
+    showNotif(
+      "success",
+      "Berhasil Diperbarui",
+      isSuperAdmin
+        ? "Password Super Admin berhasil diperbarui."
+        : "Data admin berhasil diperbarui."
+    );
+  }catch(err){
+    console.error(err);
+    showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+  }
+});
 
   document.getElementById("btnConfirmToggleStatus").addEventListener("click", async ()=>{
     if(!toggleTargetId) return;

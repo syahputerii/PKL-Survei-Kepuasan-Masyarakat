@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 
 // model Admin untuk kirim email verifikasi
 use App\Models\Admin;
+use Illuminate\Support\Facades\Auth;
 
 class PenggunaControllerSA extends Controller
 {
@@ -197,7 +198,7 @@ class PenggunaControllerSA extends Controller
         }
 
         $rows = DB::table($table)
-            ->select('id_instansi as id', $col . ' as nama')
+            ->select('id_instansi', $col . ' as nama_instansi')
             ->when($q !== '', fn ($qq) => $qq->where($col, 'like', "%{$q}%"))
             ->orderBy($col)
             ->get();
@@ -305,74 +306,110 @@ class PenggunaControllerSA extends Controller
      * Update tabel admin
      */
     public function update(Request $request, $id)
-    {
-        if (!Schema::hasTable($this->tableAdmin)) {
-            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
-        }
-
-        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
-        if (!$admin) {
-            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
-        }
-
-        if ($this->isSuperAdminRow($admin)) {
-            return response()->json([
-                'message' => 'Super Admin tidak boleh diedit melalui fitur ini.',
-            ], 403);
-        }
-
-        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
-        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
-        $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
-
-        $rules = [
-            'nama_lengkap' => ['required', 'string', 'max:255'],
-            'username'     => ['required', 'string', 'max:255', Rule::unique($this->tableAdmin, 'username')->ignore($id, $this->pkAdmin)],
-            'email'        => ['required', 'email', 'max:255', Rule::unique($this->tableAdmin, 'email')->ignore($id, $this->pkAdmin)],
-            'kata_sandi'   => ['nullable', 'string', 'min:6'],
-        ];
-
-        if ($hasIdInstansi) {
-            $rules['id_instansi'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
-        }
-
-        if ($hasStatus) {
-            $rules['status'] = ['nullable', 'string', Rule::in(['aktif', 'nonaktif'])];
-        }
-
-        if ($hasRole) {
-            $rules['role'] = ['nullable', 'string', 'max:100'];
-        }
-
-        $validated = $request->validate($rules);
-
-        $payload = [
-            'nama_lengkap' => $validated['nama_lengkap'],
-            'username'     => $validated['username'],
-            'email'        => $validated['email'],
-            'updated_at'   => now(),
-        ];
-
-        if (!empty($validated['kata_sandi'])) {
-            $payload['kata_sandi'] = Hash::make($validated['kata_sandi']);
-        }
-
-        if ($hasIdInstansi) {
-            $payload['id_instansi'] = (int) $validated['id_instansi'];
-        }
-
-        if ($hasStatus && array_key_exists('status', $validated)) {
-            $payload['status'] = $validated['status'] ?? 'aktif';
-        }
-
-        if ($hasRole && array_key_exists('role', $validated)) {
-            $payload['role'] = $validated['role'] ?? ($admin->role ?? 'admin_instansi');
-        }
-
-        DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update($payload);
-
-        return response()->json(['message' => 'Admin berhasil diupdate']);
+{
+    if (!Schema::hasTable($this->tableAdmin)) {
+        return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
     }
+
+    $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+    if (!$admin) {
+        return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+    }
+
+    $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+    $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
+    $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
+
+    /**
+     * Jika super_admin:
+     * hanya password yang boleh diubah
+     */
+    if ($this->isSuperAdminRow($admin)) {
+        $validated = $request->validate([
+            'kata_sandi' => ['required', 'string', 'min:6'],
+        ]);
+
+        DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update([
+            'kata_sandi' => Hash::make($validated['kata_sandi']),
+            'updated_at' => now(),
+        ]);
+
+        $currentSuperAdmin = Auth::guard('super_admin')->user();
+        $isOwnAccount = $currentSuperAdmin
+            && (string) $currentSuperAdmin->{$this->pkAdmin} === (string) $id;
+
+        if ($isOwnAccount) {
+            Auth::guard('super_admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return response()->json([
+                'message' => 'Password Super Admin berhasil diperbarui. Silakan login kembali.',
+                'data' => [
+                    'force_relogin' => true,
+                    'redirect_to' => route('login'),
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Password Super Admin berhasil diperbarui.',
+            'data' => [
+                'force_relogin' => false,
+            ],
+        ]);
+    }
+
+    /**
+     * Jika admin_instansi:
+     * semua boleh diubah kecuali role
+     */
+    $rules = [
+        'nama_lengkap' => ['required', 'string', 'max:255'],
+        'username'     => ['required', 'string', 'max:255', Rule::unique($this->tableAdmin, 'username')->ignore($id, $this->pkAdmin)],
+        'email'        => ['required', 'email', 'max:255', Rule::unique($this->tableAdmin, 'email')->ignore($id, $this->pkAdmin)],
+        'kata_sandi'   => ['nullable', 'string', 'min:6'],
+    ];
+
+    if ($hasIdInstansi) {
+        $rules['id_instansi'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
+    }
+
+    if ($hasStatus) {
+        $rules['status'] = ['required', 'string', Rule::in(['aktif', 'nonaktif'])];
+    }
+
+    $validated = $request->validate($rules);
+
+    $payload = [
+        'nama_lengkap' => $validated['nama_lengkap'],
+        'username'     => $validated['username'],
+        'email'        => $validated['email'],
+        'updated_at'   => now(),
+    ];
+
+    if (!empty($validated['kata_sandi'])) {
+        $payload['kata_sandi'] = Hash::make($validated['kata_sandi']);
+    }
+
+    if ($hasIdInstansi) {
+        $payload['id_instansi'] = (int) $validated['id_instansi'];
+    }
+
+    if ($hasStatus) {
+        $payload['status'] = $validated['status'];
+    }
+
+    if ($hasRole) {
+        $payload['role'] = 'admin_instansi';
+    }
+
+    DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update($payload);
+
+    return response()->json([
+        'message' => 'Admin berhasil diupdate',
+    ]);
+}
 
     /**
      * DELETE /api/super-admin/pengguna/{id}
