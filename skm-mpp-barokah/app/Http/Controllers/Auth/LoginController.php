@@ -36,6 +36,7 @@ class LoginController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
+                ->with('locked_email', $email)
                 ->withErrors([
                     'email' => 'Terlalu banyak percobaan login. Akun sementara dikunci.'
                 ]);
@@ -58,6 +59,7 @@ class LoginController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
+                ->with('locked_email', $retryAfter > 0 ? $email : null)
                 ->withErrors([
                     'captcha' => 'Captcha tidak sesuai.'
                 ]);
@@ -75,6 +77,7 @@ class LoginController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
+                ->with('locked_email', $retryAfter > 0 ? $email : null)
                 ->withErrors([
                     'email' => 'Alamat email yang dimasukkan tidak terdaftar.'
                 ]);
@@ -86,6 +89,7 @@ class LoginController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->with('retry_after', $retryAfter)
+                ->with('locked_email', $retryAfter > 0 ? $email : null)
                 ->withErrors([
                     'password' => 'Email atau password salah.'
                 ]);
@@ -124,6 +128,26 @@ class LoginController extends Controller
                 'email' => 'Role akun tidak dikenali. Hubungi Super Admin.'
             ])
             ->onlyInput('email');
+    }
+
+    public function lockStatus(Request $request)
+    {
+        $email = strtolower(trim((string) $request->query('email', '')));
+
+        if (!$email) {
+            return response()->json([
+                'locked' => false,
+                'retry_after' => 0,
+            ]);
+        }
+
+        $failKey = $this->failKey($request, $email);
+        $retryAfter = $this->getRetryAfter($request, $failKey);
+
+        return response()->json([
+            'locked' => $retryAfter > 0,
+            'retry_after' => $retryAfter,
+        ]);
     }
 
     public function logoutSuperAdmin(Request $request)

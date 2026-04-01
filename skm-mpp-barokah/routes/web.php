@@ -57,6 +57,8 @@ use App\Http\Controllers\AdminInstansi\AdminQrSurveyController;
 
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
+Route::get('/login/lock-status', [LoginController::class, 'lockStatus'])
+    ->name('login.lock-status');
 Route::post('/logout/super-admin', [LoginController::class, 'logoutSuperAdmin'])
     ->name('logout.super_admin');
 

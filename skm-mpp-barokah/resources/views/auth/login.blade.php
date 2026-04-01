@@ -25,9 +25,9 @@
       .grid { min-height: 480px; }
     }
 
-    /* Saat lock: semua input disabled terlihat jelas */
+    /* Saat lock: field login selain email terlihat disabled */
     .is-locked .btn-login { opacity: .55; cursor: not-allowed; }
-    .is-locked input, .is-locked button.pwbtn { opacity: .7; cursor: not-allowed; }
+    .is-locked input:not(#inpEmail), .is-locked button.pwbtn { opacity: .7; cursor: not-allowed; }
     .is-locked a.forgot { pointer-events: none; opacity: .6; }
 
     /* Box lock warna khusus */
@@ -49,6 +49,7 @@
 @php
   // retryAfter dikirim dari controller (atau session saat POST balik)
   $retryAfter = (int) (session('retry_after') ?? ($retryAfter ?? 0));
+  $lockedEmail = strtolower(trim((string) (session('locked_email') ?? old('email') ?? '')));
 @endphp
 
 <header class="topbar">
@@ -75,7 +76,6 @@
             Silakan login menggunakan akun <b>Super Admin</b> atau <b>Admin Instansi</b>.
           </p>
 
-          {{-- ✅ Error cukup SEKALI di atas --}}
           @if ($errors->any())
             <div class="errorbox">
               {{ $errors->first() }}
@@ -92,7 +92,6 @@
             <div class="errorbox">Sesi login habis. Silakan login kembali.</div>
           @endif
 
-          {{-- ✅ Lock box (muncul via JS / kalau server kirim retry_after) --}}
           <div class="errorbox lockbox" id="lockBox" style="display:none;">
             Percobaan login melebihi batas. Silakan tunggu
             <b><span id="lockTimer">04:59</span></b>
@@ -154,7 +153,6 @@
 
               <input type="text" name="captcha" class="input"
                      placeholder="Ketik teks pada captcha" required id="inpCaptcha">
-              {{-- ❌ sengaja tidak ada @error('captcha') di sini supaya tidak dobel --}}
             </div>
 
             <div class="row">
@@ -215,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Refresh captcha
   const capImg = document.getElementById("captchaImg");
   const capBtn = document.getElementById("reloadCaptcha");
-  function refreshCaptcha(){
+  function refreshCaptcha() {
     if (!capImg) return;
     capImg.src = "{{ route('captcha') }}" + "?t=" + Date.now();
   }
@@ -234,13 +232,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const inpEmail = document.getElementById('inpEmail');
   const inpCaptcha = document.getElementById('inpCaptcha');
 
-  function setDisabled(disabled) {
+  let timerId = null;
+  let debounceTimer = null;
+
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  function lockKeyByEmail(email) {
+    return 'login_lock_until:' + normalizeEmail(email);
+  }
+
+  function setLocked(disabled) {
     if (btnLogin) btnLogin.disabled = disabled;
-    if (inpEmail) inpEmail.disabled = disabled;
     if (pw) pw.disabled = disabled;
     if (inpCaptcha) inpCaptcha.disabled = disabled;
     if (capBtn) capBtn.disabled = disabled;
     if (btn) btn.disabled = disabled;
+
+    // email tetap bisa diketik agar user bisa ganti akun
+    if (inpEmail) inpEmail.disabled = false;
 
     if (loginPanel) loginPanel.classList.toggle('is-locked', disabled);
   }
@@ -251,47 +262,147 @@ document.addEventListener("DOMContentLoaded", () => {
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  // retryAfter dari server (detik)
-  let retryAfterFromServer = {{ (int) $retryAfter }};
-
-  // kalau ada retry_after, set lockUntil agar refresh tetap konsisten
-  if (retryAfterFromServer > 0) {
-    const lockUntil = Date.now() + (retryAfterFromServer * 1000);
-    localStorage.setItem('login_lock_until', String(lockUntil));
+  function stopTimer() {
+    if (timerId) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
   }
 
-  function startLockCountdown() {
-    const raw = localStorage.getItem('login_lock_until');
+  function hideLockBox() {
+    if (lockBox) lockBox.style.display = 'none';
+  }
+
+  function showLockBox(remaining) {
+    if (lockBox) lockBox.style.display = 'block';
+    if (lockTimer) lockTimer.textContent = formatMMSS(remaining);
+  }
+
+  function renderLockForCurrentEmail() {
+    stopTimer();
+
+    const email = normalizeEmail(inpEmail ? inpEmail.value : '');
+    if (!email) {
+      hideLockBox();
+      setLocked(false);
+      return;
+    }
+
+    const raw = localStorage.getItem(lockKeyByEmail(email));
     const lockUntil = raw ? parseInt(raw, 10) : 0;
 
-    if (!lockUntil) {
-      if (lockBox) lockBox.style.display = 'none';
-      setDisabled(false);
+    if (!lockUntil || Number.isNaN(lockUntil)) {
+      hideLockBox();
+      setLocked(false);
       return;
     }
 
     const tick = () => {
-      // ✅ pakai floor supaya awalnya 04:59 (bukan 05:00)
-      const remaining = Math.floor((lockUntil - Date.now()) / 1000);
+      const latestEmail = normalizeEmail(inpEmail ? inpEmail.value : '');
 
-      if (remaining <= 0) {
-        localStorage.removeItem('login_lock_until');
-        if (lockBox) lockBox.style.display = 'none';
-        setDisabled(false);
+      // kalau email berubah saat countdown berjalan, render ulang sesuai email baru
+      if (latestEmail !== email) {
+        renderLockForCurrentEmail();
         return;
       }
 
-      if (lockBox) lockBox.style.display = 'block';
-      setDisabled(true);
-      if (lockTimer) lockTimer.textContent = formatMMSS(remaining);
+      const remaining = Math.floor((lockUntil - Date.now()) / 1000);
 
-      setTimeout(tick, 1000);
+      if (remaining <= 0) {
+        localStorage.removeItem(lockKeyByEmail(email));
+        hideLockBox();
+        setLocked(false);
+        return;
+      }
+
+      showLockBox(remaining);
+      setLocked(true);
+
+      timerId = setTimeout(tick, 1000);
     };
 
     tick();
   }
 
-  startLockCountdown();
+  async function checkLockStatusFromServer() {
+    const email = normalizeEmail(inpEmail ? inpEmail.value : '');
+
+    if (!email) {
+      hideLockBox();
+      setLocked(false);
+      return;
+    }
+
+    try {
+      const url = `{{ route('login.lock-status') }}?email=${encodeURIComponent(email)}`;
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+
+      if (parseInt(data.retry_after || 0, 10) > 0) {
+        const lockUntil = Date.now() + (parseInt(data.retry_after, 10) * 1000);
+        localStorage.setItem(lockKeyByEmail(email), String(lockUntil));
+      } else {
+        localStorage.removeItem(lockKeyByEmail(email));
+      }
+
+      renderLockForCurrentEmail();
+    } catch (error) {
+      console.error('Gagal cek lock status:', error);
+    }
+  }
+
+  function debounceCheckLockStatus() {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(checkLockStatusFromServer, 300);
+  }
+
+  // retryAfter dari server (detik) + email yang sedang lock
+  let retryAfterFromServer = {{ (int) $retryAfter }};
+  let lockedEmailFromServer = @json($lockedEmail);
+
+  // simpan lock ke localStorage berdasarkan email terkait
+  if (retryAfterFromServer > 0 && lockedEmailFromServer) {
+    const lockUntil = Date.now() + (retryAfterFromServer * 1000);
+    localStorage.setItem(lockKeyByEmail(lockedEmailFromServer), String(lockUntil));
+  }
+
+  if (inpEmail) {
+    inpEmail.addEventListener('input', () => {
+      renderLockForCurrentEmail();
+      debounceCheckLockStatus();
+    });
+
+    inpEmail.addEventListener('change', () => {
+      renderLockForCurrentEmail();
+      checkLockStatusFromServer();
+    });
+  }
+
+  // sinkron antar tab untuk email yang sama
+  window.addEventListener('storage', (e) => {
+    const currentEmail = normalizeEmail(inpEmail ? inpEmail.value : '');
+    if (e.key === lockKeyByEmail(currentEmail)) {
+      renderLockForCurrentEmail();
+    }
+  });
+
+  renderLockForCurrentEmail();
+
+  // jika ada email awal dari old input, cek juga ke server
+  if (normalizeEmail(inpEmail ? inpEmail.value : '')) {
+    checkLockStatusFromServer();
+  }
 });
 </script>
 
