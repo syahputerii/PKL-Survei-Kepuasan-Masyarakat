@@ -421,7 +421,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const API_INSTANSI = "/api/super-admin/instansi";
   const RESET_PASSWORD_SUFFIX = "/reset-password";
 
-  const CSRF = "{{ csrf_token() }}";
+  function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  }
 
   let ADMINS_CACHE = [];
   let INSTANSI_CACHE = [];
@@ -773,30 +775,44 @@ function setEditModeByRole(role) {
   });
 
   document.getElementById("formTambahAdmin").addEventListener("submit", async function(e){
-    e.preventDefault();
+  e.preventDefault();
 
-    try{
-      const fd = new FormData(this);
+  const form = this;
+  const modalTambahEl = document.getElementById("modalTambahAdmin");
+  const modalTambah = bootstrap.Modal.getOrCreateInstance(modalTambahEl);
 
-      const res = await fetch(API_ADMINS, {
-        method: "POST",
-        headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" },
-        body: fd
-      });
+  try{
+    const fd = new FormData(form);
 
-      const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal menambahkan admin. (${res.status})`);
+    const res = await fetch(API_ADMINS, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "X-CSRF-TOKEN": getCsrfToken(),
+        "Accept": "application/json"
+      },
+      body: fd
+    });
 
-      this.reset();
-      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalTambahAdmin")).hide();
+    const json = await res.json().catch(()=> ({}));
+    if(!res.ok) throw new Error(json.message || `Gagal menambahkan admin. (${res.status})`);
+
+    form.reset();
+
+    modalTambahEl.addEventListener("hidden.bs.modal", async function handleHidden() {
+      modalTambahEl.removeEventListener("hidden.bs.modal", handleHidden);
 
       await loadAdmins();
       showNotif("success", "Berhasil Ditambahkan", "Admin berhasil ditambahkan.");
-    }catch(err){
-      console.error(err);
-      showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
-    }
-  });
+    });
+
+    modalTambah.hide();
+
+  }catch(err){
+    console.error(err);
+    showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+  }
+});
 
   document.getElementById("formEditAdmin").addEventListener("submit", async function(e){
   e.preventDefault();
@@ -819,7 +835,7 @@ function setEditModeByRole(role) {
 
     const res = await fetch(`${API_ADMINS}/${id}`, {
       method:"POST",
-      headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" },
+      headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" },
       body: fd
     });
 
@@ -866,7 +882,7 @@ function setEditModeByRole(role) {
     try{
       const res = await fetch(`${API_ADMINS}/${toggleTargetId}/toggle-status`, {
         method:"PATCH",
-        headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" }
+        headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" }
       });
 
       const json = await res.json().catch(()=> ({}));
@@ -889,7 +905,7 @@ function setEditModeByRole(role) {
     try{
       const res = await fetch(`${API_ADMINS}/${resetTargetId}${RESET_PASSWORD_SUFFIX}`, {
         method:"POST",
-        headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" }
+        headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" }
       });
 
       const json = await res.json().catch(()=> ({}));
@@ -941,7 +957,7 @@ function setEditModeByRole(role) {
 
       const res = await fetch(`${API_ADMINS}/${deleteTargetId}`, {
         method:"POST",
-        headers: { "X-CSRF-TOKEN": CSRF, "Accept":"application/json" },
+        headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" },
         body: fd
       });
 

@@ -284,6 +284,10 @@ const API = "/api/super-admin/instansi";
 let currentInstansi = null;
 let INSTANSI_CACHE = [];
 
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
 /* ======================================================
    NOTIF MODAL
 ====================================================== */
@@ -488,8 +492,9 @@ document.getElementById("formTambahInstansi")
     try {
         const res = await fetch(API,{
             method:"POST",
+            credentials:"same-origin",
             body:new FormData(this),
-            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+            headers:{ "X-CSRF-TOKEN": getCsrfToken() }
         });
 
         if(!res.ok) throw new Error("Gagal menyimpan instansi.");
@@ -536,8 +541,9 @@ document.getElementById("formEditInstansi")
     try {
         const res = await fetch(`${API}/${id}`,{
             method:"POST",
+            credentials:"same-origin",
             body: fd,
-            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+            headers:{ "X-CSRF-TOKEN": getCsrfToken() }
         });
 
         if(!res.ok) throw new Error("Gagal memperbarui instansi.");
@@ -572,7 +578,8 @@ document.getElementById("btnConfirmHapusInstansi").addEventListener("click", asy
     try {
         const res = await fetch(`${API}/${deleteTargetId}`,{
             method:"DELETE",
-            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+            credentials:"same-origin",
+            headers:{ "X-CSRF-TOKEN": getCsrfToken() }
         });
 
         if(!res.ok) throw new Error("Gagal menghapus instansi.");
@@ -596,7 +603,7 @@ document.getElementById("btnConfirmHapusInstansi").addEventListener("click", asy
 async function openLayanan(id){
     currentInstansi = id;
 
-    const res = await fetch(`${API}/${id}/layanan`);
+    const res = await fetch(`${API}/${id}/layanan`, { credentials:"same-origin" });
     const { data } = await res.json();
 
     layananList.innerHTML = "";
@@ -623,7 +630,8 @@ btnTambahLayanan.onclick = async ()=>{
     try {
         const res = await fetch(`${API}/${currentInstansi}/layanan`,{
             method:"POST",
-            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" },
+            credentials:"same-origin",
+            headers:{ "X-CSRF-TOKEN": getCsrfToken() },
             body:new URLSearchParams({ nama_layanan:inputLayananBaru.value })
         });
 
@@ -643,7 +651,8 @@ window.hapusLayanan = async function(id){
     try {
         const res = await fetch(`/api/super-admin/layanan/${id}`,{
             method:"DELETE",
-            headers:{ "X-CSRF-TOKEN":"{{ csrf_token() }}" }
+            credentials:"same-origin",
+            headers:{ "X-CSRF-TOKEN": getCsrfToken() }
         });
 
         if(!res.ok) throw new Error("Gagal menghapus layanan.");

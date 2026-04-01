@@ -28,7 +28,7 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $email = (string) $request->input('email', '');
+        $email = strtolower(trim((string) $request->input('email', '')));
         $key = $this->failKey($request, $email);
 
         $retryAfter = $this->getRetryAfter($request, $key);
@@ -47,10 +47,12 @@ class LoginController extends Controller
             'captcha'  => ['required', 'string'],
         ]);
 
-        $inputCaptcha   = strtoupper($request->captcha);
+        $inputCaptcha = strtoupper($request->captcha);
         $sessionCaptcha = session('captcha_code');
 
         if (!$sessionCaptcha || $inputCaptcha !== $sessionCaptcha) {
+            $request->session()->forget('captcha_code');
+
             $retryAfter = $this->hitFail($request, $key);
 
             return back()
@@ -65,7 +67,7 @@ class LoginController extends Controller
 
         $remember = $request->boolean('remember');
 
-        $user = Admin::where('email', $credentials['email'])->first();
+        $user = Admin::where('email', $email)->first();
 
         if (!$user) {
             $retryAfter = $this->hitFail($request, $key);
@@ -127,7 +129,7 @@ class LoginController extends Controller
     public function logoutSuperAdmin(Request $request)
     {
         Auth::guard('super_admin')->logout();
-
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
@@ -137,7 +139,7 @@ class LoginController extends Controller
     public function logoutAdminInstansi(Request $request)
     {
         Auth::guard('admin_instansi')->logout();
-
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
@@ -185,7 +187,7 @@ class LoginController extends Controller
     private function getRetryAfter(Request $request, ?string $failKey = null): int
     {
         if (!$failKey) {
-            $email = (string) $request->input('email', '');
+            $email = strtolower(trim((string) $request->input('email', '')));
             if (!$email) {
                 return 0;
             }
