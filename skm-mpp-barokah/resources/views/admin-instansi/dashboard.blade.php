@@ -19,9 +19,9 @@
             <div class="d-flex align-items-center gap-2">
               <span class="small fw-semibold text-white">Periode</span>
               <select id="aiPeriodeSelect" class="form-select form-select-sm dashboard-periode-select">
-                <option value="harian">Harian</option>
-                <option value="bulanan" selected>Bulanan</option>
-                <option value="triwulan">Triwulan</option>
+                <option value="harian" {{ request('periode') === 'harian' ? 'selected' : '' }}>Harian</option>
+                <option value="bulanan" {{ request('periode', 'bulanan') === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
+                <option value="triwulan" {{ request('periode') === 'triwulan' ? 'selected' : '' }}>Triwulan</option>
               </select>
             </div>
           </div>
@@ -65,7 +65,7 @@
         <div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="kpi-label">Rata-rata IKM Instansi</div>
-            <span id="activePeriodeLabel" class="badge-soft text-capitalize">Bulanan</span>
+            <span id="activePeriodeLabel" class="badge-soft">Bulanan</span>
           </div>
           <div id="avgIkm" class="kpi-number">0.00</div>
           <div class="kpi-desc">Nilai rata-rata IKM berdasarkan respon pada periode yang dipilih.</div>
@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return gradient;
     }
 
-    function renderChart(labels, values, periode) {
+    function renderChart(labels, values, periode, periodeLabelText = '') {
         if (!chartCanvas || typeof Chart === 'undefined') return;
 
         if (chartInstance) {
@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (chartSubtitle) {
-            chartSubtitle.textContent = `Periode ${periodeLabel(periode).toLowerCase()}`;
+            chartSubtitle.textContent = periodeLabelText || `Periode ${periodeLabel(periode).toLowerCase()}`;
         }
     }
 
@@ -336,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('responsesDelta').innerText = `+${d.responsesDelta ?? 0} minggu ini`;
 
             if (activePeriodeLabel) {
-                activePeriodeLabel.textContent = periodeLabel(d.periode ?? periode);
+                activePeriodeLabel.textContent = d.periodeLabel || periodeLabel(d.periode ?? periode);
             }
 
             setNotification(d.notification ?? '');
@@ -344,7 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
             renderChart(
                 d.chartLabels || [],
                 d.chartValues || [],
-                d.periode ?? periode
+                d.periode ?? periode,
+                d.periodeLabel || ''
             );
 
         } catch (e) {

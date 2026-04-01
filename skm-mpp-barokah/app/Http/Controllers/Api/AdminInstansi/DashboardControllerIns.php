@@ -58,18 +58,18 @@ class DashboardControllerIns extends Controller
         TOTAL SURVEI DIKIRIM
         =========================
         */
-       $totalSent = DB::table('penerima_survei')
-        ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
-        ->where('layanan.id_instansi', $idInstansi)
-        ->where('penerima_survei.send_status', 'sent')
-        ->count();
+        $totalSent = DB::table('penerima_survei')
+            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi)
+            ->where('penerima_survei.send_status', 'sent')
+            ->count();
 
         $sentDelta = DB::table('penerima_survei')
-        ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
-        ->where('layanan.id_instansi', $idInstansi)
-        ->where('penerima_survei.send_status', 'sent')
-        ->where('penerima_survei.tanggal_kirim', '>=', now()->subWeek())
-        ->count();
+            ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
+            ->where('layanan.id_instansi', $idInstansi)
+            ->where('penerima_survei.send_status', 'sent')
+            ->where('penerima_survei.tanggal_kirim', '>=', now()->subWeek())
+            ->count();
 
         /*
         =========================
@@ -113,6 +113,13 @@ class DashboardControllerIns extends Controller
 
         /*
         =========================
+        LABEL PERIODE AKTIF
+        =========================
+        */
+        $periodeLabel = $this->buildPeriodeLabel($periode, $start, $end);
+
+        /*
+        =========================
         CHART
         =========================
         */
@@ -128,11 +135,13 @@ class DashboardControllerIns extends Controller
                     ->whereRaw('HOUR(survei.created_at) = ?', [$i]);
 
                 $labels[] = sprintf('%02d:00', $i);
-                $values[] = IkmService::hitungIKM(clone $hourBase);
+                $values[] = round(IkmService::hitungIKM(clone $hourBase), 2);
             }
         } elseif ($periode === 'triwulan') {
-            for ($i = 2; $i >= 0; $i--) {
-                $date = Carbon::now()->subMonths($i);
+            $quarterStart = Carbon::now()->startOfQuarter()->copy();
+
+            for ($i = 0; $i < 3; $i++) {
+                $date = $quarterStart->copy()->addMonths($i);
 
                 $monthlyBase = DB::table('survei')
                     ->where('survei.id_instansi', $idInstansi)
@@ -140,7 +149,7 @@ class DashboardControllerIns extends Controller
                     ->whereMonth('survei.created_at', $date->month)
                     ->whereYear('survei.created_at', $date->year);
 
-                $labels[] = $date->format('M');
+                $labels[] = $date->locale('id')->translatedFormat('M');
                 $values[] = round(IkmService::hitungIKM(clone $monthlyBase), 2);
             }
         } else {
@@ -161,6 +170,7 @@ class DashboardControllerIns extends Controller
 
         return response()->json([
             'periode'         => $periode,
+            'periodeLabel'    => $periodeLabel,
             'totalSent'       => $totalSent,
             'sentDelta'       => $sentDelta,
             'totalResponses'  => $totalResponses,
@@ -170,5 +180,25 @@ class DashboardControllerIns extends Controller
             'chartLabels'     => $labels,
             'chartValues'     => $values,
         ]);
+    }
+
+    private function buildPeriodeLabel(string $periode, Carbon $start, Carbon $end): string
+    {
+        switch ($periode) {
+            case 'harian':
+                return 'Harian (' . $start->locale('id')->translatedFormat('d F Y') . ')';
+
+            case 'triwulan':
+                $quarter = (int) ceil($start->month / 3);
+
+                return 'TW ' . $quarter . ': ' .
+                    $start->locale('id')->translatedFormat('F') .
+                    '–' .
+                    $end->locale('id')->translatedFormat('F');
+
+            case 'bulanan':
+            default:
+                return 'Bulanan (' . $start->locale('id')->translatedFormat('F Y') . ')';
+        }
     }
 }
