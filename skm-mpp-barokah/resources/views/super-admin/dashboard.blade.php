@@ -65,7 +65,7 @@
                             </div>
                         </div>
 
-                        <div class="d-flex gap-2 flex-wrap mt-3">
+                        <div class="d-flex gap-2 flex-wrap mt-3 sa-score-btn-row">
                             <a href="#" class="btn sa-btn-brand">Lihat Laporan Lengkap</a>
                             <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
                         </div>

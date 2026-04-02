@@ -10135,3 +10135,19 @@ main .container {
         0 0 0 4px rgba(47, 109, 184, 0.22),
         0 10px 22px rgba(29, 79, 149, 0.28);
 }
+.sa-dashboard-v2 .col-lg-5 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.sa-dashboard-v2 .sa-score-btn-row {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.sa-dashboard-v2 .sa-score-wrap {
+    align-self: flex-start;
+    margin-left: 105px;
+    margin-top: -25px;
+}
