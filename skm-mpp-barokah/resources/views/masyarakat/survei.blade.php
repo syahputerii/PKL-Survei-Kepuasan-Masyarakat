@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
 
         return await saveDraft({
-            last_step: 3,
+            last_step: 4,
             id_instansi: instansiId ? Number(instansiId) : null,
             id_layanan: layananSelect.value ? Number(layananSelect.value) : null,
             jawaban_json: jawaban

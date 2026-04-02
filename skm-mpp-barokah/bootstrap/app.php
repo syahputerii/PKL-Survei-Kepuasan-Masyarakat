@@ -18,8 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
 
         $middleware->alias([
-            'dummy' => \App\Http\Middleware\DummyAuth::class,
-            'role'  => \App\Http\Middleware\RoleMiddleware::class,
+            'dummy'            => \App\Http\Middleware\DummyAuth::class,
+            'role'             => \App\Http\Middleware\RoleMiddleware::class,
+            'masyarakat.step'  => \App\Http\Middleware\EnsureMasyarakatStep::class,
         ]);
 
         // ✅ Standar: session -> auth -> role -> bindings
@@ -46,7 +47,6 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // ✅ Tangani 429 Too Many Requests (throttle login)
-        // Catatan: session retry_after ini opsional kalau kamu sudah pakai localStorage di blade.
         $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
             $retryAfter = (int) ($e->getHeaders()['Retry-After'] ?? 0);
 

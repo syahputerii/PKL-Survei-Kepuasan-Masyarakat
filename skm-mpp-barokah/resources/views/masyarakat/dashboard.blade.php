@@ -31,11 +31,14 @@
                     </p>
 
                     <div class="lpv2-hero__actions">
-                        <a href="{{ route('masyarakat.data-responden') }}"
-                           class="btn lpv2-btn-primary"
-                           id="btnMulaiSurvei">
-                            Mulai Isi Survei
-                        </a>
+                        <form action="{{ route('masyarakat.mulai-survei') }}" method="POST" class="d-inline">
+                            @csrf
+                            <button type="submit"
+                                    class="btn lpv2-btn-primary"
+                                    id="btnMulaiSurvei">
+                                Mulai Isi Survei
+                            </button>
+                        </form>
 
                         <a href="#ikm-section" class="btn lpv2-btn-outline">
                             Lihat Nilai IKM
@@ -104,11 +107,14 @@
                         </div>
 
                         <div class="mt-4">
-                            <a href="{{ route('masyarakat.data-responden') }}"
-                               class="btn lpv2-btn-primary"
-                               id="btnMulaiSurveiBottom">
-                                Isi Survei Sekarang
-                            </a>
+                            <form action="{{ route('masyarakat.mulai-survei') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit"
+                                        class="btn lpv2-btn-primary"
+                                        id="btnMulaiSurveiBottom">
+                                    Isi Survei Sekarang
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -165,22 +171,7 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
-
-    const btn = document.getElementById('btnMulaiSurvei');
-    const btnBottom = document.getElementById('btnMulaiSurveiBottom');
     const ikmCircle = document.getElementById('ikmCircle');
-
-    if (btn) {
-        btn.addEventListener('click', function () {
-            sessionStorage.setItem('startedSurvey', '1');
-        });
-    }
-
-    if (btnBottom) {
-        btnBottom.addEventListener('click', function () {
-            sessionStorage.setItem('startedSurvey', '1');
-        });
-    }
 
     function formatDateOnly(value) {
         if (!value) return '-';
@@ -220,10 +211,15 @@ document.addEventListener('DOMContentLoaded', async function () {
         const meta = data.meta || {};
         const ikmScore = Number(data.ikm ?? 0);
 
-        document.getElementById('ikmValue').innerText = ikmScore.toFixed(2);
-        document.getElementById('totalResponden').innerText = data.total_responden ?? '-';
-        document.getElementById('publicPeriodeLabel').innerText = meta.periode_aktif ?? '-';
-        document.getElementById('publicPublishedAt').innerText = formatDateOnly(meta.published_at);
+        const ikmValueEl = document.getElementById('ikmValue');
+        const totalRespondenEl = document.getElementById('totalResponden');
+        const publicPeriodeLabelEl = document.getElementById('publicPeriodeLabel');
+        const publicPublishedAtEl = document.getElementById('publicPublishedAt');
+
+        if (ikmValueEl) ikmValueEl.innerText = ikmScore.toFixed(2);
+        if (totalRespondenEl) totalRespondenEl.innerText = data.total_responden ?? '-';
+        if (publicPeriodeLabelEl) publicPeriodeLabelEl.innerText = meta.periode_aktif ?? '-';
+        if (publicPublishedAtEl) publicPublishedAtEl.innerText = formatDateOnly(meta.published_at);
 
         if (ikmCircle) {
             ikmCircle.classList.remove('ikm-excellent', 'ikm-good', 'ikm-fair', 'ikm-poor');

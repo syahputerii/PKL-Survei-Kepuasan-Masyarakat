@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
                 try {
                     const result = await saveDraft({
-                        last_step: 2,
+                        last_step: 3,
                         id_instansi: idInstansi
                     });
 

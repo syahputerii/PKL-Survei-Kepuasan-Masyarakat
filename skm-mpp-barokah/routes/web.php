@@ -64,7 +64,6 @@ Route::post('/logout/super-admin', [LoginController::class, 'logoutSuperAdmin'])
 
 Route::post('/logout/admin-instansi', [LoginController::class, 'logoutAdminInstansi'])
     ->name('logout.admin_instansi');
-    
 
 Route::get('/forgot-password', [AdminForgotPasswordController::class, 'show'])
     ->name('password.request');
@@ -190,10 +189,30 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
 Route::name('masyarakat.')->group(function () {
     Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/data-responden', [DataRespondenController::class, 'index'])->name('data-responden');
-    Route::get('/pilih-instansi', [PilihInstansiController::class, 'index'])->name('pilih-instansi');
-    Route::get('/survei', [SurveiController::class, 'index'])->name('survei');
-    Route::get('/kritik-saran', [KritikSaranController::class, 'index'])->name('kritik-saran');
+    Route::post('/mulai-survei', function () {
+        session([
+            'masyarakat_flow_started' => true,
+            'masyarakat_current_step' => 1,
+        ]);
+
+        return redirect()->route('masyarakat.data-responden');
+    })->name('mulai-survei');
+
+    Route::get('/data-responden', [DataRespondenController::class, 'index'])
+        ->middleware('masyarakat.step:data-responden')
+        ->name('data-responden');
+
+    Route::get('/pilih-instansi', [PilihInstansiController::class, 'index'])
+        ->middleware('masyarakat.step:pilih-instansi')
+        ->name('pilih-instansi');
+
+    Route::get('/survei', [SurveiController::class, 'index'])
+        ->middleware('masyarakat.step:survei')
+        ->name('survei');
+
+    Route::get('/kritik-saran', [KritikSaranController::class, 'index'])
+        ->middleware('masyarakat.step:kritik-saran')
+        ->name('kritik-saran');
 });
 
 /*
@@ -344,6 +363,7 @@ Route::prefix('api/admin-instansi')
             Route::get('/laporan/export', [ApiLaporanIns::class, 'export']);
         });
     });
+
 /*
 |--------------------------------------------------------------------------
 | Debug

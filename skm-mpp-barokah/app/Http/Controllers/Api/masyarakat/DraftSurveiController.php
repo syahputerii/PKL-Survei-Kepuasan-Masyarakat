@@ -27,6 +27,13 @@ class DraftSurveiController extends Controller
             ], 404);
         }
 
+        $currentStep = max(1, (int) ($draft->last_step ?? 1));
+
+        session([
+            'masyarakat_flow_started' => true,
+            'masyarakat_current_step' => $currentStep,
+        ]);
+
         return response()->json([
             'success' => true,
             'data' => $draft
@@ -62,9 +69,12 @@ class DraftSurveiController extends Controller
             'draft_token' => $request->draft_token
         ]);
 
-        $draft->last_step = $request->filled('last_step')
-            ? $request->last_step
-            : ($draft->last_step ?? 1);
+        $currentStoredStep = max(1, (int) ($draft->last_step ?? 1));
+        $newStep = $request->filled('last_step')
+            ? max(1, (int) $request->last_step)
+            : $currentStoredStep;
+
+        $draft->last_step = max($currentStoredStep, $newStep);
 
         $draft->nama_lengkap = $request->has('nama_lengkap')
             ? $request->nama_lengkap
@@ -117,6 +127,11 @@ class DraftSurveiController extends Controller
         $draft->expired_at = now()->addDays(7);
         $draft->save();
 
+        session([
+            'masyarakat_flow_started' => true,
+            'masyarakat_current_step' => (int) $draft->last_step,
+        ]);
+
         return response()->json([
             'success' => true,
             'message' => 'Draft berhasil disimpan',
@@ -146,6 +161,15 @@ class DraftSurveiController extends Controller
                     'code' => 'DRAFT_NOT_FOUND',
                     'message' => 'Draft tidak ditemukan atau sudah kedaluwarsa'
                 ], 404);
+            }
+
+            if ((int) $draft->last_step < 4) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tahapan survei belum selesai.'
+                ], 422);
             }
 
             if (
@@ -208,6 +232,11 @@ class DraftSurveiController extends Controller
 
             DB::commit();
 
+            session()->forget([
+                'masyarakat_flow_started',
+                'masyarakat_current_step',
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Survei berhasil dikirim',
@@ -244,6 +273,11 @@ class DraftSurveiController extends Controller
                 'message' => 'Draft tidak ditemukan'
             ], 404);
         }
+
+        session()->forget([
+            'masyarakat_flow_started',
+            'masyarakat_current_step',
+        ]);
 
         return response()->json([
             'success' => true,

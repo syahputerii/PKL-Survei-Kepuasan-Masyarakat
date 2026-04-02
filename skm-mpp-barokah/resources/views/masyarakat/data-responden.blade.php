@@ -297,14 +297,14 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         try {
             const result = await saveDraft({
-                last_step: 1,
-                nama_lengkap: data.nama_lengkap,
-                usia: Number(data.usia),
-                jenis_kelamin: data.jenis_kelamin,
-                pendidikan_terakhir: data.pendidikan_terakhir,
-                pekerjaan: data.pekerjaan,
-                alamat: data.alamat
-            });
+            last_step: 2,
+            nama_lengkap: data.nama_lengkap,
+            usia: Number(data.usia),
+            jenis_kelamin: data.jenis_kelamin,
+            pendidikan_terakhir: data.pendidikan_terakhir,
+            pekerjaan: data.pekerjaan,
+            alamat: data.alamat
+        });
 
              if (!result) {
                 return;
