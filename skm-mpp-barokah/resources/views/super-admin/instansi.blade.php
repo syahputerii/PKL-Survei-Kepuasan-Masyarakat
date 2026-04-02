@@ -255,6 +255,37 @@
     </div>
 </div>
 
+{{-- MODAL: Hapus Layanan --}}
+<div class="modal fade" id="modalHapusLayanan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <div class="sa-modal-kicker text-danger">Konfirmasi</div>
+                    <h5 class="modal-title fw-bold mb-0">Hapus Layanan</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body pt-2">
+                <div class="alert alert-warning border-0 rounded-4 mb-0">
+                    <span id="hapusLayananMessage">
+                        Anda yakin ingin menghapus layanan ini? Tindakan ini tidak dapat dibatalkan.
+                    </span>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn sa-btn-danger-color" id="btnConfirmHapusLayanan">
+                    <i class="bi bi-trash3 me-1"></i>
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- MODAL: Notifikasi --}}
 <div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -283,9 +314,19 @@ document.addEventListener("DOMContentLoaded", () => {
 const API = "/api/super-admin/instansi";
 let currentInstansi = null;
 let INSTANSI_CACHE = [];
+let deleteLayananId = null;
 
 function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+function escapeHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
 
 /* ======================================================
@@ -598,6 +639,48 @@ document.getElementById("btnConfirmHapusInstansi").addEventListener("click", asy
 });
 
 /* ======================================================
+   HAPUS LAYANAN - KONFIRMASI
+====================================================== */
+function openHapusLayananModal(id, namaLayanan = ''){
+    deleteLayananId = id;
+
+    const msg = document.getElementById("hapusLayananMessage");
+    msg.textContent = namaLayanan
+        ? `Anda yakin ingin menghapus layanan "${namaLayanan}"? Tindakan ini tidak dapat dibatalkan.`
+        : "Anda yakin ingin menghapus layanan ini? Tindakan ini tidak dapat dibatalkan.";
+
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("modalHapusLayanan")
+    ).show();
+}
+
+document.getElementById("btnConfirmHapusLayanan").addEventListener("click", async () => {
+    if(!deleteLayananId) return;
+
+    try {
+        const res = await fetch(`/api/super-admin/layanan/${deleteLayananId}`,{
+            method:"DELETE",
+            credentials:"same-origin",
+            headers:{ "X-CSRF-TOKEN": getCsrfToken() }
+        });
+
+        if(!res.ok) throw new Error("Gagal menghapus layanan.");
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalHapusLayanan")
+        ).hide();
+
+        openLayanan(currentInstansi);
+        loadInstansi();
+        showNotif("success", "Berhasil", "Layanan berhasil dihapus.");
+        deleteLayananId = null;
+    } catch (err) {
+        console.error(err);
+        showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    }
+});
+
+/* ======================================================
    KELOLA LAYANAN
 ====================================================== */
 async function openLayanan(id){
@@ -611,9 +694,9 @@ async function openLayanan(id){
     data.forEach(l=>{
         layananList.innerHTML += `
         <div class="d-flex gap-2 align-items-center p-2 rounded-3 border bg-white">
-            <input class="form-control sa-input-modern" value="${l.nama_layanan}" disabled>
+            <input class="form-control sa-input-modern" value="${escapeHtml(l.nama_layanan)}" disabled>
             <button class="btn btn-light btn-sm sa-action-btn text-danger"
-                onclick="hapusLayanan(${l.id_layanan})">
+                onclick="openHapusLayananModal(${l.id_layanan}, '${String(l.nama_layanan ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">
                 <i class="bi bi-trash3"></i>
             </button>
         </div>`;
@@ -647,22 +730,10 @@ btnTambahLayanan.onclick = async ()=>{
     }
 };
 
+window.openHapusLayananModal = openHapusLayananModal;
+
 window.hapusLayanan = async function(id){
-    try {
-        const res = await fetch(`/api/super-admin/layanan/${id}`,{
-            method:"DELETE",
-            credentials:"same-origin",
-            headers:{ "X-CSRF-TOKEN": getCsrfToken() }
-        });
-
-        if(!res.ok) throw new Error("Gagal menghapus layanan.");
-
-        openLayanan(currentInstansi);
-        showNotif("success", "Berhasil", "Layanan berhasil dihapus.");
-    } catch (err) {
-        console.error(err);
-        showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
-    }
+    openHapusLayananModal(id);
 };
 
 loadInstansi();
