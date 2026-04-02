@@ -54,24 +54,25 @@
                 </div>
 
                 <div class="row align-items-center mt-4 g-4">
-                    <div class="col-lg-5">
-                        {{-- SCORE RING --}}
-                        <div class="sa-score-wrap">
-                            <div class="sa-score-ring" style="--p: {{ $p }};"></div>
+                   <div class="col-lg-5 sa-score-col">
+                        <div class="sa-score-group">
+                            <div class="sa-score-wrap">
+                                <div class="sa-score-ring" style="--p: {{ $p }};"></div>
 
-                            <div class="sa-score-center">
-                                <div class="score"><span id="saSkorIKM">—</span></div>
-                                <div class="label">Skor IKM</div>
+                                <div class="sa-score-center">
+                                    <div class="score"><span id="saSkorIKM">—</span></div>
+                                    <div class="label">Skor IKM</div>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="d-flex gap-2 flex-wrap mt-3 sa-score-btn-row">
-                            <a href="#" class="btn sa-btn-brand">Lihat Laporan Lengkap</a>
-                            <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
-                        </div>
+                            <div class="d-flex gap-2 flex-wrap mt-3 sa-score-btn-row">
+                                <a href="#" class="btn sa-btn-brand">Lihat Laporan Lengkap</a>
+                                <a href="#detail-instansi" class="btn btn-outline-light rounded-pill px-4">Detail Instansi</a>
+                            </div>
 
-                        <div class="small mt-3 text-white-50">
-                            Update terakhir: <span id="saUpdatedAt" class="text-white fw-semibold">—</span>
+                            <div class="small mt-3 text-white-50 sa-score-updated">
+                                Update terakhir: <span id="saUpdatedAt" class="text-white fw-semibold">—</span>
+                            </div>
                         </div>
                     </div>
 

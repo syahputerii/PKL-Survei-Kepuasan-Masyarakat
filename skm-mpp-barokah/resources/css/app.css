@@ -10121,33 +10121,89 @@ main .container {
     transform: translateY(-1px);
 }
 
-/* Saat ditekan */
 .lpv2-btn-primary:active {
     background: linear-gradient(135deg, #12345f 0%, #1d4f95 100%);
     transform: translateY(0);
     box-shadow: 0 6px 14px rgba(18, 52, 95, 0.24);
 }
 
-/* Fokus keyboard agar jelas */
 .lpv2-btn-primary:focus-visible {
     outline: none;
     box-shadow:
         0 0 0 4px rgba(47, 109, 184, 0.22),
         0 10px 22px rgba(29, 79, 149, 0.28);
 }
-.sa-dashboard-v2 .col-lg-5 {
+/* desktop */
+.sa-dashboard-v2 .sa-score-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.sa-dashboard-v2 .sa-score-group {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    width: fit-content;
 }
 
 .sa-dashboard-v2 .sa-score-btn-row {
-    width: fit-content;
-    max-width: 100%;
+    display: inline-flex !important;
+    width: fit-content !important;
+    justify-content: center;
 }
 
 .sa-dashboard-v2 .sa-score-wrap {
-    align-self: flex-start;
-    margin-left: 105px;
-    margin-top: -25px;
+    margin-left: 70px;
+    margin-top: -8px;
+}
+
+.sa-dashboard-v2 .sa-score-updated {
+    width: 100%;
+}
+
+/* responsive */
+@media (max-width: 991.98px) {
+    .sa-dashboard-v2 .sa-score-col {
+        display: block;
+        text-align: center;
+    }
+
+    .sa-dashboard-v2 .sa-score-group {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .sa-dashboard-v2 .sa-score-wrap {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        margin-top: 0 !important;
+        transform: translateX(15px);
+    }
+
+    .sa-dashboard-v2 .sa-score-btn-row {
+        width: auto !important;
+        justify-content: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .sa-dashboard-v2 .sa-score-updated,
+    .sa-dashboard-v2 .small.mt-3.text-white-50 {
+        text-align: center !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sa-dashboard-v2 .sa-score-btn-row {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+@media (min-width: 1400px) {
+    .sa-dashboard-v2 .sa-score-wrap {
+        margin-left: 108px;
+        margin-top: -25px;
+    }
 }
