@@ -312,67 +312,6 @@
   </div>
 </div>
 
-{{-- MODAL RESET PASSWORD --}}
-<div class="modal fade" id="modalResetPassword" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
-      <div class="modal-header border-0 pb-0">
-        <div>
-            <div class="sa-modal-kicker text-warning">Keamanan</div>
-            <h5 class="modal-title fw-bold mb-0">Reset Password</h5>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body pt-2">
-        <div class="alert alert-warning border-0 rounded-4 mb-0">
-          Buat password sementara untuk <span class="fw-semibold" id="reset_name">Admin</span>?
-        </div>
-        <div class="small text-muted mt-2">
-          Password sementara akan ditampilkan sekali setelah proses berhasil.
-        </div>
-      </div>
-      <div class="modal-footer border-0">
-        <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn sa-btn-warning-color" id="btnConfirmResetPassword">Ya, Reset Password</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-{{-- MODAL PASSWORD SEMENTARA --}}
-<div class="modal fade" id="modalPasswordSementara" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
-      <div class="modal-header border-0 pb-0">
-        <div>
-            <div class="sa-modal-kicker text-success">Berhasil</div>
-            <h5 class="modal-title fw-bold mb-0">Password Sementara</h5>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body pt-2">
-        <p class="mb-2">
-          Password sementara berhasil dibuat untuk <span class="fw-semibold" id="password_temp_name">Admin</span>.
-        </p>
-        <div class="small text-muted mb-3">
-          Salin atau catat password ini sekarang. Password hanya ditampilkan sekali.
-        </div>
-
-        <div class="temp-password-box mb-3" id="temporaryPasswordValue">-</div>
-
-        <div class="d-grid">
-          <button type="button" class="btn sa-btn-primary-outline-color" id="btnCopyTemporaryPassword">
-            <i class="bi bi-clipboard me-1"></i> Salin Password
-          </button>
-        </div>
-      </div>
-      <div class="modal-footer border-0">
-        <button type="button" class="btn sa-btn-primary-color" data-bs-dismiss="modal">OK</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 {{-- MODAL HAPUS ADMIN --}}
 <div class="modal fade" id="modalHapusAdmin" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
@@ -419,7 +358,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const API_ADMINS   = "/api/super-admin/pengguna";
   const API_INSTANSI = "/api/super-admin/instansi";
-  const RESET_PASSWORD_SUFFIX = "/reset-password";
 
   function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -428,20 +366,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let ADMINS_CACHE = [];
   let INSTANSI_CACHE = [];
   let toggleTargetId = null;
-  let resetTargetId = null;
   let deleteTargetId = null;
-  let resetTargetName = null;
 
   const modalNotifEl = document.getElementById("modalNotif");
   const notifTitle = document.getElementById("notifTitle");
   const notifMessage = document.getElementById("notifMessage");
   const notifIcon = document.getElementById("notifIcon");
   const notifIconInner = document.getElementById("notifIconInner");
-
-  const temporaryPasswordValue = document.getElementById("temporaryPasswordValue");
-  const passwordTempName = document.getElementById("password_temp_name");
-  const btnCopyTemporaryPassword = document.getElementById("btnCopyTemporaryPassword");
-  const modalPasswordSementaraEl = document.getElementById("modalPasswordSementara");
 
   function showNotif(type, title, message) {
     notifTitle.textContent = title || (type === 'success' ? 'Berhasil' : 'Gagal');
@@ -496,57 +427,57 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-function setEditModeByRole(role) {
-  const isSuperAdmin = (role || "").toLowerCase() === "super_admin";
+  function setEditModeByRole(role) {
+    const isSuperAdmin = (role || "").toLowerCase() === "super_admin";
 
-  const namaEl = document.getElementById("edit_nama_lengkap");
-  const usernameEl = document.getElementById("edit_username");
-  const emailEl = document.getElementById("edit_email");
-  const passwordEl = document.getElementById("edit_kata_sandi");
-  const instansiEl = document.getElementById("edit_id_instansi");
-  const roleEl = document.getElementById("edit_role");
-  const statusEl = document.getElementById("edit_status");
+    const namaEl = document.getElementById("edit_nama_lengkap");
+    const usernameEl = document.getElementById("edit_username");
+    const emailEl = document.getElementById("edit_email");
+    const passwordEl = document.getElementById("edit_kata_sandi");
+    const instansiEl = document.getElementById("edit_id_instansi");
+    const roleEl = document.getElementById("edit_role");
+    const statusEl = document.getElementById("edit_status");
 
-  if (isSuperAdmin) {
-    namaEl.disabled = true;
-    usernameEl.disabled = true;
-    emailEl.disabled = true;
+    if (isSuperAdmin) {
+      namaEl.disabled = true;
+      usernameEl.disabled = true;
+      emailEl.disabled = true;
 
-    instansiEl.disabled = true;
-    statusEl.disabled = true;
-    roleEl.disabled = true;
+      instansiEl.disabled = true;
+      statusEl.disabled = true;
+      roleEl.disabled = true;
 
-    passwordEl.disabled = false;
-    passwordEl.readOnly = false;
+      passwordEl.disabled = false;
+      passwordEl.readOnly = false;
 
-    namaEl.classList.add("bg-light");
-    usernameEl.classList.add("bg-light");
-    emailEl.classList.add("bg-light");
-    instansiEl.classList.add("bg-light");
-    statusEl.classList.add("bg-light");
-    roleEl.classList.add("bg-light");
-  } else {
-    namaEl.disabled = false;
-    usernameEl.disabled = false;
-    emailEl.disabled = false;
+      namaEl.classList.add("bg-light");
+      usernameEl.classList.add("bg-light");
+      emailEl.classList.add("bg-light");
+      instansiEl.classList.add("bg-light");
+      statusEl.classList.add("bg-light");
+      roleEl.classList.add("bg-light");
+    } else {
+      namaEl.disabled = false;
+      usernameEl.disabled = false;
+      emailEl.disabled = false;
 
-    instansiEl.disabled = false;
-    statusEl.disabled = false;
-    roleEl.disabled = true;
+      instansiEl.disabled = false;
+      statusEl.disabled = false;
+      roleEl.disabled = true;
 
-    passwordEl.disabled = false;
-    passwordEl.readOnly = false;
+      passwordEl.disabled = false;
+      passwordEl.readOnly = false;
 
-    roleEl.value = "admin_instansi";
+      roleEl.value = "admin_instansi";
 
-    namaEl.classList.remove("bg-light");
-    usernameEl.classList.remove("bg-light");
-    emailEl.classList.remove("bg-light");
-    instansiEl.classList.remove("bg-light");
-    statusEl.classList.remove("bg-light");
-    roleEl.classList.add("bg-light");
+      namaEl.classList.remove("bg-light");
+      usernameEl.classList.remove("bg-light");
+      emailEl.classList.remove("bg-light");
+      instansiEl.classList.remove("bg-light");
+      statusEl.classList.remove("bg-light");
+      roleEl.classList.add("bg-light");
+    }
   }
-}
 
   async function loadAdmins(){
     const res = await fetch(API_ADMINS, { credentials:"same-origin", headers: { "Accept":"application/json" } });
@@ -559,18 +490,18 @@ function setEditModeByRole(role) {
     const tbody = document.getElementById("penggunaTableBody");
 
     if (!Array.isArray(data) || data.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="5" class="text-center py-4 text-muted">
-                    Tidak ada data pengguna.
-                </td>
-            </tr>
-        `;
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">
+            Tidak ada data pengguna.
+          </td>
+        </tr>
+      `;
 
-        document.getElementById("totalAdmin").innerText = 0;
-        document.getElementById("aktifAdmin").innerText = 0;
-        document.getElementById("nonaktifAdmin").innerText = 0;
-        return;
+      document.getElementById("totalAdmin").innerText = 0;
+      document.getElementById("aktifAdmin").innerText = 0;
+      document.getElementById("nonaktifAdmin").innerText = 0;
+      return;
     }
 
     tbody.innerHTML = "";
@@ -733,15 +664,6 @@ function setEditModeByRole(role) {
       };
     });
 
-    document.querySelectorAll(".btn-reset").forEach(btn => {
-      btn.onclick = () => {
-        resetTargetId = btn.dataset.id;
-        resetTargetName = btn.dataset.name || "Admin";
-        document.getElementById("reset_name").textContent = resetTargetName;
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetPassword")).show();
-      };
-    });
-
     document.querySelectorAll(".btn-hapus").forEach(btn => {
       btn.onclick = () => {
         deleteTargetId = btn.dataset.id;
@@ -766,6 +688,7 @@ function setEditModeByRole(role) {
       btn.querySelector("i").className = inp.type === "password" ? "bi bi-eye" : "bi bi-eye-slash";
     });
   }
+
   bindTogglePassword("btnToggleTambahPass", "tambah_password");
   bindTogglePassword("btnToggleEditPass", "edit_kata_sandi");
 
@@ -775,106 +698,106 @@ function setEditModeByRole(role) {
   });
 
   document.getElementById("formTambahAdmin").addEventListener("submit", async function(e){
-  e.preventDefault();
+    e.preventDefault();
 
-  const form = this;
-  const modalTambahEl = document.getElementById("modalTambahAdmin");
-  const modalTambah = bootstrap.Modal.getOrCreateInstance(modalTambahEl);
+    const form = this;
+    const modalTambahEl = document.getElementById("modalTambahAdmin");
+    const modalTambah = bootstrap.Modal.getOrCreateInstance(modalTambahEl);
 
-  try{
-    const fd = new FormData(form);
+    try{
+      const fd = new FormData(form);
 
-    const res = await fetch(API_ADMINS, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "X-CSRF-TOKEN": getCsrfToken(),
-        "Accept": "application/json"
-      },
-      body: fd
-    });
-
-    const json = await res.json().catch(()=> ({}));
-    if(!res.ok) throw new Error(json.message || `Gagal menambahkan admin. (${res.status})`);
-
-    form.reset();
-
-    modalTambahEl.addEventListener("hidden.bs.modal", async function handleHidden() {
-      modalTambahEl.removeEventListener("hidden.bs.modal", handleHidden);
-
-      await loadAdmins();
-      showNotif("success", "Berhasil Ditambahkan", "Admin berhasil ditambahkan.");
-    });
-
-    modalTambah.hide();
-
-  }catch(err){
-    console.error(err);
-    showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
-  }
-});
-
-  document.getElementById("formEditAdmin").addEventListener("submit", async function(e){
-  e.preventDefault();
-
-  const id = document.getElementById("edit_id_pengguna").value;
-  const role = (document.getElementById("edit_role").value || "").toLowerCase();
-  const isSuperAdmin = role === "super_admin";
-
-  try{
-    const fd = new FormData();
-
-    fd.append("nama_lengkap", document.getElementById("edit_nama_lengkap").value || "");
-    fd.append("username", document.getElementById("edit_username").value || "");
-    fd.append("email", document.getElementById("edit_email").value || "");
-    fd.append("kata_sandi", document.getElementById("edit_kata_sandi").value || "");
-    fd.append("role", document.getElementById("edit_role").value || "");
-    fd.append("status", document.getElementById("edit_status").value || "");
-    fd.append("id_instansi", document.getElementById("edit_id_instansi").value || "");
-    fd.append("_method", "PUT");
-
-    const res = await fetch(`${API_ADMINS}/${id}`, {
-      method:"POST",
-      headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" },
-      body: fd
-    });
-
-    const json = await res.json().catch(()=> ({}));
-    if(!res.ok) throw new Error(json.message || `Gagal menyimpan perubahan. (${res.status})`);
-
-    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).hide();
-
-    const forceRelogin = json?.data?.force_relogin === true;
-    const redirectTo = json?.data?.redirect_to || "{{ route('login') }}";
-
-    if (forceRelogin) {
-      showNotif(
-        "success",
-        "Password Berhasil Diubah",
-        "Password Super Admin berhasil diperbarui. Silakan login kembali."
-      );
-
-      modalNotifEl.addEventListener("hidden.bs.modal", function handleRelogin() {
-        modalNotifEl.removeEventListener("hidden.bs.modal", handleRelogin);
-        window.location.href = redirectTo;
+      const res = await fetch(API_ADMINS, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "X-CSRF-TOKEN": getCsrfToken(),
+          "Accept": "application/json"
+        },
+        body: fd
       });
 
-      return;
-    }
+      const json = await res.json().catch(()=> ({}));
+      if(!res.ok) throw new Error(json.message || `Gagal menambahkan admin. (${res.status})`);
 
-    await loadAdmins();
-    showNotif(
-      "success",
-      "Berhasil Diperbarui",
-      isSuperAdmin
-        ? "Password Super Admin berhasil diperbarui."
-        : "Data admin berhasil diperbarui."
-    );
-  }catch(err){
-    console.error(err);
-    showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
-  }
-});
+      form.reset();
+
+      modalTambahEl.addEventListener("hidden.bs.modal", async function handleHidden() {
+        modalTambahEl.removeEventListener("hidden.bs.modal", handleHidden);
+
+        await loadAdmins();
+        showNotif("success", "Berhasil Ditambahkan", "Admin berhasil ditambahkan.");
+      });
+
+      modalTambah.hide();
+
+    }catch(err){
+      console.error(err);
+      showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    }
+  });
+
+  document.getElementById("formEditAdmin").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const id = document.getElementById("edit_id_pengguna").value;
+    const role = (document.getElementById("edit_role").value || "").toLowerCase();
+    const isSuperAdmin = role === "super_admin";
+
+    try{
+      const fd = new FormData();
+
+      fd.append("nama_lengkap", document.getElementById("edit_nama_lengkap").value || "");
+      fd.append("username", document.getElementById("edit_username").value || "");
+      fd.append("email", document.getElementById("edit_email").value || "");
+      fd.append("kata_sandi", document.getElementById("edit_kata_sandi").value || "");
+      fd.append("role", document.getElementById("edit_role").value || "");
+      fd.append("status", document.getElementById("edit_status").value || "");
+      fd.append("id_instansi", document.getElementById("edit_id_instansi").value || "");
+      fd.append("_method", "PUT");
+
+      const res = await fetch(`${API_ADMINS}/${id}`, {
+        method:"POST",
+        headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" },
+        body: fd
+      });
+
+      const json = await res.json().catch(()=> ({}));
+      if(!res.ok) throw new Error(json.message || `Gagal menyimpan perubahan. (${res.status})`);
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).hide();
+
+      const forceRelogin = json?.data?.force_relogin === true;
+      const redirectTo = json?.data?.redirect_to || "{{ route('login') }}";
+
+      if (forceRelogin) {
+        showNotif(
+          "success",
+          "Password Berhasil Diubah",
+          "Password Super Admin berhasil diperbarui. Silakan login kembali."
+        );
+
+        modalNotifEl.addEventListener("hidden.bs.modal", function handleRelogin() {
+          modalNotifEl.removeEventListener("hidden.bs.modal", handleRelogin);
+          window.location.href = redirectTo;
+        });
+
+        return;
+      }
+
+      await loadAdmins();
+      showNotif(
+        "success",
+        "Berhasil Diperbarui",
+        isSuperAdmin
+          ? "Password Super Admin berhasil diperbarui."
+          : "Data admin berhasil diperbarui."
+      );
+    }catch(err){
+      console.error(err);
+      showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    }
+  });
 
   document.getElementById("btnConfirmToggleStatus").addEventListener("click", async ()=>{
     if(!toggleTargetId) return;
@@ -897,55 +820,6 @@ function setEditModeByRole(role) {
       console.error(err);
       showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
     }
-  });
-
-  document.getElementById("btnConfirmResetPassword").addEventListener("click", async ()=>{
-    if(!resetTargetId) return;
-
-    try{
-      const res = await fetch(`${API_ADMINS}/${resetTargetId}${RESET_PASSWORD_SUFFIX}`, {
-        method:"POST",
-        headers: { "X-CSRF-TOKEN": getCsrfToken(), "Accept":"application/json" }
-      });
-
-      const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal mereset password. (${res.status})`);
-
-      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetPassword")).hide();
-
-      temporaryPasswordValue.textContent = json?.data?.new_password || '-';
-      passwordTempName.textContent = resetTargetName || 'Admin';
-
-      bootstrap.Modal.getOrCreateInstance(modalPasswordSementaraEl).show();
-
-      resetTargetId = null;
-      resetTargetName = null;
-    }catch(err){
-      console.error(err);
-      showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
-    }
-  });
-
-  btnCopyTemporaryPassword?.addEventListener("click", async ()=>{
-    const value = temporaryPasswordValue?.textContent?.trim();
-    if(!value || value === '-') return;
-
-    try{
-      await navigator.clipboard.writeText(value);
-      btnCopyTemporaryPassword.innerHTML = '<i class="bi bi-check2 me-1"></i> Tersalin';
-      setTimeout(() => {
-        btnCopyTemporaryPassword.innerHTML = '<i class="bi bi-clipboard me-1"></i> Salin Password';
-      }, 1500);
-    }catch(err){
-      console.error(err);
-      showNotif("error", "Gagal", "Password sementara gagal disalin.");
-    }
-  });
-
-  modalPasswordSementaraEl?.addEventListener('hidden.bs.modal', () => {
-    temporaryPasswordValue.textContent = '-';
-    passwordTempName.textContent = 'Admin';
-    btnCopyTemporaryPassword.innerHTML = '<i class="bi bi-clipboard me-1"></i> Salin Password';
   });
 
   document.getElementById("btnConfirmHapusAdmin").addEventListener("click", async ()=>{
