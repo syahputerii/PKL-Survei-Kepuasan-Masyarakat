@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Concerns\FromArray;
 
@@ -31,8 +32,28 @@ class LaporanControllerSA extends Controller
         $endDate   = $request->query('end_date');
         $periode   = strtolower($request->query('periode', 'bulanan'));
 
-        if ($startDate || $endDate) {
-            return [$startDate, $endDate, $periode];
+        if ($startDate !== null || $endDate !== null) {
+            $messages = [];
+
+            if (!$startDate) {
+                $messages['start_date'] = 'Tanggal awal wajib diisi.';
+            }
+
+            if (!$endDate) {
+                $messages['end_date'] = 'Tanggal akhir wajib diisi.';
+            }
+
+            if (!empty($messages)) {
+                throw ValidationException::withMessages($messages);
+            }
+
+            if (Carbon::parse($startDate)->gt(Carbon::parse($endDate))) {
+                throw ValidationException::withMessages([
+                    'end_date' => 'Tanggal akhir harus sama atau setelah tanggal awal.',
+                ]);
+            }
+
+            return [$startDate, $endDate, 'manual'];
         }
 
         $now = $this->nowLocal()->copy();
@@ -245,10 +266,7 @@ class LaporanControllerSA extends Controller
     public function export(Request $request)
     {
         $request->validate([
-            'format'     => ['nullable', 'in:pdf,xlsx,csv'],
-            'periode'    => ['nullable', 'string'],
-            'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
+            'format' => ['nullable', 'in:pdf,xlsx,csv'],
         ]);
 
         $format = strtolower($request->query('format', 'pdf'));
@@ -271,7 +289,11 @@ class LaporanControllerSA extends Controller
             ];
         })->toArray();
 
-        $filename = 'laporan_super_admin_' . $periode . '_' . $now->format('Ymd_His');
+        $fileRange = ($start && $end)
+            ? ($start . '_sd_' . $end)
+            : $periode;
+
+        $filename = 'laporan_super_admin_' . str_replace('-', '', $fileRange) . '_' . $now->format('Ymd_His');
 
         if ($format === 'pdf') {
             return Pdf::loadView('super-admin.laporan-pdf', [

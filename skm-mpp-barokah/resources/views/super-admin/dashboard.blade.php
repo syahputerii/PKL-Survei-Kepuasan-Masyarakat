@@ -54,7 +54,7 @@
                 </div>
 
                 <div class="row align-items-center mt-4 g-4">
-                   <div class="col-lg-5 sa-score-col">
+                    <div class="col-lg-5 sa-score-col">
                         <div class="sa-score-group">
                             <div class="sa-score-wrap">
                                 <div class="sa-score-ring" style="--p: {{ $p }};"></div>
@@ -224,19 +224,6 @@
                                 <div class="sa-section-kicker">Detail Kinerja Tiap Instansi</div>
                                 <div class="sa-section-title">Daftar Instansi</div>
                             </div>
-
-                            <div class="d-flex gap-2 align-items-center">
-                                <select id="saExportFormat" class="form-select form-select-sm sa-export-select">
-                                    <option value="pdf">PDF</option>
-                                    <option value="xlsx">XLSX</option>
-                                    <option value="csv">CSV</option>
-                                </select>
-
-                                <button id="saExportBtn" type="button" class="btn sa-btn-report">
-                                    <i class="bi bi-file-earmark-text me-2"></i>
-                                    Buat Laporan
-                                </button>
-                            </div>
                         </div>
 
                         <div class="table-responsive">
@@ -263,6 +250,59 @@
                             </table>
                         </div>
 
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- CARD BUAT LAPORAN --}}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="sa-card-clean">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+                            <div>
+                                <div class="sa-section-kicker">Unduh Laporan</div>
+                                <div class="sa-section-title">Buat Laporan</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-lg-3">
+                                <label for="saReportStartDate" class="form-label fw-semibold">Tanggal Awal</label>
+                                <input type="date" id="saReportStartDate" class="form-control">
+                            </div>
+
+                            <div class="col-12 col-lg-3">
+                                <label for="saReportEndDate" class="form-label fw-semibold">Tanggal Akhir</label>
+                                <input type="date" id="saReportEndDate" class="form-control">
+                            </div>
+
+                            <div class="col-12 col-md-4 col-lg-2">
+                                <label for="saExportFormat" class="form-label fw-semibold">Format</label>
+                                <select id="saExportFormat" class="form-select">
+                                    <option value="pdf">PDF</option>
+                                    <option value="xlsx">XLSX</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-4 col-lg-2">
+                                <label class="form-label fw-semibold d-none d-md-block">&nbsp;</label>
+                                <button id="saReportResetBtn" type="button" class="btn btn-outline-secondary w-100">
+                                    <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div class="col-12 col-md-4 col-lg-2">
+                                <label class="form-label fw-semibold d-none d-md-block">&nbsp;</label>
+                                <button id="saExportBtn" type="button" class="btn sa-btn-report w-100">
+                                    <i class="bi bi-file-earmark-text me-2"></i>
+                                    Buat Laporan
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -385,6 +425,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorBox = document.getElementById('saDashboardError');
     const exportBtn = document.getElementById('saExportBtn');
     const exportFormat = document.getElementById('saExportFormat');
+    const reportStartDateEl = document.getElementById('saReportStartDate');
+    const reportEndDateEl = document.getElementById('saReportEndDate');
+    const reportResetBtn = document.getElementById('saReportResetBtn');
 
     const syncPublicEl = document.getElementById('saSyncPublic');
     const savePublicBtn = document.getElementById('saSavePublicSettingBtn');
@@ -647,7 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('saDistribusiGender').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
             document.getElementById('saDistribusiPendidikan').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
             document.getElementById('saDistribusiPekerjaan').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
-            document.getElementById('saDistribusiUsia').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
+            document.getElementById('saDistribusiAlamat').innerHTML = '<div class="text-danger small">Gagal memuat data</div>';
         }
     }
 
@@ -1049,10 +1092,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     savePublicBtn?.addEventListener('click', savePublicSetting);
 
+    reportResetBtn?.addEventListener('click', () => {
+        if (reportStartDateEl) reportStartDateEl.value = '';
+        if (reportEndDateEl) reportEndDateEl.value = '';
+        if (exportFormat) exportFormat.value = 'pdf';
+    });
+
     exportBtn?.addEventListener('click', async () => {
-        const periode = periodeSelect?.value || 'bulanan';
+        const startDate = reportStartDateEl?.value?.trim() || '';
+        const endDate = reportEndDateEl?.value?.trim() || '';
         const format = exportFormat?.value || 'pdf';
-        const url = `/api/super-admin/laporan/export?format=${encodeURIComponent(format)}&periode=${encodeURIComponent(periode)}`;
+
+        if (!startDate) {
+            alert('Tanggal awal wajib diisi.');
+            reportStartDateEl?.focus();
+            return;
+        }
+
+        if (!endDate) {
+            alert('Tanggal akhir wajib diisi.');
+            reportEndDateEl?.focus();
+            return;
+        }
+
+        if (startDate > endDate) {
+            alert('Tanggal awal tidak boleh lebih besar dari tanggal akhir.');
+            reportStartDateEl?.focus();
+            return;
+        }
+
+        const params = new URLSearchParams({
+            format,
+            start_date: startDate,
+            end_date: endDate,
+        });
+
+        const url = `/api/super-admin/laporan/export?${params.toString()}`;
 
         const originalText = exportBtn.innerHTML;
         exportBtn.disabled = true;
@@ -1080,7 +1155,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const disposition = response.headers.get('Content-Disposition');
             const ext = format === 'pdf' ? 'pdf' : format;
-            const fallbackName = `laporan_super_admin_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.${ext}`;
+            const fallbackName = `laporan_super_admin_${startDate}_sd_${endDate}.${ext}`;
             const filename = getFilenameFromDisposition(disposition, fallbackName);
 
             const blobUrl = window.URL.createObjectURL(blob);
@@ -1093,7 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.URL.revokeObjectURL(blobUrl);
 
             if (saDownloadSuccessText) {
-                saDownloadSuccessText.textContent = 'Laporan berhasil didownload.';
+                saDownloadSuccessText.textContent = `Laporan periode ${startDate} s/d ${endDate} berhasil didownload.`;
             }
 
             if (saDownloadSuccessModal) {
