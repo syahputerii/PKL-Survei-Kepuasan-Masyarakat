@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminInstansi;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SendWhatsappJob;
+use App\Models\Instansi;
 use App\Models\Layanan;
 use App\Models\PenerimaSurvei;
 use Illuminate\Http\Request;
@@ -23,6 +24,14 @@ class PenerimaController extends Controller
         }
 
         $idInstansi = $user->id_instansi;
+
+        $instansi = Instansi::find($idInstansi);
+
+        if (!$instansi) {
+            abort(403, 'Data instansi tidak ditemukan.');
+        }
+
+        $isInstansiAktif = strtolower((string) ($instansi->status ?? '')) === 'aktif';
 
         // Hanya layanan milik instansi admin
         $services = Layanan::where('id_instansi', $idInstansi)
@@ -95,7 +104,8 @@ class PenerimaController extends Controller
             'services',
             'recipients',
             'summary',
-            'exampleSurveyUrl'
+            'exampleSurveyUrl',
+            'isInstansiAktif'
         ));
     }
 

@@ -49,14 +49,25 @@
               <i class="bi bi-qr-code me-1"></i> QR Survei
             </button>
 
-            <button
-              type="button"
-              class="btn btn-add-recipient"
-              data-bs-toggle="modal"
-              data-bs-target="#modalAddRecipient"
-            >
-              <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
-            </button>
+            @if ($isInstansiAktif)
+              <button
+                type="button"
+                class="btn btn-add-recipient"
+                data-bs-toggle="modal"
+                data-bs-target="#modalAddRecipient"
+              >
+                <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
+              </button>
+            @else
+              <button
+                type="button"
+                class="btn btn-add-recipient"
+                disabled
+                title="Instansi nonaktif, tombol tidak dapat digunakan"
+              >
+                <i class="bi bi-plus-lg me-1"></i> Tambah Penerima Baru
+              </button>
+            @endif
           </div>
         </div>
 
