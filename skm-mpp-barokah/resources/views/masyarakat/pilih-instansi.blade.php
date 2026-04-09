@@ -5,7 +5,7 @@
 @section('content')
 <div class="instansi-page-modern">
     {{-- HERO --}}
-   <div class="survey-hero text-center mb-3">
+    <div class="survey-hero text-center mb-3">
         <div class="form-step-badge mb-2">Langkah 2 dari 4</div>
 
         <h4 class="instansi-hero-title mb-2">Pilih Instansi</h4>
@@ -77,10 +77,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     let selectedInstansiId = null;
 
     function forceRedirectToDashboard(message) {
-    showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
-        window.location.href = DASHBOARD_URL;
-    });
-}
+        showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
+            window.location.href = DASHBOARD_URL;
+        });
+    }
 
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();
@@ -142,6 +142,18 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     }
 
+    function isMobileView() {
+        return window.innerWidth <= 767.98;
+    }
+
+    function getFilteredInstansi() {
+        const keyword = searchInput.value.toLowerCase().trim();
+
+        return instansiData.filter(item =>
+            (item.nama_instansi || '').toLowerCase().includes(keyword)
+        );
+    }
+
     function renderTable(data) {
         tbody.innerHTML = '';
 
@@ -156,6 +168,16 @@ document.addEventListener('DOMContentLoaded', async function () {
             return;
         }
 
+        if (isMobileView()) {
+            renderMobileTable(data);
+        } else {
+            renderDesktopTable(data);
+        }
+
+        bindInstansiButtons();
+    }
+
+    function renderDesktopTable(data) {
         data.forEach((item, index) => {
             const isSelected = selectedInstansiId === Number(item.id_instansi);
 
@@ -198,8 +220,57 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             tbody.appendChild(tr);
         });
+    }
 
-        bindInstansiButtons();
+    function renderMobileTable(data) {
+        data.forEach((item, index) => {
+            const isSelected = selectedInstansiId === Number(item.id_instansi);
+
+            const tr = document.createElement('tr');
+            if (isSelected) {
+                tr.classList.add('instansi-row-selected');
+            }
+
+            tr.classList.add('instansi-mobile-row');
+
+            tr.innerHTML = `
+                <td colspan="5" class="p-0">
+                    <div class="instansi-mobile-card">
+                        <div class="instansi-mobile-top">
+                            <span class="instansi-row-number">${index + 1}</span>
+
+                            <div class="instansi-name-cell flex-grow-1">
+                                <div class="instansi-name-main">${item.nama_instansi}</div>
+                                ${isSelected ? '<div class="instansi-selected-note">Instansi terpilih sebelumnya</div>' : ''}
+                            </div>
+                        </div>
+
+                        <div class="instansi-mobile-meta">
+                            <div class="instansi-mobile-meta-item">
+                                <span class="instansi-mobile-label">Singkatan</span>
+                                <span class="badge-chip instansi-badge-chip">
+                                    ${item.singkatan ?? '-'}
+                                </span>
+                            </div>
+
+                            <div class="instansi-mobile-meta-item">
+                                <span class="instansi-mobile-label">Jenis Pelayanan</span>
+                                <span class="instansi-service-count">${item.jenis_pelayanan}</span>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                class="btn instansi-btn-survey w-100 mt-2"
+                                data-id="${item.id_instansi}"
+                                data-nama="${escapeHtml(item.nama_instansi)}">
+                            ${isSelected ? 'Lanjut Isi Survei' : 'Isi Survei'}
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
     }
 
     function bindInstansiButtons() {
@@ -244,13 +315,15 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     searchInput.addEventListener('keyup', function () {
-        const keyword = this.value.toLowerCase().trim();
+        renderTable(getFilteredInstansi());
+    });
 
-        const filtered = instansiData.filter(item =>
-            (item.nama_instansi || '').toLowerCase().includes(keyword)
-        );
-
-        renderTable(filtered);
+    let resizeTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            renderTable(getFilteredInstansi());
+        }, 150);
     });
 
     await initDraftData();
