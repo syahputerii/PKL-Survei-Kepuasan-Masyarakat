@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Concerns\FromArray;
 use App\Exports\LaporanLengkapExport;
 
 class LaporanController extends Controller
@@ -430,7 +431,7 @@ class LaporanController extends Controller
     public function export(Request $request)
     {
         $request->validate([
-            'format'     => ['required', 'in:pdf,xls,xlsx'],
+            'format'     => ['required', 'in:pdf,xlsx,csv'],
             'start_date' => ['nullable', 'date'],
             'end_date'   => ['nullable', 'date'],
         ]);
@@ -642,6 +643,65 @@ class LaporanController extends Controller
             }
         }
 
+        if ($format === 'csv') {
+            $rows = [];
+
+            $rows[] = [
+                'No',
+                'ID Survei',
+                'Tanggal Isi',
+                'Nama',
+                'Usia',
+                'Jenis Kelamin',
+                'Pekerjaan',
+                'Pendidikan',
+                'Alamat',
+                'Layanan',
+                'Nilai IKM',
+                'Nama Instansi',
+                'Periode',
+                'Total Responden',
+                'Rata-rata IKM',
+                'Kategori',
+                'Tingkat Respon',
+                'Survei Dikirim',
+                'Tanggal Cetak',
+            ];
+
+            foreach ($respondents as $index => $row) {
+                $rows[] = [
+                    $index + 1,
+                    $row['id_survei'] ?? '-',
+                    $row['created_at'] ?? '-',
+                    $row['nama'] ?? '-',
+                    $row['usia'] ?? '-',
+                    $row['jenis_kelamin'] ?? '-',
+                    $row['pekerjaan'] ?? '-',
+                    $row['pendidikan'] ?? '-',
+                    $row['alamat'] ?? '-',
+                    $row['nama_layanan'] ?? '-',
+                    $row['nilai_ikm'] ?? '0.00',
+                    $instansiNama,
+                    $this->getPeriodLabel($start, $end),
+                    $kpi['total_respondents'] ?? 0,
+                    $kpi['avg_ikm'] ?? 0,
+                    $kpi['category'] ?? '-',
+                    ($kpi['response_rate'] ?? 0) . '%',
+                    $kpi['sent_count'] ?? 0,
+                    now()->format('d-m-Y H:i'),
+                ];
+            }
+
+            return Excel::download(new class($rows) implements FromArray {
+                public function __construct(private array $rows) {}
+
+                public function array(): array
+                {
+                    return $this->rows;
+                }
+            }, $filename . '.csv');
+        }
+
         $excelData = [
             'ringkasan' => $ringkasanSheet,
             'layanan' => $layananSheet,
@@ -653,7 +713,7 @@ class LaporanController extends Controller
 
         return Excel::download(
             new LaporanLengkapExport($excelData),
-            $filename . '.' . $format
+            $filename . '.xlsx'
         );
     }
 }

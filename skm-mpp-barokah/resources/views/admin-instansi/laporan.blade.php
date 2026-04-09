@@ -48,7 +48,7 @@
             <select class="form-select" name="format" id="selectFormat">
               <option value="pdf">PDF</option>
               <option value="xlsx">XLSX</option>
-              <option value="xls">XLS</option>
+              <option value="csv">CSV</option>
             </select>
           </div>
 
