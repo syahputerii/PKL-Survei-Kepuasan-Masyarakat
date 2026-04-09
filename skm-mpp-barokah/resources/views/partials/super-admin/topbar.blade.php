@@ -1,39 +1,48 @@
 {{-- resources/views/partials/super-admin/topbar.blade.php --}}
 
-<header class="sa-topbar sticky-top d-flex align-items-center justify-content-between px-4">
-    <div class="d-flex align-items-center gap-2">
-        <button type="button"
-                class="btn btn-light btn-sm d-inline-flex align-items-center justify-content-center me-2"
+<header class="sa-topbar sa-super-topbar sticky-top d-flex align-items-center px-3 px-lg-4">
+    <div class="sa-super-topbar-inner d-flex align-items-center justify-content-between w-100 gap-3">
+
+        {{-- Left --}}
+        <div class="sa-super-topbar-left d-flex align-items-center gap-2">
+            <button
+                type="button"
+                class="sa-hamburger btn btn-light btn-sm d-inline-flex align-items-center justify-content-center"
                 id="saToggleBtn"
                 aria-controls="saSidebar"
                 aria-expanded="false"
-                onclick="toggleSidebar()">
-            <i class="bi bi-list"></i>
-        </button>
+                onclick="toggleSidebar()"
+            >
+                <i class="bi bi-list"></i>
+            </button>
 
-        <h1 class="fs-6 fw-semibold mb-0">
-            @yield('page-title')
-        </h1>
-    </div>
-
-    <div class="d-flex align-items-center gap-3">
-        <div class="ms-auto navbar-text">
-            {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
+            <h1 class="sa-super-topbar-title fs-6 fw-semibold mb-0">
+                @yield('page-title')
+            </h1>
         </div>
 
-        <button type="button"
-                class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        {{-- Right --}}
+        <div class="sa-super-topbar-right d-flex align-items-center gap-3">
+            <div class="ms-auto navbar-text text-muted sa-super-topbar-date">
+                {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
+            </div>
+
+            <button
+                type="button"
+                class="sa-super-topbar-qr btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
                 data-bs-toggle="modal"
-                data-bs-target="#qrSurveyModal">
-            <i class="bi bi-qr-code"></i>
-            <span>QR Survei</span>
-        </button>
+                data-bs-target="#qrSurveyModal"
+            >
+                <i class="bi bi-qr-code"></i>
+                <span class="sa-super-topbar-qr-text">QR Survei</span>
+            </button>
 
-        <div class="sa-topbar-divider"></div>
+            <div class="sa-topbar-divider sa-super-topbar-divider"></div>
 
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-person-circle"></i>
-            <span class="fw-semibold">Super Admin</span>
+            <div class="sa-super-topbar-user d-flex align-items-center gap-2">
+                <i class="bi bi-person-circle sa-super-topbar-user-icon"></i>
+                <span class="fw-semibold sa-super-topbar-user-text">Super Admin</span>
+            </div>
         </div>
     </div>
 </header>

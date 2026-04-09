@@ -11310,3 +11310,434 @@ main .container {
         max-width: 54px;
     }
 }
+/* ==========================================================================
+   TOPBAR SUPER ADMIN RESPONSIVE
+   ========================================================================== */
+
+.sa-super-topbar {
+    min-height: 72px;
+    height: auto;
+}
+
+.sa-super-topbar-inner,
+.sa-super-topbar-left,
+.sa-super-topbar-right,
+.sa-super-topbar-qr,
+.sa-super-topbar-user {
+    min-width: 0;
+}
+
+.sa-super-topbar-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sa-super-topbar-date {
+    white-space: nowrap;
+    font-size: 0.88rem;
+}
+
+.sa-super-topbar-qr,
+.sa-super-topbar-user {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.sa-super-topbar-user-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.sa-super-topbar-user-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* =========================
+   TABLET
+   ========================= */
+@media (max-width: 991.98px) {
+    .sa-super-topbar {
+        padding-top: 0.65rem;
+        padding-bottom: 0.65rem;
+    }
+
+    .sa-super-topbar-inner {
+        gap: 0.65rem !important;
+    }
+
+    .sa-super-topbar-left {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 0.6rem !important;
+    }
+
+    .sa-super-topbar-right {
+        flex: 0 0 auto;
+        min-width: 0;
+        gap: 0.5rem !important;
+        align-items: center;
+    }
+
+    .sa-super-topbar-title {
+        font-size: 0.95rem !important;
+        max-width: 160px;
+    }
+
+    .sa-super-topbar-date {
+        font-size: 0.76rem;
+        line-height: 1.15;
+        white-space: normal;
+        text-align: center;
+        max-width: 70px;
+    }
+
+    .sa-super-topbar-qr {
+        padding: 0.35rem 0.55rem !important;
+        font-size: 0.74rem !important;
+    }
+
+    .sa-super-topbar-user-text {
+        font-size: 0.8rem;
+        max-width: 88px;
+    }
+
+    .sa-super-topbar-divider,
+    .sa-topbar-divider {
+        display: none !important;
+    }
+}
+
+/* =========================
+   MOBILE
+   ========================= */
+@media (max-width: 767.98px) {
+    .sa-super-topbar {
+        min-height: 58px !important;
+        padding: 0.45rem 0.5rem !important;
+    }
+
+    .sa-super-topbar-inner {
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 0.4rem !important;
+    }
+
+    .sa-super-topbar-left {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        gap: 0.45rem !important;
+    }
+
+    .sa-super-topbar-right {
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+        gap: 0.35rem !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+    }
+
+    .sa-hamburger {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sa-hamburger i {
+        font-size: 0.85rem;
+    }
+
+    .sa-super-topbar-title {
+        font-size: 0.82rem !important;
+        line-height: 1.05 !important;
+        max-width: 96px;
+    }
+
+    .sa-super-topbar-date {
+        font-size: 0.62rem !important;
+        line-height: 1.05 !important;
+        text-align: center;
+        white-space: normal !important;
+        max-width: 44px;
+    }
+
+    .sa-super-topbar-qr {
+        padding: 0.3rem 0.5rem !important;
+        font-size: 0.68rem !important;
+        gap: 0.25rem !important;
+    }
+
+    .sa-super-topbar-qr i {
+        font-size: 0.82rem !important;
+    }
+
+    .sa-super-topbar-user {
+        gap: 0.3rem !important;
+    }
+
+    .sa-super-topbar-user-icon {
+        font-size: 0.95rem !important;
+    }
+
+    .sa-super-topbar-user-text {
+        font-size: 0.66rem !important;
+        line-height: 1 !important;
+        max-width: 62px;
+        white-space: nowrap;
+    }
+}
+
+/* =========================
+   HP KECIL
+   ========================= */
+@media (max-width: 420px) {
+    .sa-super-topbar {
+        min-height: 54px !important;
+        padding-left: 0.4rem !important;
+        padding-right: 0.4rem !important;
+    }
+
+    .sa-super-topbar-inner {
+        gap: 0.3rem !important;
+    }
+
+    .sa-super-topbar-left {
+        gap: 0.35rem !important;
+    }
+
+    .sa-super-topbar-right {
+        gap: 0.3rem !important;
+    }
+
+    .sa-super-topbar-title {
+        font-size: 0.76rem !important;
+        max-width: 84px;
+    }
+
+    .sa-super-topbar-date {
+        display: none !important;
+    }
+
+    .sa-super-topbar-qr {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        padding: 0 !important;
+        justify-content: center !important;
+    }
+
+    .sa-super-topbar-qr-text {
+        display: none !important;
+    }
+
+    .sa-super-topbar-user-text {
+        font-size: 0.62rem !important;
+        max-width: 58px;
+    }
+}
+/* ==========================================================================
+   FINAL OVERRIDE - SUPER ADMIN MOBILE SCROLL
+   Dashboard, Instansi, Pengguna, Pertanyaan
+   Tempel paling bawah app.css
+   ========================================================================== */
+
+@media (max-width: 991.98px) {
+    /* =========================
+       BAGIAN CARD / STAT / META
+       yang lebar dibuat scroll horizontal
+       ========================= */
+    .sa-dashboard-v2 .sa-kpi-split,
+    .sa-dashboard-v2 .sa-public-meta-grid,
+    .sa-instansi-page .sa-instansi-stat-list,
+    .sa-pengguna-page .sa-pengguna-stat-list,
+    .sa-pertanyaan-page .sa-pertanyaan-info {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.75rem;
+        padding-bottom: 0.2rem;
+        scrollbar-width: thin;
+    }
+
+    .sa-dashboard-v2 .sa-kpi-col {
+        flex: 0 0 260px;
+    }
+
+    .sa-dashboard-v2 .sa-kpi-col-main {
+        flex: 0 0 300px;
+    }
+
+    .sa-dashboard-v2 .sa-public-meta-item {
+        flex: 0 0 220px;
+    }
+
+    .sa-dashboard-v2 .sa-public-meta-item-wide {
+        flex: 0 0 280px;
+    }
+
+    .sa-instansi-page .sa-instansi-stat {
+        flex: 0 0 220px;
+    }
+
+    .sa-pengguna-page .sa-pengguna-stat-card {
+        flex: 0 0 220px;
+    }
+
+    .sa-pertanyaan-page .sa-pertanyaan-info__item {
+        flex: 0 0 250px;
+    }
+
+    /* =========================
+       DASHBOARD CHART CARD
+       geser ke samping, jangan dipaksa sempit
+       ========================= */
+    .sa-dashboard-v2 .sa-chart-row-compact {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 1rem;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-bottom: 0.25rem;
+    }
+
+    .sa-dashboard-v2 .sa-chart-row-compact > [class*="col-"] {
+        flex: 0 0 340px;
+        max-width: 340px;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* =========================
+       TABEL
+       tetap tabel biasa, cukup scroll horizontal
+       ========================= */
+    .sa-dashboard-v2 .table-responsive,
+    .sa-instansi-page .table-responsive,
+    .sa-pengguna-page .table-responsive,
+    .sa-pertanyaan-page .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sa-dashboard-v2 .sa-table,
+    .sa-instansi-page .sa-instansi-table,
+    .sa-pengguna-page .sa-pengguna-table,
+    .sa-pertanyaan-page .sa-pertanyaan-table {
+        width: 100% !important;
+        table-layout: auto !important;
+    }
+
+    .sa-dashboard-v2 .sa-table th,
+    .sa-dashboard-v2 .sa-table td,
+    .sa-instansi-page .sa-instansi-table th,
+    .sa-instansi-page .sa-instansi-table td,
+    .sa-pengguna-page .sa-pengguna-table th,
+    .sa-pengguna-page .sa-pengguna-table td,
+    .sa-pertanyaan-page .sa-pertanyaan-table th,
+    .sa-pertanyaan-page .sa-pertanyaan-table td {
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .sa-dashboard-v2 .sa-table {
+        min-width: 920px;
+    }
+
+    .sa-instansi-page .sa-instansi-table {
+        min-width: 860px;
+    }
+
+    .sa-pengguna-page .sa-pengguna-table {
+        min-width: 960px;
+    }
+
+    .sa-pertanyaan-page .sa-pertanyaan-table {
+        min-width: 1100px;
+    }
+
+    /* kolom panjang tetap enak dibaca */
+    .sa-dashboard-v2 .sa-table td:nth-child(2) {
+        white-space: normal;
+        min-width: 220px;
+    }
+
+    .sa-instansi-page .sa-instansi-table td:nth-child(2) {
+        white-space: normal;
+        min-width: 240px;
+    }
+
+    .sa-pengguna-page .sa-pengguna-table td:nth-child(2) {
+        white-space: normal;
+        min-width: 280px;
+    }
+
+    .sa-pengguna-page .sa-pengguna-table td:nth-child(3) {
+        white-space: normal;
+        min-width: 220px;
+    }
+
+    .sa-pertanyaan-page .sa-pertanyaan-table td:nth-child(3) {
+        white-space: normal;
+        min-width: 360px;
+    }
+
+    /* =========================
+       PENGATURAN PUBLIK DASHBOARD
+       jangan kepotong
+       ========================= */
+    .sa-dashboard-v2 .sa-public-top {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 1rem;
+    }
+
+    .sa-dashboard-v2 .sa-public-right,
+    .sa-dashboard-v2 .sa-public-action-stack {
+        width: 100%;
+    }
+
+    .sa-dashboard-v2 .sa-public-action-stack {
+        align-items: stretch !important;
+    }
+
+    .sa-dashboard-v2 .sa-btn-public-save {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sa-dashboard-v2 .sa-chart-row-compact > [class*="col-"] {
+        flex: 0 0 300px;
+        max-width: 300px;
+    }
+
+    .sa-dashboard-v2 .sa-table,
+    .sa-instansi-page .sa-instansi-table,
+    .sa-pengguna-page .sa-pengguna-table,
+    .sa-pertanyaan-page .sa-pertanyaan-table {
+        font-size: 0.82rem;
+    }
+
+    .sa-dashboard-v2 .sa-table th,
+    .sa-dashboard-v2 .sa-table td,
+    .sa-instansi-page .sa-instansi-table th,
+    .sa-instansi-page .sa-instansi-table td,
+    .sa-pengguna-page .sa-pengguna-table th,
+    .sa-pengguna-page .sa-pengguna-table td,
+    .sa-pertanyaan-page .sa-pertanyaan-table th,
+    .sa-pertanyaan-page .sa-pertanyaan-table td {
+        padding: 0.7rem 0.75rem !important;
+    }
+}
