@@ -34,11 +34,11 @@
     $isInstansiAktif = $statusInstansiTopbar === 'aktif';
 @endphp
 
-<header class="sa-topbar d-flex align-items-center px-3 px-lg-4">
-    <div class="d-flex align-items-center w-100 justify-content-between gap-3">
+<header class="sa-topbar ai-topbar d-flex align-items-center px-3 px-lg-4">
+    <div class="ai-topbar-inner d-flex align-items-center w-100 justify-content-between gap-3">
 
         {{-- Left section --}}
-        <div class="d-flex align-items-center gap-3">
+        <div class="ai-topbar-left d-flex align-items-center gap-3">
             <button
                 type="button"
                 class="sa-hamburger btn btn-sm btn-light"
@@ -48,14 +48,14 @@
                 <i class="bi bi-list"></i>
             </button>
 
-            <h6 class="mb-0 fw-bold">
+            <h6 class="ai-topbar-title mb-0 fw-bold">
                 @yield('page_title', 'Dashboard')
             </h6>
         </div>
 
         {{-- Right section --}}
-        <div class="d-flex align-items-center gap-3">
-           <div class="text-muted sa-topbar-date" id="tanggal-realtime">
+        <div class="ai-topbar-right d-flex align-items-center gap-3">
+            <div class="text-muted sa-topbar-date ai-topbar-date" id="tanggal-realtime">
                 {{ now()->locale('id')->translatedFormat('l, d F Y') }}
             </div>
 
@@ -65,25 +65,25 @@
                 </span>
             @endif
 
-            <div class="sa-topbar-divider"></div>
+            <div class="sa-topbar-divider ai-topbar-divider"></div>
 
             <button
                 type="button"
-                class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2"
+                class="ai-topbar-profile btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2"
                 data-bs-toggle="modal"
                 data-bs-target="#modalProfilAdminInstansi"
                 aria-label="Buka profil admin instansi"
-                style="color: inherit;"
             >
-                <i class="bi bi-person-circle fs-5"></i>
+                <i class="bi bi-person-circle fs-5 ai-topbar-profile-icon"></i>
 
-                <div class="d-flex flex-column align-items-start lh-sm">
-                    <span class="fw-semibold sa-topbar-role">Admin Instansi</span>
-                    <span class="text-muted sa-topbar-instansi">
+                <div class="ai-topbar-profile-info d-flex flex-column align-items-start lh-sm">
+                    <span class="fw-semibold sa-topbar-role ai-topbar-role">Admin Instansi</span>
+                    <span class="text-muted sa-topbar-instansi ai-topbar-instansi">
                         {{ $namaInstansiTopbar }}
                     </span>
+
                     @if($isInstansiNonaktif)
-                        <span class="text-danger small" style="font-size: 11px;">
+                        <span class="text-danger small ai-topbar-status-note">
                             Instansi sedang nonaktif
                         </span>
                     @endif

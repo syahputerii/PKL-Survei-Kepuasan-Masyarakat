@@ -10370,3 +10370,943 @@ main .container {
         font-size: 0.72rem;
     }
 }
+/* ==========================================================================
+   FINAL OVERRIDE
+   Penerima + Laporan tetap tabel biasa (mobile scroll)
+   Topbar mobile rapih
+   Modal profil responsif
+   Tempel PALING BAWAH app.css
+   ========================================================================== */
+
+/* =========================
+   BASE FIX
+   ========================= */
+.ai-topbar {
+    min-height: 72px;
+    height: auto;
+}
+
+.ai-topbar-inner,
+.ai-topbar-left,
+.ai-topbar-right,
+.ai-topbar-profile-info,
+.ai-topbar-profile {
+    min-width: 0;
+}
+
+.ai-topbar-title,
+.ai-topbar-role,
+.ai-topbar-instansi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ai-topbar-title {
+    white-space: nowrap;
+}
+
+.ai-topbar-role,
+.ai-topbar-instansi {
+    display: block;
+}
+
+.ai-topbar-profile,
+.ai-topbar-profile:hover,
+.ai-topbar-profile:focus {
+    color: inherit !important;
+}
+
+.ai-topbar-status-note {
+    line-height: 1.1;
+    font-size: 11px !important;
+}
+
+.instansi-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.status-aktif {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.status-nonaktif {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+.ai-profile-modal .modal-dialog {
+    max-width: 760px;
+}
+
+.ai-profile-modal .modal-content {
+    border-radius: 18px !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+    overflow: hidden;
+}
+
+.ai-profile-modal .modal-header {
+    padding: 1rem 1.15rem 0.35rem;
+}
+
+.ai-profile-modal .modal-title {
+    font-size: 1.08rem;
+    line-height: 1.3;
+}
+
+.ai-profile-modal .modal-body {
+    padding: 1rem 1.15rem 1.05rem;
+}
+
+.ai-profile-modal .modal-footer {
+    padding: 0.85rem 1.15rem 1rem;
+    gap: 0.75rem;
+}
+
+.ai-profile-modal .form-label {
+    font-size: 0.88rem;
+    line-height: 1.3;
+}
+
+.ai-profile-modal .form-control,
+.ai-profile-modal .form-control-modern,
+.ai-profile-modal .input-group .btn {
+    min-height: 44px;
+}
+
+.ai-profile-modal .input-group .btn {
+    min-width: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-profile-modal #profilAlert {
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+/* =========================
+   TABLET + MOBILE
+   ========================= */
+@media (max-width: 991.98px) {
+    /* hero */
+    .ai-recipient-page .recipient-hero,
+    .ai-report-page .laporan-hero {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .ai-recipient-page .hero-title,
+    .ai-report-page .hero-title {
+        font-size: 1rem;
+        line-height: 1.35;
+    }
+
+    /* toolbar */
+    .ai-recipient-page .recipient-toolbar,
+    .ai-report-page .wf-table-toolbar {
+        align-items: stretch;
+    }
+
+    .ai-recipient-page .recipient-toolbar > .d-flex.flex-wrap.gap-2 {
+        width: 100%;
+        display: flex !important;
+        flex-wrap: wrap !important;
+    }
+
+    .ai-recipient-page
+        .filter-panel
+        .col-12.col-md-3.d-flex.align-items-end.gap-2 {
+        align-items: stretch !important;
+    }
+
+    .ai-report-page .wf-table-toolbar .right-tools,
+    .ai-report-page #respondentSearch {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* chart */
+    .ai-report-page .laporan-chart-box {
+        height: 220px;
+    }
+
+    .ai-report-page .chart-card {
+        padding: 1rem !important;
+    }
+
+    /* summary */
+    .ai-recipient-page .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* tabel tetap tabel biasa + scroll */
+    .ai-recipient-page .table-responsive,
+    .ai-report-page .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 14px;
+    }
+
+    .ai-recipient-page #recipientsTable,
+    .ai-report-page #respondentTable {
+        display: table !important;
+        width: 100% !important;
+        table-layout: auto !important;
+    }
+
+    .ai-recipient-page #recipientsTable thead,
+    .ai-report-page #respondentTable thead {
+        display: table-header-group !important;
+    }
+
+    .ai-recipient-page #recipientsTable tbody,
+    .ai-report-page #respondentTable tbody {
+        display: table-row-group !important;
+    }
+
+    .ai-recipient-page #recipientsTable tr,
+    .ai-report-page #respondentTable tr {
+        display: table-row !important;
+        width: auto !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    .ai-recipient-page #recipientsTable th,
+    .ai-recipient-page #recipientsTable td,
+    .ai-report-page #respondentTable th,
+    .ai-report-page #respondentTable td {
+        display: table-cell !important;
+        width: auto !important;
+        min-width: unset !important;
+        padding: 0.8rem 0.78rem !important;
+        white-space: nowrap !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+        border-top: 0 !important;
+    }
+
+    .ai-recipient-page #recipientsTable td::before,
+    .ai-report-page #respondentTable td::before {
+        content: none !important;
+        display: none !important;
+    }
+
+    .ai-recipient-page #recipientsTable td + td,
+    .ai-report-page #respondentTable td + td {
+        border-top: 0 !important;
+    }
+
+    .ai-recipient-page #recipientsTable {
+        min-width: 820px;
+    }
+
+    .ai-report-page #respondentTable {
+        min-width: 1200px;
+    }
+
+    .ai-report-page #respondentTable .col-aksi,
+    .ai-report-page #respondentTable .btn-lihat-jawaban {
+        white-space: nowrap !important;
+    }
+
+    /* topbar */
+    .ai-topbar {
+        padding-top: 0.65rem;
+        padding-bottom: 0.65rem;
+    }
+
+    .ai-topbar-inner {
+        gap: 0.65rem !important;
+    }
+
+    .ai-topbar-left {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 0.65rem !important;
+    }
+
+    .ai-topbar-right {
+        flex: 0 0 auto;
+        min-width: 0;
+        gap: 0.55rem !important;
+        align-items: center;
+    }
+
+    .ai-topbar-title {
+        font-size: 0.92rem;
+        max-width: 150px;
+    }
+
+    .ai-topbar-date {
+        font-size: 0.76rem;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+        max-width: 62px;
+    }
+
+    .ai-topbar-profile {
+        max-width: 135px;
+        gap: 0.4rem !important;
+    }
+
+    .ai-topbar-profile-info {
+        max-width: 100px;
+    }
+
+    .ai-topbar-role {
+        font-size: 0.78rem;
+        line-height: 1.05;
+        white-space: nowrap;
+    }
+
+    .ai-topbar-instansi {
+        font-size: 0.7rem;
+        line-height: 1.05;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .ai-topbar-status-note,
+    .ai-topbar-divider,
+    .sa-topbar-divider {
+        display: none !important;
+    }
+
+    /* modal */
+    .modal-jawaban-laporan .modal-footer,
+    .ai-recipient-page .skm-modal .modal-footer,
+    .ai-profile-modal .modal-footer {
+        flex-wrap: wrap;
+    }
+}
+
+/* =========================
+   MOBILE
+   ========================= */
+@media (max-width: 767.98px) {
+    /* topbar */
+    .ai-topbar {
+        min-height: 58px !important;
+        padding: 0.45rem 0.5rem !important;
+    }
+
+    .ai-topbar-inner {
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 0.4rem !important;
+    }
+
+    .ai-topbar-left {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        gap: 0.45rem !important;
+    }
+
+    .ai-topbar-right {
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+        gap: 0.35rem !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+    }
+
+    .sa-hamburger {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sa-hamburger i {
+        font-size: 0.85rem;
+    }
+
+    .ai-topbar-title {
+        font-size: 0.8rem !important;
+        line-height: 1.05 !important;
+        max-width: 92px;
+    }
+
+    .ai-topbar-date {
+        font-size: 0.62rem !important;
+        line-height: 1.05 !important;
+        text-align: center;
+        white-space: normal !important;
+        max-width: 42px;
+    }
+
+    .instansi-status-badge {
+        padding: 3px 6px !important;
+        font-size: 9px !important;
+    }
+
+    .ai-topbar-profile {
+        max-width: 86px !important;
+        gap: 0.28rem !important;
+        padding-top: 0 !important;
+        border-top: 0 !important;
+    }
+
+    .ai-topbar-profile-icon {
+        font-size: 0.95rem !important;
+    }
+
+    .ai-topbar-profile-info {
+        max-width: 60px !important;
+    }
+
+    .ai-topbar-role {
+        font-size: 0.62rem !important;
+        line-height: 1 !important;
+        max-width: 60px;
+        white-space: nowrap;
+    }
+
+    .ai-topbar-instansi {
+        font-size: 0.56rem !important;
+        line-height: 1 !important;
+        max-width: 60px;
+        white-space: normal !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    /* hero */
+    .ai-recipient-page .recipient-hero,
+    .ai-report-page .laporan-hero {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .ai-recipient-page .hero-badge,
+    .ai-report-page .hero-badge {
+        font-size: 0.72rem;
+        padding: 0.34rem 0.7rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .ai-recipient-page .hero-title,
+    .ai-report-page .hero-title {
+        font-size: 0.95rem;
+    }
+
+    /* toolbar */
+    .ai-recipient-page .recipient-toolbar > .d-flex.flex-wrap.gap-2,
+    .ai-report-page
+        #formFilterLaporan
+        .d-flex.flex-wrap.gap-2.justify-content-md-end {
+        width: 100%;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .ai-recipient-page .recipient-toolbar > .d-flex.flex-wrap.gap-2 > .btn,
+    .ai-report-page
+        #formFilterLaporan
+        .d-flex.flex-wrap.gap-2.justify-content-md-end
+        .btn {
+        width: 100%;
+    }
+
+    .ai-recipient-page
+        .filter-panel
+        .col-12.col-md-3.d-flex.align-items-end.gap-2 {
+        flex-direction: column;
+    }
+
+    .ai-recipient-page
+        .filter-panel
+        .col-12.col-md-3.d-flex.align-items-end.gap-2
+        .btn,
+    .ai-recipient-page
+        .filter-panel
+        .col-12.col-md-3.d-flex.align-items-end.gap-2
+        a {
+        width: 100%;
+    }
+
+    .ai-report-page .wf-table-toolbar {
+        padding: 0.75rem !important;
+    }
+
+    .ai-report-page .wf-table-toolbar .left-tools,
+    .ai-report-page .wf-table-toolbar .right-tools {
+        width: 100%;
+    }
+
+    .ai-report-page .wf-table-toolbar .right-tools {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+    /* summary */
+    .ai-recipient-page .summary-card,
+    .ai-report-page .wf-kpi {
+        padding: 0.9rem !important;
+        border-radius: 14px;
+    }
+
+    .ai-recipient-page .summary-value,
+    .ai-report-page .kpi-value {
+        font-size: 1.6rem;
+    }
+
+    .ai-recipient-page .summary-desc,
+    .ai-report-page .kpi-foot {
+        font-size: 0.76rem;
+    }
+
+    /* table */
+    .ai-recipient-page .table-responsive,
+    .ai-report-page .table-responsive {
+        border-radius: 12px;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+    }
+
+    .ai-recipient-page #recipientsTable th,
+    .ai-recipient-page #recipientsTable td,
+    .ai-report-page #respondentTable th,
+    .ai-report-page #respondentTable td {
+        font-size: 0.78rem !important;
+        padding: 0.68rem 0.65rem !important;
+    }
+
+    .ai-recipient-page #recipientsTable thead th,
+    .ai-report-page #respondentTable thead th {
+        font-size: 0.74rem !important;
+    }
+
+    .ai-recipient-page .recipient-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+    }
+
+    .ai-report-page .btn-lihat-jawaban {
+        min-height: 30px !important;
+        padding: 0.34rem 0.58rem !important;
+        font-size: 0.68rem !important;
+    }
+
+    .ai-report-page .laporan-chart-box {
+        height: 190px;
+    }
+
+    /* modal */
+    .modal-jawaban-laporan .btn-close-soft,
+    .ai-recipient-page .btn-modal-cancel,
+    .ai-recipient-page .btn-modal-submit,
+    .ai-profile-modal .modal-footer .btn {
+        width: 100%;
+    }
+
+    .ai-profile-modal .modal-dialog {
+        margin: 0.75rem;
+        max-width: calc(100% - 1.5rem);
+    }
+
+    .ai-profile-modal .modal-content {
+        border-radius: 16px !important;
+    }
+
+    .ai-profile-modal .modal-header {
+        padding: 0.9rem 0.95rem 0.3rem;
+    }
+
+    .ai-profile-modal .modal-title {
+        font-size: 1rem;
+    }
+
+    .ai-profile-modal .modal-body {
+        padding: 0.9rem 0.95rem 0.95rem;
+    }
+
+    .ai-profile-modal .modal-footer {
+        padding: 0.75rem 0.95rem 0.95rem;
+    }
+
+    .ai-profile-modal .form-label {
+        font-size: 0.84rem;
+    }
+
+    .ai-profile-modal .form-control,
+    .ai-profile-modal .form-control-modern {
+        font-size: 0.88rem;
+    }
+
+    .ai-profile-modal hr.my-4 {
+        margin-top: 1rem !important;
+        margin-bottom: 1rem !important;
+    }
+}
+
+/* =========================
+   HP KECIL
+   ========================= */
+@media (max-width: 420px) {
+    .ai-topbar {
+        min-height: 54px !important;
+        padding-left: 0.4rem !important;
+        padding-right: 0.4rem !important;
+    }
+
+    .ai-topbar-inner {
+        gap: 0.3rem !important;
+    }
+
+    .ai-topbar-left {
+        gap: 0.35rem !important;
+    }
+
+    .ai-topbar-right {
+        gap: 0.3rem !important;
+    }
+
+    .ai-topbar-title {
+        font-size: 0.76rem !important;
+        max-width: 82px;
+    }
+
+    .ai-topbar-date {
+        display: none !important;
+    }
+
+    .instansi-status-badge {
+        padding: 3px 6px !important;
+        font-size: 8px !important;
+    }
+
+    .ai-topbar-profile {
+        max-width: 80px !important;
+    }
+
+    .ai-topbar-profile-info {
+        max-width: 54px !important;
+    }
+
+    .ai-topbar-role {
+        font-size: 0.6rem !important;
+        max-width: 54px;
+    }
+
+    .ai-topbar-instansi {
+        font-size: 0.54rem !important;
+        max-width: 54px;
+    }
+
+    .ai-profile-modal .modal-dialog {
+        margin: 0.45rem;
+        max-width: calc(100% - 0.9rem);
+    }
+
+    .ai-profile-modal .modal-body,
+    .ai-profile-modal .modal-header,
+    .ai-profile-modal .modal-footer {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+/* ==========================================================================
+   TOPBAR ADMIN INSTANSI RESPONSIVE
+   ========================================================================== */
+
+.ai-topbar {
+    min-height: 72px;
+    height: auto;
+}
+
+.ai-topbar-inner,
+.ai-topbar-left,
+.ai-topbar-right,
+.ai-topbar-profile,
+.ai-topbar-profile-info {
+    min-width: 0;
+}
+
+.ai-topbar-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ai-topbar-profile,
+.ai-topbar-profile:hover,
+.ai-topbar-profile:focus {
+    color: inherit !important;
+}
+
+.ai-topbar-role,
+.ai-topbar-instansi {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ai-topbar-status-note {
+    line-height: 1.1;
+    font-size: 11px !important;
+}
+
+.instansi-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.status-aktif {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.status-nonaktif {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+/* TABLET */
+@media (max-width: 991.98px) {
+    .ai-topbar {
+        padding-top: 0.65rem;
+        padding-bottom: 0.65rem;
+    }
+
+    .ai-topbar-inner {
+        gap: 0.65rem !important;
+    }
+
+    .ai-topbar-left {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 0.65rem !important;
+    }
+
+    .ai-topbar-right {
+        flex: 0 0 auto;
+        min-width: 0;
+        gap: 0.55rem !important;
+        align-items: center;
+    }
+
+    .ai-topbar-title {
+        font-size: 0.92rem;
+        max-width: 150px;
+    }
+
+    .ai-topbar-date {
+        font-size: 0.76rem;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+        max-width: 62px;
+    }
+
+    .ai-topbar-profile {
+        max-width: 135px;
+        gap: 0.4rem !important;
+    }
+
+    .ai-topbar-profile-info {
+        max-width: 100px;
+    }
+
+    .ai-topbar-role {
+        font-size: 0.78rem;
+        line-height: 1.05;
+        white-space: nowrap;
+    }
+
+    .ai-topbar-instansi {
+        font-size: 0.7rem;
+        line-height: 1.05;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .ai-topbar-status-note,
+    .ai-topbar-divider,
+    .sa-topbar-divider {
+        display: none !important;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 767.98px) {
+    .ai-topbar {
+        min-height: 58px !important;
+        padding: 0.45rem 0.5rem !important;
+    }
+
+    .ai-topbar-inner {
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 0.4rem !important;
+    }
+
+    .ai-topbar-left {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        gap: 0.45rem !important;
+    }
+
+    .ai-topbar-right {
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+        gap: 0.35rem !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+    }
+
+    .sa-hamburger {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sa-hamburger i {
+        font-size: 0.85rem;
+    }
+
+    .ai-topbar-title {
+        font-size: 0.8rem !important;
+        line-height: 1.05 !important;
+        max-width: 92px;
+    }
+
+    .ai-topbar-date {
+        font-size: 0.62rem !important;
+        line-height: 1.05 !important;
+        text-align: center;
+        white-space: normal !important;
+        max-width: 42px;
+    }
+
+    .instansi-status-badge {
+        padding: 3px 6px !important;
+        font-size: 9px !important;
+    }
+
+    .ai-topbar-profile {
+        max-width: 86px !important;
+        gap: 0.28rem !important;
+    }
+
+    .ai-topbar-profile-icon {
+        font-size: 0.95rem !important;
+    }
+
+    .ai-topbar-profile-info {
+        max-width: 60px !important;
+    }
+
+    .ai-topbar-role {
+        font-size: 0.62rem !important;
+        line-height: 1 !important;
+        max-width: 60px;
+        white-space: nowrap;
+    }
+
+    .ai-topbar-instansi {
+        font-size: 0.56rem !important;
+        line-height: 1 !important;
+        max-width: 60px;
+        white-space: normal !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+}
+
+/* HP SANGAT KECIL */
+@media (max-width: 420px) {
+    .ai-topbar {
+        min-height: 54px !important;
+        padding-left: 0.4rem !important;
+        padding-right: 0.4rem !important;
+    }
+
+    .ai-topbar-inner {
+        gap: 0.3rem !important;
+    }
+
+    .ai-topbar-left {
+        gap: 0.35rem !important;
+    }
+
+    .ai-topbar-right {
+        gap: 0.3rem !important;
+    }
+
+    .ai-topbar-title {
+        font-size: 0.76rem !important;
+        max-width: 82px;
+    }
+
+    .ai-topbar-date {
+        display: none !important;
+    }
+
+    .instansi-status-badge {
+        padding: 3px 6px !important;
+        font-size: 8px !important;
+    }
+
+    .ai-topbar-profile {
+        max-width: 80px !important;
+    }
+
+    .ai-topbar-profile-info {
+        max-width: 54px !important;
+    }
+
+    .ai-topbar-role {
+        font-size: 0.6rem !important;
+        max-width: 54px;
+    }
+
+    .ai-topbar-instansi {
+        font-size: 0.54rem !important;
+        max-width: 54px;
+    }
+}
