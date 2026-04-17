@@ -151,10 +151,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     let jawabanDraft = [];
 
     function forceRedirectToDashboard(message) {
-    showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
-        window.location.href = DASHBOARD_URL;
-    });
-}
+        showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
+            window.location.href = DASHBOARD_URL;
+        });
+    }
 
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();
@@ -205,6 +205,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
+    function clearSurveyStepSessionOnly() {
+        sessionStorage.removeItem('id_layanan');
+        sessionStorage.removeItem('jawaban');
+    }
+
     async function initDraftData() {
         try {
             const result = await loadDraft();
@@ -212,26 +217,42 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (result && result.success && result.data) {
                 const d = result.data;
 
-                instansiId = d.id_instansi ?? sessionStorage.getItem('id_instansi');
+                const sessionInstansiId = sessionStorage.getItem('id_instansi');
+                const draftInstansiId = d.id_instansi ? String(d.id_instansi) : null;
+
+                instansiId = d.id_instansi ?? sessionInstansiId;
                 instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
 
                 if (d.id_instansi) {
                     sessionStorage.setItem('id_instansi', d.id_instansi);
                 }
 
-                if (d.id_layanan) {
-                    sessionStorage.setItem('id_layanan', d.id_layanan);
-                }
-
-                if (d.jawaban_json && Array.isArray(d.jawaban_json)) {
-                    jawabanDraft = d.jawaban_json;
-                    sessionStorage.setItem('jawaban', JSON.stringify(jawabanDraft));
+                if (
+                    sessionInstansiId &&
+                    draftInstansiId &&
+                    sessionInstansiId !== draftInstansiId
+                ) {
+                    clearSurveyStepSessionOnly();
+                    jawabanDraft = [];
                 } else {
-                    const jawabanSession = sessionStorage.getItem('jawaban');
-                    if (jawabanSession) {
-                        try {
-                            jawabanDraft = JSON.parse(jawabanSession);
-                        } catch (e) {
+                    if (d.id_layanan) {
+                        sessionStorage.setItem('id_layanan', d.id_layanan);
+                    } else {
+                        sessionStorage.removeItem('id_layanan');
+                    }
+
+                    if (d.jawaban_json && Array.isArray(d.jawaban_json)) {
+                        jawabanDraft = d.jawaban_json;
+                        sessionStorage.setItem('jawaban', JSON.stringify(jawabanDraft));
+                    } else {
+                        const jawabanSession = sessionStorage.getItem('jawaban');
+                        if (jawabanSession) {
+                            try {
+                                jawabanDraft = JSON.parse(jawabanSession);
+                            } catch (e) {
+                                jawabanDraft = [];
+                            }
+                        } else {
                             jawabanDraft = [];
                         }
                     }
@@ -399,6 +420,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         if (layananSelect.value) {
             sessionStorage.setItem('id_layanan', layananSelect.value);
+        } else {
+            sessionStorage.removeItem('id_layanan');
         }
 
         return await saveDraft({

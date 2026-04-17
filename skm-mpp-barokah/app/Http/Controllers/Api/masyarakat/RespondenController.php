@@ -20,19 +20,51 @@ class RespondenController extends Controller
         // 2) Validasi utama + pesan Indonesia lengkap
         //    (Pastikan frontend mengirim header Accept: application/json agar error keluar JSON 422)
         $request->validate([
-            'nama' => ['required','string','min:3','max:150','regex:/^[\pL\s\.\'\-]+$/u'],
-            'umur' => ['required','integer','min:17','max:100'],
-            'jenis_kelamin' => ['required','in:Laki-laki,Perempuan'],
-            'pendidikan' => ['required','in:SMA/Sederajat,D3,S1,S2,Lainnya'],
-            'pekerjaan' => ['required','string','min:3','max:150'],
-            'alamat' => ['required','string','min:10','max:500'],
+            'nama' => [
+                'required',
+                'string',
+                'min:3',
+                'max:150',
+                'regex:/^[\pL\s\.\'\-]+$/u',
+                function ($attribute, $value, $fail) {
+                    if ($this->isMeaninglessInput($value, false)) {
+                        $fail('Nama harus diisi sesuai data sebenarnya, tidak boleh hanya tanda strip atau simbol.');
+                    }
+                },
+            ],
+            'umur' => ['required', 'integer', 'min:17', 'max:100'],
+            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
+            'pendidikan' => ['required', 'in:SMA/Sederajat,D3,S1,S2,Lainnya'],
+            'pekerjaan' => [
+                'required',
+                'string',
+                'min:3',
+                'max:150',
+                'regex:/^[\pL\s\.\'\/,\-]+$/u',
+                function ($attribute, $value, $fail) {
+                    if ($this->isMeaninglessInput($value, false)) {
+                        $fail('Pekerjaan harus diisi sesuai data sebenarnya, tidak boleh hanya tanda strip atau simbol.');
+                    }
+                },
+            ],
+            'alamat' => [
+                'required',
+                'string',
+                'min:10',
+                'max:500',
+                function ($attribute, $value, $fail) {
+                    if ($this->isMeaninglessInput($value, true)) {
+                        $fail('Alamat harus diisi sesuai data sebenarnya, tidak boleh hanya tanda strip atau simbol.');
+                    }
+                },
+            ],
         ], [
             // NAMA
             'nama.required' => 'Nama lengkap wajib diisi.',
             'nama.string'   => 'Nama lengkap tidak valid.',
             'nama.min'      => 'Nama minimal 3 karakter.',
             'nama.max'      => 'Nama maksimal 150 karakter.',
-            'nama.regex'    => 'Nama hanya boleh berisi huruf dan spasi.',
+            'nama.regex'    => 'Nama hanya boleh berisi huruf, spasi, titik, petik, dan tanda hubung.',
 
             // UMUR
             'umur.required' => 'Umur wajib diisi.',
@@ -53,6 +85,7 @@ class RespondenController extends Controller
             'pekerjaan.string'   => 'Pekerjaan tidak valid.',
             'pekerjaan.min'      => 'Pekerjaan minimal 3 karakter.',
             'pekerjaan.max'      => 'Pekerjaan maksimal 150 karakter.',
+            'pekerjaan.regex'    => 'Pekerjaan hanya boleh berisi huruf, spasi, koma, garis miring, titik, petik, dan tanda hubung.',
 
             // ALAMAT
             'alamat.required' => 'Alamat wajib diisi.',
@@ -67,6 +100,15 @@ class RespondenController extends Controller
                 'message' => 'Validasi gagal',
                 'errors' => [
                     'nama' => ['Nama tidak valid (huruf berulang).']
+                ]
+            ], 422);
+        }
+
+        if ($this->isRepeatedChars($request->pekerjaan)) {
+            return response()->json([
+                'message' => 'Validasi gagal',
+                'errors' => [
+                    'pekerjaan' => ['Pekerjaan tidak valid (huruf berulang).']
                 ]
             ], 422);
         }
@@ -136,8 +178,28 @@ class RespondenController extends Controller
         $blacklist = ['asdf', 'qwerty', 'test', 'tes', 'coba', 'aaaa', 'xxxxx', 'dummy'];
 
         foreach ($blacklist as $word) {
-            if (str_contains($v, $word)) return true;
+            if (str_contains($v, $word)) {
+                return true;
+            }
         }
+
         return false;
+    }
+
+    private function isMeaninglessInput(string $value, bool $allowNumbers = false): bool
+    {
+        $value = trim($value);
+
+        if ($value === '') {
+            return true;
+        }
+
+        if ($allowNumbers) {
+            $cleaned = preg_replace('/[^0-9\pL]/u', '', $value) ?? '';
+            return $cleaned === '';
+        }
+
+        $cleaned = preg_replace('/[^\pL]/u', '', $value) ?? '';
+        return $cleaned === '';
     }
 }
