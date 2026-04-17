@@ -25,7 +25,6 @@ class AdminForgotPasswordController extends Controller
             'username.required' => 'Username wajib diisi.',
         ]);
 
-        // Cek apakah kombinasi email + username ada di tabel admin
         $admin = DB::table('admin')
             ->where('email', $request->email)
             ->where('username', $request->username)
@@ -39,13 +38,28 @@ class AdminForgotPasswordController extends Controller
                 ->withInput();
         }
 
-        // Jika ditemukan, kirim link reset password berdasarkan email
         $status = Password::broker('admins')->sendResetLink([
             'email' => $request->email
         ]);
 
         if ($status === Password::RESET_LINK_SENT) {
             return back()->with('status', 'Link reset password berhasil dikirim ke email Anda.');
+        }
+
+        if ($status === Password::RESET_THROTTLED) {
+            return back()
+                ->withErrors([
+                    'login' => 'Permintaan reset terlalu sering. Silakan tunggu beberapa saat sebelum mencoba lagi.'
+                ])
+                ->withInput();
+        }
+
+        if ($status === Password::INVALID_USER) {
+            return back()
+                ->withErrors([
+                    'login' => 'Akun tidak ditemukan.'
+                ])
+                ->withInput();
         }
 
         return back()

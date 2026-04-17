@@ -64,7 +64,9 @@
               placeholder="Masukkan Username" required>
           </div>
 
-          <button class="btn-login" type="submit">Kirim Link Reset</button>
+          <button class="btn-login" id="submitBtn" type="submit">
+            Kirim Link Reset
+          </button>
 
           <div class="row" style="margin-top:12px;">
             <a href="{{ route('login') }}" class="forgot">Kembali ke Login</a>
@@ -77,6 +79,7 @@
           <h5>Informasi</h5>
           <p>
             Link reset hanya berlaku beberapa menit. Jika tidak masuk inbox, cek folder spam.
+            Permintaan reset dibatasi untuk mencegah pengiriman berulang dalam waktu singkat.
           </p>
         </div>
 
@@ -87,6 +90,18 @@
     </div>
   </section>
 </main>
+
+<script>
+  const form = document.querySelector('form');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', function () {
+    if (form.checkValidity()) {
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Mengirim...';
+    }
+  });
+</script>
 
 </body>
 </html>
