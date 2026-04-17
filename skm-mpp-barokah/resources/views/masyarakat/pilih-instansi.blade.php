@@ -279,10 +279,35 @@ document.addEventListener('DOMContentLoaded', async function () {
                 const idInstansi = Number(this.dataset.id);
                 const namaInstansi = this.dataset.nama;
 
+                const isInstansiChanged =
+                    selectedInstansiId !== null &&
+                    Number(selectedInstansiId) !== Number(idInstansi);
+
                 try {
+                    if (isInstansiChanged) {
+                        sessionStorage.removeItem('id_layanan');
+                        sessionStorage.removeItem('jawaban');
+                        sessionStorage.removeItem('ikm_keseluruhan');
+                        sessionStorage.removeItem('kritik');
+                        sessionStorage.removeItem('saran');
+                    }
+
                     const result = await saveDraft({
                         last_step: 3,
-                        id_instansi: idInstansi
+                        id_instansi: idInstansi,
+                        id_layanan: isInstansiChanged
+                            ? null
+                            : (sessionStorage.getItem('id_layanan')
+                                ? Number(sessionStorage.getItem('id_layanan'))
+                                : null),
+                        jawaban_json: isInstansiChanged
+                            ? []
+                            : (sessionStorage.getItem('jawaban')
+                                ? JSON.parse(sessionStorage.getItem('jawaban'))
+                                : []),
+                        ikm_keseluruhan: isInstansiChanged ? null : undefined,
+                        kritik: isInstansiChanged ? null : undefined,
+                        saran: isInstansiChanged ? null : undefined
                     });
 
                     if (!result) {
@@ -298,6 +323,14 @@ document.addEventListener('DOMContentLoaded', async function () {
 
                     sessionStorage.setItem('id_instansi', idInstansi);
                     sessionStorage.setItem('nama_instansi', namaInstansi);
+
+                    if (isInstansiChanged) {
+                        sessionStorage.removeItem('id_layanan');
+                        sessionStorage.removeItem('jawaban');
+                        sessionStorage.removeItem('ikm_keseluruhan');
+                        sessionStorage.removeItem('kritik');
+                        sessionStorage.removeItem('saran');
+                    }
 
                     window.location.href = "{{ route('masyarakat.survei') }}";
                 } catch (err) {

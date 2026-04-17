@@ -114,8 +114,13 @@
     </form>
 
     {{-- Modal Pop Up Sukses --}}
-    <div class="modal fade" id="successModal" tabindex="-1"
-         aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal fade"
+         id="successModal"
+         tabindex="-1"
+         aria-labelledby="successModalLabel"
+         aria-hidden="true"
+         data-bs-backdrop="static"
+         data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 rounded-4">
                 <div class="modal-body text-center p-4">
@@ -167,7 +172,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     const btnTutupSuccess = document.getElementById('btnTutupSuccess');
 
     const modalEl = document.getElementById('successModal');
-    const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl) : null;
+    const bootstrapModal = modalEl ? new bootstrap.Modal(modalEl, {
+        backdrop: 'static',
+        keyboard: false
+    }) : null;
 
     const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
     const CHANNEL_NAME = 'survey_draft_channel';
@@ -181,16 +189,25 @@ document.addEventListener('DOMContentLoaded', async function () {
         sessionStorage.removeItem('id_layanan');
         sessionStorage.removeItem('jawaban');
         sessionStorage.removeItem('nama_responden');
+        sessionStorage.removeItem('ikm_keseluruhan');
+        sessionStorage.removeItem('kritik');
+        sessionStorage.removeItem('saran');
+    }
+
+    function clearFinalStepSessionOnly() {
+        sessionStorage.removeItem('ikm_keseluruhan');
+        sessionStorage.removeItem('kritik');
+        sessionStorage.removeItem('saran');
     }
 
     function forceRedirectToDashboard(message) {
-    clearDraftToken();
-    clearSurveySession();
+        clearDraftToken();
+        clearSurveySession();
 
-    showSyncInfoModal(message || 'Survei ini sudah tidak dapat digunakan.', function () {
-        window.location.href = DASHBOARD_URL;
-    });
-}
+        showSyncInfoModal(message || 'Survei ini sudah tidak dapat digunakan.', function () {
+            window.location.href = DASHBOARD_URL;
+        });
+    }
 
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();
@@ -204,6 +221,12 @@ document.addEventListener('DOMContentLoaded', async function () {
             forceRedirectToDashboard('Survei ini sudah dikirim.');
         }
     };
+
+    modalEl?.addEventListener('hidden.bs.modal', function () {
+        clearDraftToken();
+        clearSurveySession();
+        window.location.href = "{{ route('masyarakat.dashboard') }}";
+    });
 
     function getOverallRatingText(value) {
         switch (Number(value)) {
@@ -262,11 +285,33 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     async function saveFinalDraft() {
+        const ikmKeseluruhan = Number(ratingInput.value || 0) || null;
+        const kritikValue = kritik?.value?.trim() || null;
+        const saranValue = saran?.value?.trim() || null;
+
+        if (ikmKeseluruhan !== null) {
+            sessionStorage.setItem('ikm_keseluruhan', String(ikmKeseluruhan));
+        } else {
+            sessionStorage.removeItem('ikm_keseluruhan');
+        }
+
+        if (kritikValue) {
+            sessionStorage.setItem('kritik', kritikValue);
+        } else {
+            sessionStorage.removeItem('kritik');
+        }
+
+        if (saranValue) {
+            sessionStorage.setItem('saran', saranValue);
+        } else {
+            sessionStorage.removeItem('saran');
+        }
+
         return await saveDraft({
             last_step: 4,
-            ikm_keseluruhan: Number(ratingInput.value || 0) || null,
-            kritik: kritik?.value?.trim() || null,
-            saran: saran?.value?.trim() || null
+            ikm_keseluruhan: ikmKeseluruhan,
+            kritik: kritikValue,
+            saran: saranValue
         });
     }
 
@@ -277,25 +322,62 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (result && result.success && result.data) {
                 const d = result.data;
 
-                if (d.ikm_keseluruhan) {
-                    setOverallRating(Number(d.ikm_keseluruhan));
+                const draftIkm = d.ikm_keseluruhan ?? null;
+                const draftKritik = d.kritik ?? '';
+                const draftSaran = d.saran ?? '';
+
+                if (draftIkm) {
+                    setOverallRating(Number(draftIkm));
+                    sessionStorage.setItem('ikm_keseluruhan', String(draftIkm));
                 } else {
                     setOverallRating(0);
+                    sessionStorage.removeItem('ikm_keseluruhan');
                 }
 
                 if (kritik) {
-                    kritik.value = d.kritik ?? '';
+                    kritik.value = draftKritik;
                 }
 
                 if (saran) {
-                    saran.value = d.saran ?? '';
+                    saran.value = draftSaran;
+                }
+
+                if (draftKritik) {
+                    sessionStorage.setItem('kritik', draftKritik);
+                } else {
+                    sessionStorage.removeItem('kritik');
+                }
+
+                if (draftSaran) {
+                    sessionStorage.setItem('saran', draftSaran);
+                } else {
+                    sessionStorage.removeItem('saran');
                 }
             } else {
+                clearFinalStepSessionOnly();
                 setOverallRating(0);
+
+                if (kritik) {
+                    kritik.value = '';
+                }
+
+                if (saran) {
+                    saran.value = '';
+                }
             }
         } catch (err) {
             console.error('Gagal memuat draft kritik-saran', err);
+
+            clearFinalStepSessionOnly();
             setOverallRating(0);
+
+            if (kritik) {
+                kritik.value = '';
+            }
+
+            if (saran) {
+                saran.value = '';
+            }
         }
     }
 
@@ -389,6 +471,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
 
     await initDraftData();
+    updateCounter(kritik, kritikCounter, 'Kritik bersifat opsional');
+    updateCounter(saran, saranCounter, 'Saran bersifat opsional');
 });
 </script>
 @endsection
