@@ -413,6 +413,33 @@
         </div>
     </div>
 </div>
+
+{{-- MODAL ALERT / VALIDASI --}}
+<div class="modal fade modal-modern" id="saAlertModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 320px;">
+        <div class="modal-content rounded-4 border-0 shadow-sm">
+            <div class="modal-header border-0 px-3 pt-3 pb-0 justify-content-end">
+                <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <div class="modal-body text-center px-4 pt-1 pb-2">
+                <div class="mb-3">
+                    <i id="saAlertModalIcon" class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 2.25rem;"></i>
+                </div>
+
+                <p class="mb-0 text-muted" id="saAlertModalText" style="font-size: 0.95rem;">
+                    Pesan notifikasi akan tampil di sini.
+                </p>
+            </div>
+
+            <div class="modal-footer border-0 justify-content-center pt-2 pb-3">
+                <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -440,6 +467,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const saDownloadSuccessText = document.getElementById('saDownloadSuccessText');
     const saDownloadSuccessModal = saDownloadSuccessModalEl ? new bootstrap.Modal(saDownloadSuccessModalEl) : null;
 
+    const saAlertModalEl = document.getElementById('saAlertModal');
+    const saAlertModalText = document.getElementById('saAlertModalText');
+    const saAlertModalIcon = document.getElementById('saAlertModalIcon');
+    const saAlertModal = saAlertModalEl ? new bootstrap.Modal(saAlertModalEl) : null;
+
     let ikmInstansiChart = null;
     let trendIkmChart = null;
     let respondenInstansiChart = null;
@@ -457,6 +489,31 @@ document.addEventListener('DOMContentLoaded', () => {
             timeStyle: 'short'
         }) + ' WITA';
     }
+
+    function showAlertModal(message, type = 'warning') {
+    if (!saAlertModal) {
+        alert(message);
+        return;
+    }
+
+    if (saAlertModalText) {
+        saAlertModalText.textContent = message;
+    }
+
+    if (saAlertModalIcon) {
+        saAlertModalIcon.className = 'bi';
+
+        if (type === 'error') {
+            saAlertModalIcon.classList.add('bi-x-circle-fill', 'text-danger');
+        } else if (type === 'success') {
+            saAlertModalIcon.classList.add('bi-check-circle-fill', 'text-success');
+        } else {
+            saAlertModalIcon.classList.add('bi-exclamation-triangle-fill', 'text-warning');
+        }
+    }
+
+    saAlertModal.show();
+}
 
     function renderEmptyState(containerId, message) {
         const box = document.getElementById(containerId);
@@ -1104,19 +1161,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const format = exportFormat?.value || 'pdf';
 
         if (!startDate) {
-            alert('Tanggal awal wajib diisi.');
+            showAlertModal('Tanggal awal wajib diisi.', 'warning');
             reportStartDateEl?.focus();
             return;
         }
 
         if (!endDate) {
-            alert('Tanggal akhir wajib diisi.');
+            showAlertModal('Tanggal akhir wajib diisi.', 'warning');
             reportEndDateEl?.focus();
             return;
         }
 
         if (startDate > endDate) {
-            alert('Tanggal awal tidak boleh lebih besar dari tanggal akhir.');
+            showAlertModal('Tanggal awal tidak boleh lebih besar dari tanggal akhir.', 'warning');
             reportStartDateEl?.focus();
             return;
         }
@@ -1174,11 +1231,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (saDownloadSuccessModal) {
                 saDownloadSuccessModal.show();
             } else {
-                alert('Laporan berhasil didownload.');
+                showAlertModal('Laporan berhasil didownload.', 'success');
             }
         } catch (error) {
             console.error(error);
-            alert(error.message || 'Terjadi kesalahan saat mendownload laporan.');
+            showAlertModal(error.message || 'Terjadi kesalahan saat mendownload laporan.', 'error');
         } finally {
             exportBtn.disabled = false;
             exportBtn.innerHTML = originalText;

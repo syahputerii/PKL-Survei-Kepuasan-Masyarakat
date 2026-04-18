@@ -3,6 +3,84 @@
 @section('title', 'Manajemen Pengguna')
 @section('page-title', 'Manajemen Pengguna')
 
+@push('styles')
+<style>
+    .sa-input-error {
+        border-color: #dc3545 !important;
+        box-shadow: none !important;
+    }
+
+    .sa-field-error {
+        display: block;
+        min-height: 20px;
+        margin-top: 6px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #dc2626;
+    }
+
+    .sa-notif-modal .modal-dialog {
+        max-width: 420px;
+    }
+
+    .sa-notif-modal .modal-content {
+        border: 0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .sa-notif-modal__icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+    }
+
+    .sa-notif-modal__icon i {
+        font-size: 28px;
+    }
+
+    .sa-notif-modal__title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+        line-height: 1.35;
+    }
+
+    .sa-notif-modal__text {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
+
+    .sa-notif-modal__btn {
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 20px;
+        width: 100%;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, #2563eb, #60a5fa);
+    }
+
+    .sa-notif-modal__btn:hover {
+        color: #fff;
+        opacity: .95;
+    }
+
+    #topAlertBox {
+        transition: all 0.25s ease;
+        min-width: 280px;
+        max-width: 340px;
+    }
+</style>
+@endpush
+
 @section('content')
 @php
     function initials_user($text) {
@@ -147,21 +225,24 @@
       </div>
 
       <div class="modal-body pt-3">
-        <form id="formTambahAdmin">
+        <form id="formTambahAdmin" novalidate>
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-semibold">Nama Lengkap</label>
-              <input name="nama_lengkap" type="text" class="form-control sa-input-modern" required>
+              <input name="nama_lengkap" type="text" class="form-control sa-input-modern">
+              <div class="sa-field-error" data-error-for="nama_lengkap"></div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Username</label>
-              <input name="username" type="text" class="form-control sa-input-modern" required>
+              <input name="username" type="text" class="form-control sa-input-modern">
+              <div class="sa-field-error" data-error-for="username"></div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Email</label>
-              <input name="email" type="email" class="form-control sa-input-modern" required>
+              <input name="email" type="email" class="form-control sa-input-modern">
+              <div class="sa-field-error" data-error-for="email"></div>
             </div>
 
             <div class="col-md-6">
@@ -172,13 +253,15 @@
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
+              <div class="sa-field-error" data-error-for="kata_sandi"></div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Instansi</label>
-              <select id="tambah_id_instansi" name="id_instansi" class="form-select sa-input-modern" required>
+              <select id="tambah_id_instansi" name="id_instansi" class="form-select sa-input-modern">
                 <option value="" selected disabled>Memuat instansi...</option>
               </select>
+              <div class="sa-field-error" data-error-for="id_instansi"></div>
             </div>
 
             <div class="col-md-6">
@@ -186,6 +269,7 @@
               <select name="role" class="form-select sa-input-modern">
                 <option value="admin_instansi" selected>admin_instansi</option>
               </select>
+              <div class="sa-field-error" data-error-for="role"></div>
             </div>
 
             <div class="col-md-6">
@@ -194,6 +278,7 @@
                 <option value="aktif" selected>Aktif</option>
                 <option value="nonaktif">Nonaktif</option>
               </select>
+              <div class="sa-field-error" data-error-for="status"></div>
             </div>
           </div>
         </form>
@@ -201,7 +286,7 @@
 
       <div class="modal-footer border-0">
         <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" form="formTambahAdmin" class="btn sa-btn-primary-color">
+        <button type="submit" form="formTambahAdmin" class="btn sa-btn-primary-color" id="btnSubmitTambahAdmin">
           Simpan
         </button>
       </div>
@@ -222,23 +307,26 @@
       </div>
 
       <div class="modal-body pt-3">
-        <form id="formEditAdmin">
+        <form id="formEditAdmin" novalidate>
           <input type="hidden" id="edit_id_pengguna" name="id_pengguna">
 
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-semibold">Nama Lengkap</label>
-              <input id="edit_nama_lengkap" name="nama_lengkap" class="form-control sa-input-modern" required>
+              <input id="edit_nama_lengkap" name="nama_lengkap" class="form-control sa-input-modern">
+              <div class="sa-field-error" data-error-for="nama_lengkap"></div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Username</label>
-              <input id="edit_username" name="username" class="form-control sa-input-modern" required>
+              <input id="edit_username" name="username" class="form-control sa-input-modern">
+              <div class="sa-field-error" data-error-for="username"></div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Email</label>
-              <input id="edit_email" name="email" type="email" class="form-control sa-input-modern" required>
+              <input id="edit_email" name="email" type="email" class="form-control sa-input-modern">
+              <div class="sa-field-error" data-error-for="email"></div>
             </div>
 
             <div class="col-md-6">
@@ -250,13 +338,15 @@
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
+              <div class="sa-field-error" data-error-for="kata_sandi"></div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label fw-semibold">Instansi</label>
-              <select id="edit_id_instansi" name="id_instansi" class="form-select sa-input-modern" required>
+              <select id="edit_id_instansi" name="id_instansi" class="form-select sa-input-modern">
                 <option value="" disabled>Pilih instansi...</option>
               </select>
+              <div class="sa-field-error" data-error-for="id_instansi"></div>
             </div>
 
             <div class="col-md-6">
@@ -265,6 +355,7 @@
                 <option value="admin_instansi">admin_instansi</option>
                 <option value="super_admin">super_admin</option>
               </select>
+              <div class="sa-field-error" data-error-for="role"></div>
             </div>
 
             <div class="col-md-6">
@@ -273,6 +364,7 @@
                 <option value="aktif">Aktif</option>
                 <option value="nonaktif">Nonaktif</option>
               </select>
+              <div class="sa-field-error" data-error-for="status"></div>
             </div>
           </div>
         </form>
@@ -280,7 +372,7 @@
 
       <div class="modal-footer border-0">
         <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" form="formEditAdmin" class="btn sa-btn-primary-color">
+        <button type="submit" form="formEditAdmin" class="btn sa-btn-primary-color" id="btnSubmitEditAdmin">
           Simpan Perubahan
         </button>
       </div>
@@ -337,19 +429,26 @@
 </div>
 
 {{-- MODAL NOTIF --}}
-<div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
+<div class="modal fade sa-notif-modal" id="modalNotif" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4 sa-pengguna-modal">
-      <div class="modal-body text-center p-4">
-        <div id="notifIcon" class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-             style="width:64px;height:64px;">
-          <i id="notifIconInner" class="bi" style="font-size:28px;"></i>
+    <div class="modal-content p-3 text-center">
+      <div class="modal-body px-3 py-4 px-md-4">
+        <div id="notifIcon" class="sa-notif-modal__icon">
+          <i id="notifIconInner" class="bi"></i>
         </div>
-        <h5 class="fw-bold mb-2" id="notifTitle">Berhasil</h5>
-        <p class="text-muted mb-3" id="notifMessage">Data berhasil diproses.</p>
-        <button type="button" class="btn sa-btn-primary-color w-100" data-bs-dismiss="modal">Tutup</button>
+        <div class="sa-notif-modal__title" id="notifTitle">Berhasil</div>
+        <div class="sa-notif-modal__text" id="notifMessage">Data berhasil diproses.</div>
+        <button type="button" class="btn sa-notif-modal__btn" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
+  </div>
+</div>
+
+{{-- POPUP ATAS --}}
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 2000;">
+  <div id="topAlertBox" class="alert alert-warning alert-dismissible fade d-none shadow border-0 rounded-3" role="alert">
+    <span id="topAlertMessage">Pesan notifikasi</span>
+    <button type="button" class="btn-close" id="topAlertClose" aria-label="Close"></button>
   </div>
 </div>
 
@@ -358,6 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const API_ADMINS   = "/api/super-admin/pengguna";
   const API_INSTANSI = "/api/super-admin/instansi";
+  const MAX_ADMIN_PER_INSTANSI = 2;
 
   function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -367,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let INSTANSI_CACHE = [];
   let toggleTargetId = null;
   let deleteTargetId = null;
+  let initialEditData = null;
 
   const modalNotifEl = document.getElementById("modalNotif");
   const notifTitle = document.getElementById("notifTitle");
@@ -387,7 +488,39 @@ document.addEventListener("DOMContentLoaded", () => {
       notifIconInner.className = "bi bi-x-lg";
       notifIconInner.style.color = "#dc3545";
     }
+
     bootstrap.Modal.getOrCreateInstance(modalNotifEl).show();
+  }
+
+  function showTopAlert(message, type = 'warning') {
+    const box = document.getElementById('topAlertBox');
+    const text = document.getElementById('topAlertMessage');
+    const btnClose = document.getElementById('topAlertClose');
+
+    if (!box || !text) return;
+
+    box.className = 'alert alert-dismissible fade shadow border-0 rounded-3';
+    box.classList.add(`alert-${type}`);
+
+    text.textContent = message || 'Terjadi notifikasi.';
+    box.classList.remove('d-none');
+
+    setTimeout(() => {
+      box.classList.add('show');
+    }, 10);
+
+    const hideAlert = () => {
+      box.classList.remove('show');
+      setTimeout(() => {
+        box.classList.add('d-none');
+      }, 200);
+    };
+
+    if (btnClose) {
+      btnClose.onclick = hideAlert;
+    }
+
+    setTimeout(hideAlert, 2500);
   }
 
   function encodeHTML(str){
@@ -407,21 +540,280 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  async function loadInstansi(){
+  function setFieldError(form, fieldName, message) {
+    const field = form.querySelector(`[name="${fieldName}"]`);
+    const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+
+    if (field) field.classList.add('sa-input-error');
+    if (errorEl) errorEl.textContent = message || '';
+  }
+
+  function clearFieldError(form, fieldName) {
+    const field = form.querySelector(`[name="${fieldName}"]`);
+    const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+
+    if (field) field.classList.remove('sa-input-error');
+    if (errorEl) errorEl.textContent = '';
+  }
+
+  function clearFormErrors(form) {
+    if (!form) return;
+    form.querySelectorAll('.sa-input-error').forEach(el => el.classList.remove('sa-input-error'));
+    form.querySelectorAll('.sa-field-error').forEach(el => el.textContent = '');
+  }
+
+  function validateEmail(value) {
+    const val = String(value || '').trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  }
+
+  function setButtonLoading(button, isLoading, loadingText = 'Memproses...') {
+    if (!button) return;
+
+    if (isLoading) {
+      if (!button.dataset.originalHtml) {
+        button.dataset.originalHtml = button.innerHTML;
+      }
+
+      button.disabled = true;
+      button.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        ${loadingText}
+      `;
+    } else {
+      button.disabled = false;
+      if (button.dataset.originalHtml) {
+        button.innerHTML = button.dataset.originalHtml;
+      }
+    }
+  }
+
+  function setTableLoading(message = 'Memuat data admin...') {
+    const tbody = document.getElementById("penggunaTableBody");
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center py-4 text-muted">
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          ${message}
+        </td>
+      </tr>
+    `;
+  }
+
+  function setSelectLoading(selectEl, message = 'Memuat instansi...') {
+    if (!selectEl) return;
+    selectEl.innerHTML = `<option value="" selected disabled>${message}</option>`;
+  }
+
+  function getInstansiAdminUsageMap(exceptUserId = null) {
+    const usage = {};
+
+    (ADMINS_CACHE || []).forEach(admin => {
+      const role = String(admin.role || '').toLowerCase();
+      const idInstansi = admin.id_instansi;
+      const idPengguna = admin.id_pengguna ?? admin.id;
+
+      if (role !== 'admin_instansi') return;
+      if (!idInstansi) return;
+      if (exceptUserId !== null && String(idPengguna) === String(exceptUserId)) return;
+
+      const key = String(idInstansi);
+      usage[key] = (usage[key] || 0) + 1;
+    });
+
+    return usage;
+  }
+
+  function isInstansiFull(instansiId, exceptUserId = null) {
+    if (!instansiId) return false;
+    const usage = getInstansiAdminUsageMap(exceptUserId);
+    return (usage[String(instansiId)] || 0) >= MAX_ADMIN_PER_INSTANSI;
+  }
+
+  function validateInstansiLimit(form, fieldName, instansiId, exceptUserId = null, allowCurrentInstansiId = null) {
+    const value = String(instansiId || '').trim();
+    if (!value) return true;
+
+    if (allowCurrentInstansiId !== null && String(value) === String(allowCurrentInstansiId)) {
+      clearFieldError(form, fieldName);
+      return true;
+    }
+
+    if (isInstansiFull(value, exceptUserId)) {
+      setFieldError(form, fieldName, `Instansi sudah digunakan maksimal ${MAX_ADMIN_PER_INSTANSI} admin.`);
+      return false;
+    }
+
+    clearFieldError(form, fieldName);
+    return true;
+  }
+
+  function validateTambahAdminForm(form) {
+    clearFormErrors(form);
+    let valid = true;
+
+    const nama = form.querySelector('[name="nama_lengkap"]')?.value?.trim() || '';
+    const username = form.querySelector('[name="username"]')?.value?.trim() || '';
+    const email = form.querySelector('[name="email"]')?.value?.trim() || '';
+    const instansi = form.querySelector('[name="id_instansi"]')?.value?.trim() || '';
+
+    if (!nama) {
+      setFieldError(form, 'nama_lengkap', 'Nama lengkap wajib diisi.');
+      valid = false;
+    }
+
+    if (!username) {
+      setFieldError(form, 'username', 'Username wajib diisi.');
+      valid = false;
+    }
+
+    if (!email) {
+      setFieldError(form, 'email', 'Email wajib diisi.');
+      valid = false;
+    } else if (!validateEmail(email)) {
+      setFieldError(form, 'email', 'Format email tidak valid.');
+      valid = false;
+    }
+
+    if (!instansi) {
+      setFieldError(form, 'id_instansi', 'Instansi wajib dipilih.');
+      valid = false;
+    } else if (!validateInstansiLimit(form, 'id_instansi', instansi)) {
+      valid = false;
+    }
+
+    if (!valid) {
+      const firstError = form.querySelector('.sa-input-error');
+      if (firstError) firstError.focus();
+    }
+
+    return valid;
+  }
+
+  function validateEditAdminForm(form) {
+    clearFormErrors(form);
+    let valid = true;
+
+    const nama = form.querySelector('[name="nama_lengkap"]')?.value?.trim() || '';
+    const username = form.querySelector('[name="username"]')?.value?.trim() || '';
+    const email = form.querySelector('[name="email"]')?.value?.trim() || '';
+    const instansiEl = form.querySelector('[name="id_instansi"]');
+    const statusEl = form.querySelector('[name="status"]');
+    const currentUserId = document.getElementById("edit_id_pengguna")?.value || null;
+    const currentInstansiId = initialEditData?.id_instansi || null;
+
+    if (!document.getElementById("edit_nama_lengkap").disabled && !nama) {
+      setFieldError(form, 'nama_lengkap', 'Nama lengkap wajib diisi.');
+      valid = false;
+    }
+
+    if (!document.getElementById("edit_username").disabled && !username) {
+      setFieldError(form, 'username', 'Username wajib diisi.');
+      valid = false;
+    }
+
+    if (!document.getElementById("edit_email").disabled && !email) {
+      setFieldError(form, 'email', 'Email wajib diisi.');
+      valid = false;
+    } else if (!document.getElementById("edit_email").disabled && email && !validateEmail(email)) {
+      setFieldError(form, 'email', 'Format email tidak valid.');
+      valid = false;
+    }
+
+    if (instansiEl && !instansiEl.disabled && !(instansiEl.value || '').trim()) {
+      setFieldError(form, 'id_instansi', 'Instansi wajib dipilih.');
+      valid = false;
+    } else if (
+      instansiEl &&
+      !instansiEl.disabled &&
+      (instansiEl.value || '').trim() &&
+      !validateInstansiLimit(form, 'id_instansi', instansiEl.value, currentUserId, currentInstansiId)
+    ) {
+      valid = false;
+    }
+
+    if (statusEl && !statusEl.disabled && !(statusEl.value || '').trim()) {
+      setFieldError(form, 'status', 'Status wajib dipilih.');
+      valid = false;
+    }
+
+    if (!valid) {
+      const firstError = form.querySelector('.sa-input-error');
+      if (firstError) firstError.focus();
+    }
+
+    return valid;
+  }
+
+  function resetTambahAdminForm() {
+    const form = document.getElementById("formTambahAdmin");
+    if (!form) return;
+    form.reset();
+    clearFormErrors(form);
+
+    const selectInstansi = document.getElementById("tambah_id_instansi");
+    if (selectInstansi) {
+      selectInstansi.innerHTML = `<option value="" selected disabled>Memuat instansi...</option>`;
+    }
+
+    const pass = document.getElementById("tambah_password");
+    const btn = document.getElementById("btnToggleTambahPass");
+    if (pass) pass.type = 'password';
+    if (btn?.querySelector('i')) btn.querySelector('i').className = 'bi bi-eye';
+  }
+
+  function resetEditAdminForm() {
+    const form = document.getElementById("formEditAdmin");
+    if (!form) return;
+    form.reset();
+    clearFormErrors(form);
+    initialEditData = null;
+
+    const pass = document.getElementById("edit_kata_sandi");
+    const btn = document.getElementById("btnToggleEditPass");
+    if (pass) pass.type = 'password';
+    if (btn?.querySelector('i')) btn.querySelector('i').className = 'bi bi-eye';
+  }
+
+  async function loadInstansi(selectEl = null){
+    if (selectEl) {
+      setSelectLoading(selectEl, 'Memuat instansi...');
+    }
+
     const res = await fetch(API_INSTANSI, { credentials:"same-origin" });
     const json = await res.json().catch(()=> ({}));
     INSTANSI_CACHE = Array.isArray(json.data) ? json.data : [];
   }
 
-  function fillInstansiSelect(selectEl, selectedId=null){
+  function fillInstansiSelect(selectEl, selectedId = null, exceptUserId = null, allowCurrentInstansiId = null){
     if(!selectEl) return;
+
+    const usage = getInstansiAdminUsageMap(exceptUserId);
+
     selectEl.innerHTML = `<option value="" disabled selected>Pilih instansi...</option>`;
-    INSTANSI_CACHE.forEach(i=>{
+
+    INSTANSI_CACHE.forEach(i => {
+      const instansiId = String(i.id_instansi);
+      const count = usage[instansiId] || 0;
+      const isCurrentSelected = allowCurrentInstansiId !== null && String(allowCurrentInstansiId) === instansiId;
+      const isFull = count >= MAX_ADMIN_PER_INSTANSI && !isCurrentSelected;
+
       const opt = document.createElement("option");
       opt.value = i.id_instansi;
-      opt.textContent = i.nama_instansi;
+      opt.textContent = isFull
+        ? `${i.nama_instansi} (maksimal ${MAX_ADMIN_PER_INSTANSI} admin)`
+        : i.nama_instansi;
+
+      if (isFull) {
+        opt.disabled = true;
+        opt.dataset.full = "1";
+      }
+
       selectEl.appendChild(opt);
     });
+
     if(selectedId !== null && selectedId !== ""){
       selectEl.value = String(selectedId);
     }
@@ -479,11 +871,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function loadAdmins(){
-    const res = await fetch(API_ADMINS, { credentials:"same-origin", headers: { "Accept":"application/json" } });
-    const json = await res.json().catch(()=> ({}));
-    ADMINS_CACHE = Array.isArray(json.data) ? json.data : (json?.data?.data ?? []);
-    applyAdminFilter();
+  async function loadAdmins(showLoading = true){
+    if (showLoading) {
+      setTableLoading('Memuat data admin...');
+    }
+
+    try {
+      const res = await fetch(API_ADMINS, { credentials:"same-origin", headers: { "Accept":"application/json" } });
+      const json = await res.json().catch(()=> ({}));
+      ADMINS_CACHE = Array.isArray(json.data) ? json.data : (json?.data?.data ?? []);
+      applyAdminFilter();
+    } catch (err) {
+      console.error(err);
+      const tbody = document.getElementById("penggunaTableBody");
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center py-4 text-danger">
+              Gagal memuat data pengguna.
+            </td>
+          </tr>
+        `;
+      }
+      document.getElementById("totalAdmin").innerText = 0;
+      document.getElementById("aktifAdmin").innerText = 0;
+      document.getElementById("nonaktifAdmin").innerText = 0;
+    }
   }
 
   function renderAdminsTable(data){
@@ -638,21 +1051,45 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".btn-edit").forEach(btn => {
       btn.onclick = async () => {
         const role = (btn.dataset.role || "").toLowerCase();
+        const currentUserId = btn.dataset.id || null;
+        const currentInstansiId = btn.dataset.instansi || null;
 
-        document.getElementById("edit_id_pengguna").value = btn.dataset.id;
-        document.getElementById("edit_nama_lengkap").value = btn.dataset.nama || "";
-        document.getElementById("edit_username").value = btn.dataset.username || "";
-        document.getElementById("edit_email").value = btn.dataset.email || "";
-        document.getElementById("edit_role").value = role || "admin_instansi";
-        document.getElementById("edit_status").value = (btn.dataset.status || "aktif");
-        document.getElementById("edit_kata_sandi").value = "";
+        setButtonLoading(btn, true, 'Memuat...');
 
-        await loadInstansi();
-        fillInstansiSelect(document.getElementById("edit_id_instansi"), btn.dataset.instansi || "");
+        try {
+          document.getElementById("edit_id_pengguna").value = btn.dataset.id;
+          document.getElementById("edit_nama_lengkap").value = btn.dataset.nama || "";
+          document.getElementById("edit_username").value = btn.dataset.username || "";
+          document.getElementById("edit_email").value = btn.dataset.email || "";
+          document.getElementById("edit_role").value = role || "admin_instansi";
+          document.getElementById("edit_status").value = (btn.dataset.status || "aktif");
+          document.getElementById("edit_kata_sandi").value = "";
 
-        setEditModeByRole(role);
+          await loadInstansi(document.getElementById("edit_id_instansi"));
+          fillInstansiSelect(
+            document.getElementById("edit_id_instansi"),
+            currentInstansiId,
+            currentUserId,
+            currentInstansiId
+          );
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).show();
+          setEditModeByRole(role);
+          clearFormErrors(document.getElementById("formEditAdmin"));
+
+          initialEditData = {
+            nama_lengkap: document.getElementById("edit_nama_lengkap").value || "",
+            username: document.getElementById("edit_username").value || "",
+            email: document.getElementById("edit_email").value || "",
+            id_instansi: document.getElementById("edit_id_instansi").value || "",
+            role: document.getElementById("edit_role").value || "",
+            status: document.getElementById("edit_status").value || "",
+            kata_sandi: ""
+          };
+
+          bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).show();
+        } finally {
+          setButtonLoading(btn, false);
+        }
       };
     });
 
@@ -693,8 +1130,47 @@ document.addEventListener("DOMContentLoaded", () => {
   bindTogglePassword("btnToggleEditPass", "edit_kata_sandi");
 
   document.getElementById("modalTambahAdmin").addEventListener("shown.bs.modal", async ()=>{
-    await loadInstansi();
-    fillInstansiSelect(document.getElementById("tambah_id_instansi"));
+    const selectTambah = document.getElementById("tambah_id_instansi");
+    setSelectLoading(selectTambah, 'Memuat instansi...');
+    await loadInstansi(selectTambah);
+    await loadAdmins(false);
+    fillInstansiSelect(selectTambah);
+  });
+
+  document.getElementById("modalTambahAdmin").addEventListener("hidden.bs.modal", ()=>{
+    resetTambahAdminForm();
+  });
+
+  document.getElementById("modalEditAdmin").addEventListener("hidden.bs.modal", ()=>{
+    resetEditAdminForm();
+  });
+
+  document.getElementById("formTambahAdmin")?.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('input', () => clearFieldError(document.getElementById("formTambahAdmin"), el.name));
+    el.addEventListener('change', () => {
+      clearFieldError(document.getElementById("formTambahAdmin"), el.name);
+
+      if (el.name === 'id_instansi') {
+        validateInstansiLimit(document.getElementById("formTambahAdmin"), 'id_instansi', el.value);
+      }
+    });
+  });
+
+  document.getElementById("formEditAdmin")?.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('input', () => clearFieldError(document.getElementById("formEditAdmin"), el.name));
+    el.addEventListener('change', () => {
+      clearFieldError(document.getElementById("formEditAdmin"), el.name);
+
+      if (el.name === 'id_instansi') {
+        validateInstansiLimit(
+          document.getElementById("formEditAdmin"),
+          'id_instansi',
+          el.value,
+          document.getElementById("edit_id_pengguna")?.value || null,
+          initialEditData?.id_instansi || null
+        );
+      }
+    });
   });
 
   document.getElementById("formTambahAdmin").addEventListener("submit", async function(e){
@@ -703,6 +1179,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = this;
     const modalTambahEl = document.getElementById("modalTambahAdmin");
     const modalTambah = bootstrap.Modal.getOrCreateInstance(modalTambahEl);
+    const submitBtn = document.getElementById("btnSubmitTambahAdmin");
+
+    if (!validateTambahAdminForm(form)) {
+      return;
+    }
+
+    setButtonLoading(submitBtn, true, 'Menyimpan...');
 
     try{
       const fd = new FormData(form);
@@ -718,14 +1201,24 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal menambahkan admin. (${res.status})`);
+
+      if(!res.ok) {
+        if (res.status === 422 && json?.errors) {
+          Object.entries(json.errors).forEach(([field, messages]) => {
+            setFieldError(form, field, Array.isArray(messages) ? messages[0] : messages);
+          });
+          return;
+        }
+        throw new Error(json.message || `Gagal menambahkan admin. (${res.status})`);
+      }
 
       form.reset();
+      clearFormErrors(form);
 
       modalTambahEl.addEventListener("hidden.bs.modal", async function handleHidden() {
         modalTambahEl.removeEventListener("hidden.bs.modal", handleHidden);
 
-        await loadAdmins();
+        await loadAdmins(true);
         showNotif("success", "Berhasil Ditambahkan", "Admin berhasil ditambahkan.");
       });
 
@@ -734,26 +1227,73 @@ document.addEventListener("DOMContentLoaded", () => {
     }catch(err){
       console.error(err);
       showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    } finally {
+      setButtonLoading(submitBtn, false);
     }
   });
 
   document.getElementById("formEditAdmin").addEventListener("submit", async function(e){
     e.preventDefault();
 
+    const form = this;
     const id = document.getElementById("edit_id_pengguna").value;
     const role = (document.getElementById("edit_role").value || "").toLowerCase();
     const isSuperAdmin = role === "super_admin";
+    const submitBtn = document.getElementById("btnSubmitEditAdmin");
+
+    if (!validateEditAdminForm(form)) {
+      return;
+    }
+
+    const currentData = {
+      nama_lengkap: document.getElementById("edit_nama_lengkap").value || "",
+      username: document.getElementById("edit_username").value || "",
+      email: document.getElementById("edit_email").value || "",
+      id_instansi: document.getElementById("edit_id_instansi").value || "",
+      role: document.getElementById("edit_role").value || "",
+      status: document.getElementById("edit_status").value || "",
+      kata_sandi: document.getElementById("edit_kata_sandi").value || ""
+    };
+
+    const tidakAdaPerubahan =
+      initialEditData &&
+      currentData.nama_lengkap === initialEditData.nama_lengkap &&
+      currentData.username === initialEditData.username &&
+      currentData.email === initialEditData.email &&
+      currentData.id_instansi === initialEditData.id_instansi &&
+      currentData.role === initialEditData.role &&
+      currentData.status === initialEditData.status &&
+      !currentData.kata_sandi;
+
+    if (tidakAdaPerubahan) {
+      showTopAlert("Tidak ada data yang diubah.", "warning");
+      return;
+    }
+
+    if (
+      !validateInstansiLimit(
+        form,
+        'id_instansi',
+        currentData.id_instansi,
+        id,
+        initialEditData?.id_instansi || null
+      )
+    ) {
+      return;
+    }
+
+    setButtonLoading(submitBtn, true, 'Menyimpan...');
 
     try{
       const fd = new FormData();
 
-      fd.append("nama_lengkap", document.getElementById("edit_nama_lengkap").value || "");
-      fd.append("username", document.getElementById("edit_username").value || "");
-      fd.append("email", document.getElementById("edit_email").value || "");
-      fd.append("kata_sandi", document.getElementById("edit_kata_sandi").value || "");
-      fd.append("role", document.getElementById("edit_role").value || "");
-      fd.append("status", document.getElementById("edit_status").value || "");
-      fd.append("id_instansi", document.getElementById("edit_id_instansi").value || "");
+      fd.append("nama_lengkap", currentData.nama_lengkap);
+      fd.append("username", currentData.username);
+      fd.append("email", currentData.email);
+      fd.append("kata_sandi", currentData.kata_sandi);
+      fd.append("role", currentData.role);
+      fd.append("status", currentData.status);
+      fd.append("id_instansi", currentData.id_instansi);
       fd.append("_method", "PUT");
 
       const res = await fetch(`${API_ADMINS}/${id}`, {
@@ -763,7 +1303,16 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       const json = await res.json().catch(()=> ({}));
-      if(!res.ok) throw new Error(json.message || `Gagal menyimpan perubahan. (${res.status})`);
+
+      if(!res.ok) {
+        if (res.status === 422 && json?.errors) {
+          Object.entries(json.errors).forEach(([field, messages]) => {
+            setFieldError(form, field, Array.isArray(messages) ? messages[0] : messages);
+          });
+          return;
+        }
+        throw new Error(json.message || `Gagal menyimpan perubahan. (${res.status})`);
+      }
 
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditAdmin")).hide();
 
@@ -785,7 +1334,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      await loadAdmins();
+      await loadAdmins(true);
       showNotif(
         "success",
         "Berhasil Diperbarui",
@@ -796,11 +1345,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }catch(err){
       console.error(err);
       showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    } finally {
+      setButtonLoading(submitBtn, false);
     }
   });
 
   document.getElementById("btnConfirmToggleStatus").addEventListener("click", async ()=>{
     if(!toggleTargetId) return;
+
+    const btn = document.getElementById("btnConfirmToggleStatus");
+    setButtonLoading(btn, true, 'Mengubah...');
 
     try{
       const res = await fetch(`${API_ADMINS}/${toggleTargetId}/toggle-status`, {
@@ -813,17 +1367,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalToggleStatus")).hide();
 
-      await loadAdmins();
+      await loadAdmins(true);
       showNotif("success", "Berhasil", "Status admin berhasil diubah.");
       toggleTargetId = null;
     }catch(err){
       console.error(err);
       showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
 
   document.getElementById("btnConfirmHapusAdmin").addEventListener("click", async ()=>{
     if(!deleteTargetId) return;
+
+    const btn = document.getElementById("btnConfirmHapusAdmin");
+    setButtonLoading(btn, true, 'Menghapus...');
 
     try{
       const fd = new FormData();
@@ -840,16 +1399,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalHapusAdmin")).hide();
 
-      await loadAdmins();
+      await loadAdmins(true);
       showNotif("success", "Berhasil Dihapus", "Admin berhasil dihapus.");
       deleteTargetId = null;
     }catch(err){
       console.error(err);
       showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
 
-  loadAdmins();
+  loadAdmins(true);
 
 });
 </script>
