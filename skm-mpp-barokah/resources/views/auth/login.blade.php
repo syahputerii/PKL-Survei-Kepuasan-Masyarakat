@@ -12,25 +12,20 @@
   @vite('resources/css/auth.css')
 
   <style>
-    /* Hilangkan garis biru */
     .line { display: none !important; }
 
-    /* Buat layout lebih "fit" */
     .wrap { padding: 18px 18px 22px; }
     .panel { padding: 34px 36px; }
 
-    /* Kalau tinggi layar kecil, kurangi padding supaya tombol tidak ketutup */
     @media (max-height: 760px) {
       .panel { padding: 26px 26px; }
       .grid { min-height: 480px; }
     }
 
-    /* Saat lock: field login selain email terlihat disabled */
     .is-locked .btn-login { opacity: .55; cursor: not-allowed; }
     .is-locked input:not(#inpEmail), .is-locked button.pwbtn { opacity: .7; cursor: not-allowed; }
-    .is-locked a.forgot { pointer-events: none; opacity: .6; }
+    .is-locked a.forgot { pointer-events: auto; opacity: 1; }
 
-    /* Box lock warna khusus */
     .errorbox.lockbox{
       background:#fff7ed;
       color:#9a3412;
@@ -49,7 +44,7 @@
 @php
   // retryAfter dikirim dari controller (atau session saat POST balik)
   $retryAfter = (int) (session('retry_after') ?? ($retryAfter ?? 0));
-  $lockedEmail = strtolower(trim((string) (session('locked_email') ?? old('email') ?? '')));
+  $lockedEmail = trim((string) (session('locked_email') ?? old('email') ?? ''));
 @endphp
 
 <header class="topbar">
@@ -236,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let debounceTimer = null;
 
   function normalizeEmail(email) {
-    return String(email || '').trim().toLowerCase();
+    return String(email || '').trim();
   }
 
   function lockKeyByEmail(email) {
@@ -367,11 +362,9 @@ document.addEventListener("DOMContentLoaded", () => {
     debounceTimer = setTimeout(checkLockStatusFromServer, 300);
   }
 
-  // retryAfter dari server (detik) + email yang sedang lock
   let retryAfterFromServer = {{ (int) $retryAfter }};
   let lockedEmailFromServer = @json($lockedEmail);
 
-  // simpan lock ke localStorage berdasarkan email terkait
   if (retryAfterFromServer > 0 && lockedEmailFromServer) {
     const lockUntil = Date.now() + (retryAfterFromServer * 1000);
     localStorage.setItem(lockKeyByEmail(lockedEmailFromServer), String(lockUntil));
@@ -389,7 +382,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // sinkron antar tab untuk email yang sama
   window.addEventListener('storage', (e) => {
     const currentEmail = normalizeEmail(inpEmail ? inpEmail.value : '');
     if (e.key === lockKeyByEmail(currentEmail)) {
@@ -399,7 +391,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderLockForCurrentEmail();
 
-  // jika ada email awal dari old input, cek juga ke server
   if (normalizeEmail(inpEmail ? inpEmail.value : '')) {
     checkLockStatusFromServer();
   }

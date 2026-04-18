@@ -25,9 +25,12 @@ class AdminForgotPasswordController extends Controller
             'username.required' => 'Username wajib diisi.',
         ]);
 
+        $email = trim((string) $request->email);
+        $username = trim((string) $request->username);
+
         $admin = DB::table('admin')
-            ->where('email', $request->email)
-            ->where('username', $request->username)
+            ->whereRaw('BINARY email = ?', [$email])
+            ->whereRaw('BINARY username = ?', [$username])
             ->first();
 
         if (!$admin) {
@@ -39,7 +42,7 @@ class AdminForgotPasswordController extends Controller
         }
 
         $status = Password::broker('admins')->sendResetLink([
-            'email' => $request->email
+            'email' => $email
         ]);
 
         if ($status === Password::RESET_LINK_SENT) {

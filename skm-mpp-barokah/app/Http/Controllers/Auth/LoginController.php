@@ -28,7 +28,8 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $email = strtolower(trim((string) $request->input('email', '')));
+        // JANGAN strtolower, supaya email case-sensitive
+        $email = trim((string) $request->input('email', ''));
         $key = $this->failKey($request, $email);
 
         $retryAfter = $this->getRetryAfter($request, $key);
@@ -69,7 +70,8 @@ class LoginController extends Controller
 
         $remember = $request->boolean('remember');
 
-        $user = Admin::where('email', $email)->first();
+        // Cari user berdasarkan email ASLI, tanpa strtolower
+        $user = Admin::whereRaw('BINARY email = ?', [$email])->first();
 
         if (!$user) {
             $retryAfter = $this->hitFail($request, $key);
@@ -83,6 +85,7 @@ class LoginController extends Controller
                 ]);
         }
 
+        // Password sudah case-sensitive secara default
         if (!Hash::check($credentials['password'], $user->kata_sandi)) {
             $retryAfter = $this->hitFail($request, $key);
 
@@ -132,7 +135,8 @@ class LoginController extends Controller
 
     public function lockStatus(Request $request)
     {
-        $email = strtolower(trim((string) $request->query('email', '')));
+        // JANGAN strtolower
+        $email = trim((string) $request->query('email', ''));
 
         if (!$email) {
             return response()->json([
@@ -172,7 +176,8 @@ class LoginController extends Controller
 
     private function failKey(Request $request, string $email): string
     {
-        $email = strtolower(trim($email));
+        // JANGAN strtolower
+        $email = trim($email);
         $ip = $request->ip() ?? '0.0.0.0';
 
         return "login_fail:{$email}|{$ip}";
@@ -211,7 +216,8 @@ class LoginController extends Controller
     private function getRetryAfter(Request $request, ?string $failKey = null): int
     {
         if (!$failKey) {
-            $email = strtolower(trim((string) $request->input('email', '')));
+            // JANGAN strtolower
+            $email = trim((string) $request->input('email', ''));
             if (!$email) {
                 return 0;
             }
