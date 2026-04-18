@@ -3,6 +3,83 @@
 @section('title', 'Data Instansi dan Layanan')
 @section('page-title', 'Data Instansi dan Layanan')
 
+@push('styles')
+<style>
+    .sa-input-error {
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.12) !important;
+    }
+
+    .sa-field-error {
+        min-height: 20px;
+        margin-top: 6px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #dc2626;
+    }
+
+    .sa-notif-modal .modal-dialog {
+        max-width: 420px;
+    }
+
+    .sa-notif-modal .modal-content {
+        border: 0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .sa-notif-modal__icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+    }
+
+    .sa-notif-modal__icon i {
+        font-size: 28px;
+    }
+
+    .sa-notif-modal__title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+        line-height: 1.35;
+    }
+
+    .sa-notif-modal__text {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
+
+    .sa-notif-modal__btn {
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 20px;
+        width: 100%;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, #2563eb, #60a5fa);
+    }
+
+    .sa-notif-modal__btn:hover {
+        color: #fff;
+        opacity: .95;
+    }
+
+    #topAlertBox {
+        transition: all 0.25s ease;
+        min-width: 280px;
+        max-width: 340px;
+    }
+</style>
+@endpush
+
 @section('content')
 @php
     function initials($text) {
@@ -113,30 +190,48 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form id="formTambahInstansi">
+                <form id="formTambahInstansi" novalidate>
                     <div class="row g-3">
                         <div class="col-md-8">
                             <label class="form-label fw-semibold">Nama Instansi</label>
-                            <input type="text" name="nama_instansi" class="form-control sa-input-modern" placeholder="Masukkan nama instansi" required>
+                            <input
+                                type="text"
+                                name="nama_instansi"
+                                class="form-control sa-input-modern"
+                                placeholder="Masukkan nama instansi"
+                            >
+                            <div class="sa-field-error" data-error-for="nama_instansi"></div>
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Singkatan</label>
-                            <input type="text" name="singkatan" class="form-control sa-input-modern" placeholder="Contoh: Disdukcapil">
+                            <input
+                                type="text"
+                                name="singkatan"
+                                class="form-control sa-input-modern"
+                                placeholder="Contoh: Disdukcapil"
+                            >
+                            <div class="sa-field-error" data-error-for="singkatan"></div>
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Daftar Layanan</label>
-                            <textarea name="layanan" class="form-control sa-input-modern" rows="4" placeholder="Satu layanan per baris" required></textarea>
-                            <div class="form-text">Contoh: Pelayanan A, lalu Enter, lalu Pelayanan B</div>
-                        </div>
+                       <div class="col-12">
+                        <label class="form-label fw-semibold">Daftar Layanan</label>
+                        <textarea
+                            name="layanan"
+                            class="form-control sa-input-modern"
+                            rows="4"
+                            placeholder="Satu layanan per baris"
+                        ></textarea>
+                        <div class="sa-field-error" data-error-for="layanan"></div>
+                        <div class="form-text">Contoh: Pelayanan A, lalu Enter, lalu Pelayanan B</div>
+                    </div>
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer border-0">
                 <button type="button" class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" form="formTambahInstansi" class="btn sa-btn-primary-color">
+                <button type="submit" form="formTambahInstansi" class="btn sa-btn-primary-color" id="btnSubmitTambahInstansi">
                     Simpan
                 </button>
             </div>
@@ -157,18 +252,28 @@
             </div>
 
             <div class="modal-body pt-3">
-                <form id="formEditInstansi">
+                <form id="formEditInstansi" novalidate>
                     <input type="hidden" name="id_instansi" id="edit_id">
 
                     <div class="row g-3">
                         <div class="col-md-8">
                             <label class="form-label fw-semibold">Nama Instansi</label>
-                            <input name="nama_instansi" id="edit_nama" class="form-control sa-input-modern" required>
+                            <input
+                                name="nama_instansi"
+                                id="edit_nama"
+                                class="form-control sa-input-modern"
+                            >
+                            <div class="sa-field-error" data-error-for="nama_instansi"></div>
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Singkatan</label>
-                            <input name="singkatan" id="edit_singkatan" class="form-control sa-input-modern">
+                            <input
+                                name="singkatan"
+                                id="edit_singkatan"
+                                class="form-control sa-input-modern"
+                            >
+                            <div class="sa-field-error" data-error-for="singkatan"></div>
                         </div>
 
                         <div class="col-md-4">
@@ -177,6 +282,7 @@
                                 <option value="aktif">Aktif</option>
                                 <option value="nonaktif">Nonaktif</option>
                             </select>
+                            <div class="sa-field-error" data-error-for="status"></div>
                         </div>
                     </div>
                 </form>
@@ -184,7 +290,7 @@
 
             <div class="modal-footer border-0">
                 <button class="btn sa-btn-soft-color" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" form="formEditInstansi" class="btn sa-btn-primary-color">
+                <button type="submit" form="formEditInstansi" class="btn sa-btn-primary-color" id="btnSubmitEditInstansi">
                     Simpan Perubahan
                 </button>
             </div>
@@ -216,6 +322,7 @@
                             Tambah
                         </button>
                     </div>
+                    <div class="sa-field-error" id="layananBaruError"></div>
                 </div>
             </div>
 
@@ -287,24 +394,30 @@
 </div>
 
 {{-- MODAL: Notifikasi --}}
-<div class="modal fade" id="modalNotif" tabindex="-1" aria-hidden="true">
+<div class="modal fade sa-notif-modal" id="modalNotif" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4 sa-instansi-modal">
-            <div class="modal-body text-center p-4">
-                <div id="notifIcon"
-                     class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-                     style="width:64px;height:64px;">
-                    <i id="notifIconInner" class="bi" style="font-size:28px;"></i>
+        <div class="modal-content p-3 text-center">
+            <div class="modal-body px-3 py-4 px-md-4">
+                <div id="notifIcon" class="sa-notif-modal__icon">
+                    <i id="notifIconInner" class="bi"></i>
                 </div>
 
-                <h5 class="fw-bold mb-2" id="notifTitle">Berhasil</h5>
-                <p class="text-muted mb-3" id="notifMessage">Data berhasil diproses.</p>
+                <div class="sa-notif-modal__title" id="notifTitle">Berhasil</div>
+                <div class="sa-notif-modal__text" id="notifMessage">Data berhasil diproses.</div>
 
-                <button type="button" class="btn sa-btn-primary-color w-100" data-bs-dismiss="modal">
+                <button type="button" class="btn sa-notif-modal__btn" data-bs-dismiss="modal">
                     Tutup
                 </button>
             </div>
         </div>
+    </div>
+</div>
+
+{{-- POPUP ATAS --}}
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 2000;">
+    <div id="topAlertBox" class="alert alert-warning alert-dismissible fade d-none shadow border-0 rounded-3" role="alert">
+        <span id="topAlertMessage">Pesan notifikasi</span>
+        <button type="button" class="btn-close" id="topAlertClose" aria-label="Close"></button>
     </div>
 </div>
 
@@ -315,6 +428,7 @@ const API = "/api/super-admin/instansi";
 let currentInstansi = null;
 let INSTANSI_CACHE = [];
 let deleteLayananId = null;
+let currentLayananNames = [];
 
 function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -329,8 +443,73 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
+function normalizeLayananName(value) {
+    return String(value || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+}
+
+function getUniqueNonEmptyLayanan(lines) {
+    return lines
+        .map(line => String(line || '').trim().replace(/\s+/g, ' '))
+        .filter(line => line !== '');
+}
+
+function findDuplicateLayanan(lines) {
+    const seen = new Set();
+
+    for (const line of lines) {
+        const normalized = normalizeLayananName(line);
+        if (!normalized) continue;
+
+        if (seen.has(normalized)) {
+            return line;
+        }
+
+        seen.add(normalized);
+    }
+
+    return null;
+}
+
+function setButtonLoading(button, isLoading, loadingText = 'Memproses...') {
+    if (!button) return;
+
+    if (isLoading) {
+        if (!button.dataset.originalHtml) {
+            button.dataset.originalHtml = button.innerHTML;
+        }
+
+        button.disabled = true;
+        button.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            ${loadingText}
+        `;
+    } else {
+        button.disabled = false;
+        if (button.dataset.originalHtml) {
+            button.innerHTML = button.dataset.originalHtml;
+        }
+    }
+}
+
+function setTableLoading(message = 'Memuat data...') {
+    const tbody = document.getElementById("instansiTableBody");
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                ${message}
+            </td>
+        </tr>
+    `;
+}
+
 /* ======================================================
-   NOTIF MODAL
+   NOTIF MODAL + POPUP ATAS
 ====================================================== */
 const modalNotifEl = document.getElementById("modalNotif");
 const notifTitle = document.getElementById("notifTitle");
@@ -355,6 +534,159 @@ function showNotif(type, title, message) {
     bootstrap.Modal.getOrCreateInstance(modalNotifEl).show();
 }
 
+function showTopAlert(message, type = 'warning') {
+    const box = document.getElementById('topAlertBox');
+    const text = document.getElementById('topAlertMessage');
+    const btnClose = document.getElementById('topAlertClose');
+
+    if (!box || !text) return;
+
+    box.className = 'alert alert-dismissible fade shadow border-0 rounded-3';
+    box.classList.add(`alert-${type}`);
+
+    text.textContent = message || 'Terjadi notifikasi.';
+    box.classList.remove('d-none');
+
+    setTimeout(() => {
+        box.classList.add('show');
+    }, 10);
+
+    const hideAlert = () => {
+        box.classList.remove('show');
+        setTimeout(() => {
+            box.classList.add('d-none');
+        }, 200);
+    };
+
+    if (btnClose) {
+        btnClose.onclick = hideAlert;
+    }
+
+    setTimeout(hideAlert, 2500);
+}
+
+/* ======================================================
+   VALIDASI INLINE FORM
+====================================================== */
+function setFieldError(form, fieldName, message) {
+    const field = form.querySelector(`[name="${fieldName}"]`);
+    const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+
+    if (field) {
+        field.classList.add('sa-input-error');
+    }
+
+    if (errorEl) {
+        errorEl.textContent = message || '';
+    }
+}
+
+function clearFieldError(form, fieldName) {
+    const field = form.querySelector(`[name="${fieldName}"]`);
+    const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+
+    if (field) {
+        field.classList.remove('sa-input-error');
+    }
+
+    if (errorEl) {
+        errorEl.textContent = '';
+    }
+}
+
+function clearFormErrors(form) {
+    form.querySelectorAll('.sa-input-error').forEach(el => {
+        el.classList.remove('sa-input-error');
+    });
+
+    form.querySelectorAll('.sa-field-error').forEach(el => {
+        el.textContent = '';
+    });
+}
+
+function resetTambahInstansiForm() {
+    const form = document.getElementById("formTambahInstansi");
+    if (!form) return;
+
+    form.reset();
+    clearFormErrors(form);
+}
+
+function resetEditInstansiForm() {
+    const form = document.getElementById("formEditInstansi");
+    if (!form) return;
+
+    form.reset();
+    clearFormErrors(form);
+}
+
+function resetKelolaLayananForm() {
+    if (inputLayananBaru) {
+        inputLayananBaru.value = '';
+        inputLayananBaru.classList.remove('sa-input-error');
+    }
+
+    if (layananBaruError) {
+        layananBaruError.textContent = '';
+    }
+
+    currentLayananNames = [];
+}
+
+function validateTambahInstansiForm(form) {
+    clearFormErrors(form);
+
+    const namaInstansi = form.querySelector('[name="nama_instansi"]')?.value?.trim() || '';
+    const singkatan = form.querySelector('[name="singkatan"]')?.value?.trim() || '';
+    const layananRaw = form.querySelector('[name="layanan"]')?.value || '';
+    const layananRows = getUniqueNonEmptyLayanan(layananRaw.split(/\r\n|\r|\n/));
+
+    let isValid = true;
+
+    if (!namaInstansi) {
+        setFieldError(form, 'nama_instansi', 'Nama instansi wajib diisi.');
+        isValid = false;
+    }
+
+    if (!singkatan) {
+        setFieldError(form, 'singkatan', 'Singkatan wajib diisi.');
+        isValid = false;
+    }
+
+    if (layananRows.length === 0) {
+        setFieldError(form, 'layanan', 'Daftar layanan wajib diisi.');
+        isValid = false;
+    }
+
+    const duplicateLayanan = findDuplicateLayanan(layananRows);
+    if (duplicateLayanan) {
+        setFieldError(form, 'layanan', `Nama layanan tidak boleh sama. Duplikat: "${duplicateLayanan}".`);
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+function validateEditInstansiForm(form) {
+    clearFormErrors(form);
+
+    const namaInstansi = form.querySelector('[name="nama_instansi"]')?.value?.trim() || '';
+    const singkatan = form.querySelector('[name="singkatan"]')?.value?.trim() || '';
+    let isValid = true;
+
+    if (!namaInstansi) {
+        setFieldError(form, 'nama_instansi', 'Nama instansi wajib diisi.');
+        isValid = false;
+    }
+
+    if (!singkatan) {
+        setFieldError(form, 'singkatan', 'Singkatan wajib diisi.');
+        isValid = false;
+    }
+
+    return isValid;
+}
+
 /* ======================================================
    DROPDOWN
 ====================================================== */
@@ -374,10 +706,10 @@ function reinitDropdowns(){
 ====================================================== */
 function attachEvents(){
     document.querySelectorAll(".btn-edit")
-        .forEach(b => b.onclick = () => openEdit(b.dataset.id));
+        .forEach(b => b.onclick = () => openEdit(b.dataset.id, b));
 
     document.querySelectorAll(".btn-kelola")
-        .forEach(b => b.onclick = () => openLayanan(b.dataset.id));
+        .forEach(b => b.onclick = () => openLayanan(b.dataset.id, b));
 
     document.querySelectorAll(".btn-hapus")
         .forEach(b => b.onclick = () => openHapusModal(b.dataset.id));
@@ -392,6 +724,19 @@ function renderInstansiTable(data){
 
     let total = 0;
     let aktif = 0;
+
+    if (!Array.isArray(data) || data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                    Tidak ada data instansi.
+                </td>
+            </tr>
+        `;
+        document.getElementById("totalInstansi").innerText = 0;
+        document.getElementById("aktifInstansi").innerText = 0;
+        return;
+    }
 
     data.forEach((item,i)=>{
         total++;
@@ -502,12 +847,32 @@ function applyInstansiFilter(){
 /* ======================================================
    LOAD DATA
 ====================================================== */
-async function loadInstansi() {
-    const res = await fetch(API, { credentials:"same-origin" });
-    const json = await res.json();
+async function loadInstansi(showLoading = true) {
+    if (showLoading) {
+        setTableLoading('Memuat data...');
+    }
 
-    INSTANSI_CACHE = Array.isArray(json.data) ? json.data : [];
-    applyInstansiFilter();
+    try {
+        const res = await fetch(API, { credentials:"same-origin" });
+        const json = await res.json();
+
+        INSTANSI_CACHE = Array.isArray(json.data) ? json.data : [];
+        applyInstansiFilter();
+    } catch (err) {
+        console.error(err);
+        const tbody = document.getElementById("instansiTableBody");
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center text-danger py-4">
+                        Gagal memuat data instansi.
+                    </td>
+                </tr>
+            `;
+        }
+        document.getElementById("totalInstansi").innerText = 0;
+        document.getElementById("aktifInstansi").innerText = 0;
+    }
 }
 
 /* ======================================================
@@ -524,11 +889,73 @@ if(searchInput){
 }
 
 /* ======================================================
+   AUTO CLEAR ERROR
+====================================================== */
+const formTambahInstansi = document.getElementById("formTambahInstansi");
+const formEditInstansi = document.getElementById("formEditInstansi");
+const inputLayananBaru = document.getElementById("inputLayananBaru");
+const layananBaruError = document.getElementById("layananBaruError");
+const btnTambahLayanan = document.getElementById("btnTambahLayanan");
+
+formTambahInstansi?.querySelectorAll('input, textarea, select').forEach(el => {
+    el.addEventListener('input', () => {
+        clearFieldError(formTambahInstansi, el.name);
+    });
+
+    el.addEventListener('change', () => {
+        clearFieldError(formTambahInstansi, el.name);
+    });
+});
+
+formEditInstansi?.querySelectorAll('input, textarea, select').forEach(el => {
+    el.addEventListener('input', () => {
+        clearFieldError(formEditInstansi, el.name);
+    });
+
+    el.addEventListener('change', () => {
+        clearFieldError(formEditInstansi, el.name);
+    });
+});
+
+inputLayananBaru?.addEventListener('input', () => {
+    inputLayananBaru.classList.remove('sa-input-error');
+    if (layananBaruError) {
+        layananBaruError.textContent = '';
+    }
+});
+
+/* ======================================================
+   RESET SAAT MODAL DITUTUP / BATAL
+====================================================== */
+const modalTambahInstansiEl = document.getElementById("modalTambahInstansi");
+const modalEditInstansiEl = document.getElementById("modalEditInstansi");
+const modalKelolaLayananEl = document.getElementById("modalKelolaLayanan");
+
+modalTambahInstansiEl?.addEventListener('hidden.bs.modal', () => {
+    resetTambahInstansiForm();
+});
+
+modalEditInstansiEl?.addEventListener('hidden.bs.modal', () => {
+    resetEditInstansiForm();
+});
+
+modalKelolaLayananEl?.addEventListener('hidden.bs.modal', () => {
+    resetKelolaLayananForm();
+});
+
+/* ======================================================
    TAMBAH INSTANSI
 ====================================================== */
 document.getElementById("formTambahInstansi")
 .addEventListener("submit", async function(e){
     e.preventDefault();
+
+    if (!validateTambahInstansiForm(this)) {
+        return;
+    }
+
+    const submitBtn = document.getElementById("btnSubmitTambahInstansi");
+    setButtonLoading(submitBtn, true, 'Menyimpan...');
 
     try {
         const res = await fetch(API,{
@@ -538,46 +965,92 @@ document.getElementById("formTambahInstansi")
             headers:{ "X-CSRF-TOKEN": getCsrfToken() }
         });
 
-        if(!res.ok) throw new Error("Gagal menyimpan instansi.");
+        if(!res.ok) {
+            const json = await res.json().catch(() => null);
+            throw new Error(json?.message || "Gagal menyimpan instansi.");
+        }
 
         this.reset();
+        clearFormErrors(this);
 
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById("modalTambahInstansi")
         ).hide();
 
-        loadInstansi();
+        await loadInstansi();
         showNotif("success", "Berhasil Disimpan", "Instansi berhasil ditambahkan.");
     } catch (err) {
         console.error(err);
         showNotif("error", "Gagal", err.message || "Terjadi kesalahan saat menyimpan.");
+    } finally {
+        setButtonLoading(submitBtn, false);
     }
 });
 
 /* ======================================================
    EDIT INSTANSI
 ====================================================== */
-function openEdit(id){
+function openEdit(id, triggerBtn = null){
     const row = INSTANSI_CACHE.find(x => x.id_instansi == id);
     if(!row) return;
 
-    edit_id.value = id;
-    edit_nama.value = row.nama_instansi;
-    edit_singkatan.value = row.singkatan ?? "";
-    edit_status.value = row.status;
+    if (triggerBtn) {
+        setButtonLoading(triggerBtn, true, 'Memuat...');
+    }
 
-    bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("modalEditInstansi")
-    ).show();
+    try {
+        edit_id.value = id;
+        edit_nama.value = row.nama_instansi;
+        edit_singkatan.value = row.singkatan ?? "";
+        edit_status.value = row.status;
+
+        clearFormErrors(document.getElementById("formEditInstansi"));
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalEditInstansi")
+        ).show();
+    } finally {
+        if (triggerBtn) {
+            setButtonLoading(triggerBtn, false);
+        }
+    }
 }
 
 document.getElementById("formEditInstansi")
 .addEventListener("submit", async function(e){
     e.preventDefault();
 
+    if (!validateEditInstansiForm(this)) {
+        return;
+    }
+
     const id = edit_id.value;
     const fd = new FormData(this);
+    const submitBtn = document.getElementById("btnSubmitEditInstansi");
+
+    const row = INSTANSI_CACHE.find(x => x.id_instansi == id);
+    const namaBaru = String(fd.get('nama_instansi') || '').trim();
+    const singkatanBaru = String(fd.get('singkatan') || '').trim();
+    const statusBaru = String(fd.get('status') || '').trim();
+
+    if (row) {
+        const namaLama = String(row.nama_instansi || '').trim();
+        const singkatanLama = String(row.singkatan || '').trim();
+        const statusLama = String(row.status || '').trim();
+
+        const tidakAdaPerubahan =
+            namaBaru === namaLama &&
+            singkatanBaru === singkatanLama &&
+            statusBaru === statusLama;
+
+        if (tidakAdaPerubahan) {
+            showTopAlert('Tidak ada data yang diubah.', 'warning');
+            return;
+        }
+    }
+
     fd.append("_method","PUT");
+    setButtonLoading(submitBtn, true, 'Menyimpan...');
 
     try {
         const res = await fetch(`${API}/${id}`,{
@@ -589,15 +1062,19 @@ document.getElementById("formEditInstansi")
 
         if(!res.ok) throw new Error("Gagal memperbarui instansi.");
 
+        clearFormErrors(this);
+
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById("modalEditInstansi")
         ).hide();
 
-        loadInstansi();
+        await loadInstansi();
         showNotif("success", "Berhasil Diperbarui", "Data instansi berhasil diperbarui.");
     } catch (err) {
         console.error(err);
         showNotif("error", "Gagal", err.message || "Terjadi kesalahan saat update.");
+    } finally {
+        setButtonLoading(submitBtn, false);
     }
 });
 
@@ -616,6 +1093,9 @@ function openHapusModal(id){
 document.getElementById("btnConfirmHapusInstansi").addEventListener("click", async () => {
     if(!deleteTargetId) return;
 
+    const btn = document.getElementById("btnConfirmHapusInstansi");
+    setButtonLoading(btn, true, 'Menghapus...');
+
     try {
         const res = await fetch(`${API}/${deleteTargetId}`,{
             method:"DELETE",
@@ -629,12 +1109,14 @@ document.getElementById("btnConfirmHapusInstansi").addEventListener("click", asy
             document.getElementById("modalHapusInstansi")
         ).hide();
 
-        loadInstansi();
+        await loadInstansi();
         showNotif("success", "Berhasil Dihapus", "Instansi berhasil dihapus.");
         deleteTargetId = null;
     } catch (err) {
         console.error(err);
         showNotif("error", "Gagal", err.message || "Terjadi kesalahan saat hapus.");
+    } finally {
+        setButtonLoading(btn, false);
     }
 });
 
@@ -657,6 +1139,9 @@ function openHapusLayananModal(id, namaLayanan = ''){
 document.getElementById("btnConfirmHapusLayanan").addEventListener("click", async () => {
     if(!deleteLayananId) return;
 
+    const btn = document.getElementById("btnConfirmHapusLayanan");
+    setButtonLoading(btn, true, 'Menghapus...');
+
     try {
         const res = await fetch(`/api/super-admin/layanan/${deleteLayananId}`,{
             method:"DELETE",
@@ -670,63 +1155,154 @@ document.getElementById("btnConfirmHapusLayanan").addEventListener("click", asyn
             document.getElementById("modalHapusLayanan")
         ).hide();
 
-        openLayanan(currentInstansi);
-        loadInstansi();
+        await openLayanan(currentInstansi);
+        await loadInstansi(false);
         showNotif("success", "Berhasil", "Layanan berhasil dihapus.");
         deleteLayananId = null;
     } catch (err) {
         console.error(err);
         showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+    } finally {
+        setButtonLoading(btn, false);
     }
 });
 
 /* ======================================================
    KELOLA LAYANAN
 ====================================================== */
-async function openLayanan(id){
+async function openLayanan(id, triggerBtn = null){
     currentInstansi = id;
 
-    const res = await fetch(`${API}/${id}/layanan`, { credentials:"same-origin" });
-    const { data } = await res.json();
+    if (triggerBtn) {
+        setButtonLoading(triggerBtn, true, 'Memuat...');
+    }
 
-    layananList.innerHTML = "";
+    layananList.innerHTML = `
+        <div class="text-center text-muted py-3">
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Memuat layanan...
+        </div>
+    `;
 
-    data.forEach(l=>{
-        layananList.innerHTML += `
-        <div class="d-flex gap-2 align-items-center p-2 rounded-3 border bg-white">
-            <input class="form-control sa-input-modern" value="${escapeHtml(l.nama_layanan)}" disabled>
-            <button class="btn btn-light btn-sm sa-action-btn text-danger"
-                onclick="openHapusLayananModal(${l.id_layanan}, '${String(l.nama_layanan ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">
-                <i class="bi bi-trash3"></i>
-            </button>
-        </div>`;
-    });
+    try {
+        const res = await fetch(`${API}/${id}/layanan`, { credentials:"same-origin" });
+        const { data } = await res.json();
 
-    bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("modalKelolaLayanan")
-    ).show();
+        layananList.innerHTML = "";
+        currentLayananNames = [];
+
+        data.forEach(l=>{
+            currentLayananNames.push(normalizeLayananName(l.nama_layanan));
+
+            layananList.innerHTML += `
+            <div class="d-flex gap-2 align-items-center p-2 rounded-3 border bg-white">
+                <input class="form-control sa-input-modern" value="${escapeHtml(l.nama_layanan)}" disabled>
+                <button class="btn btn-light btn-sm sa-action-btn text-danger"
+                    onclick="openHapusLayananModal(${l.id_layanan}, '${String(l.nama_layanan ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>`;
+        });
+
+        if (data.length === 0) {
+            layananList.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    Belum ada layanan.
+                </div>
+            `;
+        }
+
+        if (layananBaruError) {
+            layananBaruError.textContent = '';
+        }
+        if (inputLayananBaru) {
+            inputLayananBaru.classList.remove('sa-input-error');
+            inputLayananBaru.value = '';
+        }
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalKelolaLayanan")
+        ).show();
+    } catch (err) {
+        console.error(err);
+        layananList.innerHTML = `
+            <div class="text-center text-danger py-3">
+                Gagal memuat layanan.
+            </div>
+        `;
+        showNotif("error", "Gagal", "Terjadi kesalahan saat memuat layanan.");
+    } finally {
+        if (triggerBtn) {
+            setButtonLoading(triggerBtn, false);
+        }
+    }
 }
 
 btnTambahLayanan.onclick = async ()=>{
-    if(!inputLayananBaru.value) return;
+    const namaLayanan = inputLayananBaru.value.trim();
+    const normalizedNamaLayanan = normalizeLayananName(namaLayanan);
+
+    inputLayananBaru.classList.remove('sa-input-error');
+    if (layananBaruError) {
+        layananBaruError.textContent = '';
+    }
+
+    if(!namaLayanan) {
+        inputLayananBaru.classList.add('sa-input-error');
+        if (layananBaruError) {
+            layananBaruError.textContent = 'Nama layanan wajib diisi.';
+        }
+        inputLayananBaru.focus();
+        return;
+    }
+
+    if (currentLayananNames.includes(normalizedNamaLayanan)) {
+        inputLayananBaru.classList.add('sa-input-error');
+        if (layananBaruError) {
+            layananBaruError.textContent = 'Nama layanan tidak boleh sama dengan layanan yang sudah ada.';
+        }
+        inputLayananBaru.focus();
+        return;
+    }
+
+    setButtonLoading(btnTambahLayanan, true, 'Menambah...');
 
     try {
         const res = await fetch(`${API}/${currentInstansi}/layanan`,{
             method:"POST",
             credentials:"same-origin",
             headers:{ "X-CSRF-TOKEN": getCsrfToken() },
-            body:new URLSearchParams({ nama_layanan:inputLayananBaru.value })
+            body:new URLSearchParams({ nama_layanan:namaLayanan })
         });
 
-        if(!res.ok) throw new Error("Gagal menambah layanan.");
+        if(!res.ok) {
+            const json = await res.json().catch(() => null);
+
+            inputLayananBaru.classList.add('sa-input-error');
+            if (layananBaruError) {
+                layananBaruError.textContent = json?.message || 'Gagal menambah layanan.';
+            }
+
+            throw new Error(json?.message || "Gagal menambah layanan.");
+        }
 
         inputLayananBaru.value="";
-        openLayanan(currentInstansi);
+        if (layananBaruError) {
+            layananBaruError.textContent = '';
+        }
+        inputLayananBaru.classList.remove('sa-input-error');
+
+        await openLayanan(currentInstansi);
 
         showNotif("success", "Berhasil", "Layanan berhasil ditambahkan.");
     } catch (err) {
         console.error(err);
-        showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+
+        if (!layananBaruError?.textContent) {
+            showNotif("error", "Gagal", err.message || "Terjadi kesalahan.");
+        }
+    } finally {
+        setButtonLoading(btnTambahLayanan, false);
     }
 };
 
