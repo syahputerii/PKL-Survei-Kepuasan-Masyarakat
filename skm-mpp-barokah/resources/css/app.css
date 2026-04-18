@@ -11741,3 +11741,99 @@ main .container {
         padding: 0.7rem 0.75rem !important;
     }
 }
+/* =========================================================
+   MOBILE FIX - MANAJEMEN PENGGUNA / STAT CARD
+========================================================= */
+@media (max-width: 767.98px) {
+    .sa-pengguna-stat-list {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100%;
+    }
+
+    .sa-pengguna-stat-card {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 12px 10px !important;
+        border-radius: 16px;
+    }
+
+    .sa-pengguna-stat-card__icon {
+        width: 40px !important;
+        height: 40px !important;
+        flex: 0 0 40px !important;
+    }
+
+    .sa-pengguna-stat-card__icon i {
+        font-size: 16px !important;
+    }
+
+    .sa-pengguna-stat-card > div:last-child {
+        min-width: 0;
+    }
+
+    .sa-pengguna-stat-card__label {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+
+    .sa-pengguna-stat-card__value {
+        font-size: 22px !important;
+        line-height: 1.1 !important;
+        margin-top: 4px;
+    }
+}
+/* =========================================================
+   MOBILE FIX - PERTANYAAN KUESIONER / INFO CARD
+========================================================= */
+@media (max-width: 767.98px) {
+    .sa-pertanyaan-info {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100%;
+    }
+
+    .sa-pertanyaan-info__item {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 12px 10px !important;
+        border-radius: 16px;
+        display: flex !important;
+        align-items: center;
+        gap: 10px !important;
+    }
+
+    .sa-pertanyaan-info__icon {
+        width: 40px !important;
+        height: 40px !important;
+        flex: 0 0 40px !important;
+    }
+
+    .sa-pertanyaan-info__icon i {
+        font-size: 16px !important;
+    }
+
+    .sa-pertanyaan-info__item > div:last-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .sa-pertanyaan-info__label {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+
+    .sa-pertanyaan-info__value {
+        font-size: 18px !important;
+        line-height: 1.2 !important;
+        margin-top: 4px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+}
