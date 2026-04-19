@@ -254,30 +254,56 @@
   </div>
 
   <div class="modal fade modal-modern" id="modalDownloadSuccess" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
-    <div class="modal-content rounded-4 border-0 shadow-sm">
-      <div class="modal-header border-0 pb-1 px-4 pt-4">
-        <h5 class="modal-title fw-bold mb-0" style="font-size: 1.75rem;">Download Berhasil</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+      <div class="modal-content rounded-4 border-0 shadow-sm">
+        <div class="modal-header border-0 pb-1 px-4 pt-4">
+          <h5 class="modal-title fw-bold mb-0" style="font-size: 1.75rem;">Download Berhasil</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
 
         <div class="modal-body text-center px-4 pt-2 pb-2">
-        <div class="mb-3">
-          <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+          <div class="mb-3">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+          </div>
+          <p class="mb-0 text-muted" id="downloadSuccessText" style="font-size: 1rem;">
+            Laporan berhasil didownload.
+          </p>
         </div>
-        <p class="mb-0 text-muted" id="downloadSuccessText" style="font-size: 1rem;">
-          Laporan berhasil didownload.
-        </p>
-      </div>
 
         <div class="modal-footer border-0 justify-content-center pt-2 pb-4">
-        <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
-          OK
-        </button>
+          <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
+            OK
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>
+
+  <div class="modal fade modal-modern" id="modalValidationWarning" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+      <div class="modal-content rounded-4 border-0 shadow-sm">
+        <div class="modal-header border-0 pb-1 px-4 pt-4">
+          <h5 class="modal-title fw-bold mb-0" style="font-size: 1.75rem;">Validasi Form</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body text-center px-4 pt-2 pb-2">
+          <div class="mb-3">
+            <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 3rem;"></i>
+          </div>
+          <p class="mb-0 text-muted" id="validationWarningText" style="font-size: 1rem;">
+            Tanggal awal wajib diisi.
+          </p>
+        </div>
+
+        <div class="modal-footer border-0 justify-content-center pt-2 pb-4">
+          <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   @endpush
 
   @push('scripts')
@@ -323,9 +349,25 @@
       const downloadSuccessText = document.getElementById('downloadSuccessText');
       const downloadSuccessModal = modalDownloadSuccessEl ? new bootstrap.Modal(modalDownloadSuccessEl) : null;
 
+      const modalValidationWarningEl = document.getElementById('modalValidationWarning');
+      const validationWarningText = document.getElementById('validationWarningText');
+      const validationWarningModal = modalValidationWarningEl ? new bootstrap.Modal(modalValidationWarningEl) : null;
+
       let serviceChart = null;
       let satisfactionChart = null;
       let searchTimer = null;
+
+      function showValidationWarning(message) {
+        if (validationWarningText) {
+          validationWarningText.textContent = message || 'Terjadi kesalahan validasi.';
+        }
+
+        if (validationWarningModal) {
+          validationWarningModal.show();
+        } else {
+          alert(message || 'Terjadi kesalahan validasi.');
+        }
+      }
 
       function getParams(page = 1) {
         const formData = new FormData(formFilter);
@@ -658,8 +700,42 @@
         const endDate = formData.get('end_date');
         const format = formData.get('format') || 'pdf';
 
-        if (startDate) params.set('start_date', startDate);
-        if (endDate) params.set('end_date', endDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (!startDate) {
+          showValidationWarning('Tanggal awal wajib diisi.');
+          return;
+        }
+
+        if (!endDate) {
+          showValidationWarning('Tanggal akhir wajib diisi.');
+          return;
+        }
+
+        const startDateObj = new Date(startDate);
+        const endDateObj = new Date(endDate);
+
+        startDateObj.setHours(0, 0, 0, 0);
+        endDateObj.setHours(0, 0, 0, 0);
+
+        if (startDateObj > today) {
+          showValidationWarning('Tanggal awal tidak boleh melebihi hari ini.');
+          return;
+        }
+
+        if (endDateObj > today) {
+          showValidationWarning('Tanggal akhir tidak boleh melebihi hari ini.');
+          return;
+        }
+
+        if (endDateObj < startDateObj) {
+          showValidationWarning('Rentang tanggal tidak valid. Tanggal akhir harus sama atau setelah tanggal awal.');
+          return;
+        }
+
+        params.set('start_date', startDate);
+        params.set('end_date', endDate);
         params.set('format', format);
 
         const originalText = btnExport.innerHTML;
@@ -671,13 +747,32 @@
             method: 'GET',
             headers: {
               'X-Requested-With': 'XMLHttpRequest',
-              'Accept': '*/*'
+              'Accept': 'application/json'
             },
             credentials: 'same-origin'
           });
 
           if (!response.ok) {
-            throw new Error('Gagal mendownload laporan.');
+            let errorMessage = 'Gagal mendownload laporan.';
+            const contentType = response.headers.get('Content-Type') || '';
+
+            if (contentType.includes('application/json')) {
+              const errorData = await response.json();
+
+              if (errorData?.errors) {
+                const firstError = Object.values(errorData.errors)[0];
+
+                if (Array.isArray(firstError) && firstError.length > 0) {
+                  errorMessage = firstError[0];
+                } else if (typeof firstError === 'string') {
+                  errorMessage = firstError;
+                }
+              } else if (errorData?.message) {
+                errorMessage = errorData.message;
+              }
+            }
+
+            throw new Error(errorMessage);
           }
 
           const blob = await response.blob();
@@ -711,7 +806,7 @@
           }
         } catch (error) {
           console.error(error);
-          alert(error.message || 'Terjadi kesalahan saat mendownload laporan.');
+          showValidationWarning(error.message || 'Terjadi kesalahan saat mendownload laporan.');
         } finally {
           btnExport.disabled = false;
           btnExport.innerHTML = originalText;

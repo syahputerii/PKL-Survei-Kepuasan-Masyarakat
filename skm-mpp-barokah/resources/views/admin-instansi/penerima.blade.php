@@ -74,10 +74,10 @@
         <div class="skm-card filter-panel p-3 mb-3">
           <div class="section-title mb-1">Filter Data Penerima</div>
 
-          <form method="GET" action="{{ route('admin-instansi.penerima') }}" class="row g-3">
+          <form method="GET" action="{{ route('admin-instansi.penerima') }}" class="row g-3" id="formFilterPenerima">
             <div class="col-12 col-md-3">
               <label class="form-label">Status</label>
-              <select class="form-select" name="status">
+              <select class="form-select" name="status" id="filterStatus">
                 <option value="">Semua</option>
                 <option value="queued" @selected(request('status')==='queued')>Dalam antrean</option>
                 <option value="sending" @selected(request('status')==='sending')>Sedang dikirim</option>
@@ -90,17 +90,35 @@
 
             <div class="col-12 col-md-3">
               <label class="form-label">Tanggal Mulai</label>
-              <input type="date" class="form-control" name="start_date" value="{{ request('start_date') }}">
+              <input
+                type="date"
+                class="form-control"
+                name="start_date"
+                id="filterStartDate"
+                value="{{ request('start_date') }}"
+              >
             </div>
 
             <div class="col-12 col-md-3">
               <label class="form-label">Tanggal Akhir</label>
-              <input type="date" class="form-control" name="end_date" value="{{ request('end_date') }}">
+              <input
+                type="date"
+                class="form-control"
+                name="end_date"
+                id="filterEndDate"
+                value="{{ request('end_date') }}"
+              >
             </div>
 
             <div class="col-12 col-md-3 d-flex align-items-end gap-2">
-              <button class="btn btn-primary btn-filter w-100" type="submit">
-                <i class="bi bi-funnel me-1"></i> Filter Data
+              <button class="btn btn-primary btn-filter w-100" type="submit" id="btnFilterPenerima">
+                <span class="btn-text">
+                  <i class="bi bi-funnel me-1"></i> Filter Data
+                </span>
+                <span class="btn-loading d-none">
+                  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                  Memfilter...
+                </span>
               </button>
               <a class="btn btn-reset w-100" href="{{ route('admin-instansi.penerima') }}">
                 Reset
@@ -248,30 +266,51 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
 
-      <form method="POST" action="{{ route('admin-instansi.penerima.store') }}" id="formAddRecipient">
+      <form method="POST" action="{{ route('admin-instansi.penerima.store') }}" id="formAddRecipient" novalidate>
         @csrf
 
         <div class="modal-body">
           <div class="row g-3">
             <div class="col-12">
-              <label class="form-label">Nama</label>
-              <input type="text" class="form-control" name="name" placeholder="Nama penerima" required>
+              <label class="form-label">Nama*</label>
+              <input
+                type="text"
+                class="form-control"
+                name="name"
+                id="nameInput"
+                placeholder="Nama penerima"
+              >
+              <div class="invalid-feedback d-none" id="nameInlineError">
+                Nama wajib diisi.
+              </div>
             </div>
 
             <div class="col-12">
               <label class="form-label">Nomor WhatsApp*</label>
-              <input type="text" class="form-control" name="wa" placeholder="contoh: 62812xxxxxxx" required>
+              <input
+                type="text"
+                class="form-control"
+                name="wa"
+                id="waInput"
+                placeholder="contoh: 62812xxxxxxx"
+              >
               <div class="form-text">Gunakan format 62xxxxxxxxxx.</div>
+              <div class="invalid-feedback d-none" id="waInlineError">
+                Format nomor WhatsApp tidak valid. Gunakan format 62xxxxxxxxxx.
+              </div>
             </div>
 
             <div class="col-12">
               <label class="form-label">Jenis Layanan*</label>
-              <select class="form-select" name="service" id="serviceSelect" required>
+              <select class="form-select" name="service" id="serviceSelect">
                 <option value="">Pilih layanan...</option>
                 @foreach ($services as $s)
                   <option value="{{ $s->id_layanan }}">{{ $s->nama_layanan }}</option>
                 @endforeach
               </select>
+              <div class="invalid-feedback d-none" id="serviceInlineError">
+                Jenis layanan wajib dipilih.
+              </div>
             </div>
 
             <div class="col-12">
@@ -290,7 +329,13 @@
 
         <div class="modal-footer">
           <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-modal-submit">Simpan & Kirim</button>
+          <button type="submit" class="btn btn-modal-submit" id="btnSubmitRecipient">
+            <span class="btn-text">Simpan & Kirim</span>
+            <span class="btn-loading d-none">
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Menyimpan...
+            </span>
+          </button>
         </div>
       </form>
     </div>
@@ -346,6 +391,32 @@
   </div>
 </div>
 
+<div class="modal fade modal-modern" id="modalValidationWarning" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content rounded-4 border-0 shadow-sm">
+      <div class="modal-header border-0 pb-1 px-4 pt-4">
+        <h5 class="modal-title fw-bold mb-0" style="font-size: 1.75rem;">Validasi Form</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+
+      <div class="modal-body text-center px-4 pt-2 pb-2">
+        <div class="mb-3">
+          <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 3rem;"></i>
+        </div>
+        <p class="mb-0 text-muted" id="validationWarningText" style="font-size: 1rem;">
+          Semua form wajib diisi.
+        </p>
+      </div>
+
+      <div class="modal-footer border-0 justify-content-center pt-2 pb-4">
+        <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="position-fixed top-0 end-0 p-3" style="z-index: 1080">
   <div id="adminQrToast"
        class="toast align-items-center text-bg-success border-0"
@@ -372,9 +443,66 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalEl = document.getElementById('modalAddRecipient');
   const alertEl = document.getElementById('ajaxAlert');
 
+  const nameInput = document.getElementById('nameInput');
+  const nameInlineError = document.getElementById('nameInlineError');
+
   const serviceSelect = document.getElementById('serviceSelect');
+  const serviceInlineError = document.getElementById('serviceInlineError');
+
   const waPreview = document.getElementById('waPreview');
   const surveyUrl = document.getElementById('surveyUrlHidden')?.value || '';
+  const waInput = document.getElementById('waInput');
+  const waInlineError = document.getElementById('waInlineError');
+
+  const filterForm = document.getElementById('formFilterPenerima');
+  const filterStartDate = document.getElementById('filterStartDate');
+  const filterEndDate = document.getElementById('filterEndDate');
+
+  const btnSubmitRecipient = document.getElementById('btnSubmitRecipient');
+  const btnFilterPenerima = document.getElementById('btnFilterPenerima');
+
+  const modalValidationWarningEl = document.getElementById('modalValidationWarning');
+  const validationWarningText = document.getElementById('validationWarningText');
+  const validationWarningModal = modalValidationWarningEl ? new bootstrap.Modal(modalValidationWarningEl) : null;
+
+  function showValidationWarning(message) {
+    if (validationWarningText) {
+      validationWarningText.textContent = message || 'Terjadi kesalahan validasi.';
+    }
+
+    if (validationWarningModal) {
+      validationWarningModal.show();
+    } else {
+      alert(message || 'Terjadi kesalahan validasi.');
+    }
+  }
+
+  function setButtonLoading(button, isLoading, loadingText = 'Memproses...') {
+    if (!button) return;
+
+    const textEl = button.querySelector('.btn-text');
+    const loadingEl = button.querySelector('.btn-loading');
+
+    if (isLoading) {
+      button.disabled = true;
+
+      if (textEl) textEl.classList.add('d-none');
+      if (loadingEl) {
+        loadingEl.classList.remove('d-none');
+        loadingEl.classList.add('d-inline-flex', 'align-items-center');
+      } else {
+        button.textContent = loadingText;
+      }
+    } else {
+      button.disabled = false;
+
+      if (textEl) textEl.classList.remove('d-none');
+      if (loadingEl) {
+        loadingEl.classList.add('d-none');
+        loadingEl.classList.remove('d-inline-flex', 'align-items-center');
+      }
+    }
+  }
 
   function buildPreview(serviceName) {
     const layananText = serviceName ? `"${serviceName}"` : 'layanan yang dipilih';
@@ -389,9 +517,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const serviceName = selected ? selected.text : '';
     if (waPreview) waPreview.value = buildPreview(serviceName);
   }
-
-  serviceSelect?.addEventListener('change', renderPreview);
-  modalEl?.addEventListener('shown.bs.modal', renderPreview);
 
   function showAlert(type, msg) {
     alertEl.className = `alert alert-${type}`;
@@ -412,55 +537,175 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function buildStatusBadge(status) {
     const map = {
-      queued: {
-        label: 'Dalam antrean',
-        cls: 'badge-not-filled',
-        icon: 'bi-hourglass-split'
-      },
-      sending: {
-        label: 'Sedang dikirim',
-        cls: 'badge-not-filled',
-        icon: 'bi-arrow-repeat'
-      },
-      sent: {
-        label: 'Sudah dikirim',
-        cls: 'badge-sent',
-        icon: 'bi-send'
-      },
-      not_filled: {
-        label: 'Belum diisi',
-        cls: 'badge-not-filled',
-        icon: 'bi-clock-history'
-      },
-      filled: {
-        label: 'Sudah isi',
-        cls: 'badge-filled',
-        icon: 'bi-check2-circle'
-      },
-      failed: {
-        label: 'Gagal kirim',
-        cls: 'badge-failed',
-        icon: 'bi-x-circle'
-      }
+      queued: { label: 'Dalam antrean', cls: 'badge-not-filled', icon: 'bi-hourglass-split' },
+      sending: { label: 'Sedang dikirim', cls: 'badge-not-filled', icon: 'bi-arrow-repeat' },
+      sent: { label: 'Sudah dikirim', cls: 'badge-sent', icon: 'bi-send' },
+      not_filled: { label: 'Belum diisi', cls: 'badge-not-filled', icon: 'bi-clock-history' },
+      filled: { label: 'Sudah isi', cls: 'badge-filled', icon: 'bi-check2-circle' },
+      failed: { label: 'Gagal kirim', cls: 'badge-failed', icon: 'bi-x-circle' }
     };
 
-    const item = map[status] || {
-      label: status || '-',
-      cls: '',
-      icon: 'bi-info-circle'
-    };
+    const item = map[status] || { label: status || '-', cls: '', icon: 'bi-info-circle' };
 
     return `<span class="badge-soft ${item.cls}"><i class="bi ${item.icon}"></i>${escapeHtml(item.label)}</span>`;
   }
 
+  function setFieldInvalid(input, errorEl, message) {
+    if (!input) return;
+    input.classList.add('is-invalid');
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.remove('d-none');
+      errorEl.classList.add('d-block');
+    }
+  }
+
+  function clearFieldInvalid(input, errorEl) {
+    if (!input) return;
+    input.classList.remove('is-invalid');
+    if (errorEl) {
+      errorEl.classList.add('d-none');
+      errorEl.classList.remove('d-block');
+    }
+  }
+
+  function validateNameField() {
+    const value = (nameInput?.value || '').trim();
+
+    if (!value) {
+      setFieldInvalid(nameInput, nameInlineError, 'Nama wajib diisi.');
+      return false;
+    }
+
+    clearFieldInvalid(nameInput, nameInlineError);
+    return true;
+  }
+
+  function validateServiceField() {
+    const value = serviceSelect?.value || '';
+
+    if (!value) {
+      setFieldInvalid(serviceSelect, serviceInlineError, 'Jenis layanan wajib dipilih.');
+      return false;
+    }
+
+    clearFieldInvalid(serviceSelect, serviceInlineError);
+    return true;
+  }
+
+  function validateWhatsappNumber() {
+    const value = (waInput?.value || '').trim();
+    const regex = /^62[0-9]{8,15}$/;
+
+    if (!value) {
+      setFieldInvalid(waInput, waInlineError, 'Nomor WhatsApp wajib diisi.');
+      return false;
+    }
+
+    if (!regex.test(value)) {
+      setFieldInvalid(waInput, waInlineError, 'Format nomor WhatsApp tidak valid. Gunakan format 62xxxxxxxxxx.');
+      return false;
+    }
+
+    clearFieldInvalid(waInput, waInlineError);
+    return true;
+  }
+
+  function validateRecipientForm() {
+    const isNameValid = validateNameField();
+    const isWaValid = validateWhatsappNumber();
+    const isServiceValid = validateServiceField();
+
+    return isNameValid && isWaValid && isServiceValid;
+  }
+
+  function resetRecipientFormState() {
+    if (form) {
+      form.reset();
+    }
+
+    clearFieldInvalid(nameInput, nameInlineError);
+    clearFieldInvalid(waInput, waInlineError);
+    clearFieldInvalid(serviceSelect, serviceInlineError);
+
+    if (alertEl) {
+      alertEl.classList.add('d-none');
+      alertEl.textContent = '';
+      alertEl.className = 'alert d-none';
+    }
+
+    setButtonLoading(btnSubmitRecipient, false);
+    renderPreview();
+  }
+
+  serviceSelect?.addEventListener('change', function () {
+    renderPreview();
+    validateServiceField();
+  });
+
+  modalEl?.addEventListener('shown.bs.modal', renderPreview);
+
+  nameInput?.addEventListener('input', validateNameField);
+  nameInput?.addEventListener('blur', validateNameField);
+
+  waInput?.addEventListener('input', validateWhatsappNumber);
+  waInput?.addEventListener('blur', validateWhatsappNumber);
+
+  filterForm?.addEventListener('submit', function (e) {
+    const startDate = filterStartDate?.value || '';
+    const endDate = filterEndDate?.value || '';
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (!startDate) {
+      e.preventDefault();
+      showValidationWarning('Tanggal mulai wajib diisi.');
+      return;
+    }
+
+    if (!endDate) {
+      e.preventDefault();
+      showValidationWarning('Tanggal akhir wajib diisi.');
+      return;
+    }
+
+    const startDateObj = new Date(startDate);
+    const endDateObj = new Date(endDate);
+
+    startDateObj.setHours(0, 0, 0, 0);
+    endDateObj.setHours(0, 0, 0, 0);
+
+    if (startDateObj > today) {
+      e.preventDefault();
+      showValidationWarning('Tanggal mulai tidak boleh melebihi hari ini.');
+      return;
+    }
+
+    if (endDateObj > today) {
+      e.preventDefault();
+      showValidationWarning('Tanggal akhir tidak boleh melebihi hari ini.');
+      return;
+    }
+
+    if (endDateObj < startDateObj) {
+      e.preventDefault();
+      showValidationWarning('Rentang tanggal tidak valid. Tanggal akhir harus sama atau setelah tanggal mulai.');
+      return;
+    }
+
+    setButtonLoading(btnFilterPenerima, true, 'Memfilter...');
+  });
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const oldText = submitBtn.textContent;
+    if (!validateRecipientForm()) {
+      showAlert('danger', 'Silakan lengkapi semua field dengan format yang benar.');
+      return;
+    }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Menyimpan...';
+    setButtonLoading(btnSubmitRecipient, true, 'Menyimpan...');
 
     try {
       const csrf =
@@ -487,6 +732,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!res.ok || !data.ok) {
         if (data?.errors) {
+          if (data.errors.name) {
+            setFieldInvalid(nameInput, nameInlineError, data.errors.name[0] || 'Nama wajib diisi.');
+          }
+
+          if (data.errors.wa) {
+            setFieldInvalid(waInput, waInlineError, data.errors.wa[0] || 'Format nomor WhatsApp tidak valid.');
+          }
+
+          if (data.errors.service) {
+            setFieldInvalid(serviceSelect, serviceInlineError, data.errors.service[0] || 'Jenis layanan wajib dipilih.');
+          }
+
           const firstKey = Object.keys(data.errors)[0];
           showAlert('danger', data.errors[firstKey]?.[0] || 'Terjadi kesalahan.');
         } else {
@@ -531,9 +788,6 @@ document.addEventListener('DOMContentLoaded', () => {
         tbody.prepend(tr);
       }
 
-      form.reset();
-      renderPreview();
-
       const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
       modal.hide();
 
@@ -541,9 +795,12 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error(err);
       showAlert('danger', 'Terjadi error jaringan/server.');
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = oldText;
+      setButtonLoading(btnSubmitRecipient, false);
     }
+  });
+
+  modalEl?.addEventListener('hidden.bs.modal', function () {
+    resetRecipientFormState();
   });
 });
 
@@ -558,9 +815,7 @@ function copyAdminSurveyLink() {
       toastEl.classList.add('text-bg-success');
       toastBody.textContent = 'Link survei berhasil disalin.';
 
-      const toast = new bootstrap.Toast(toastEl, {
-        delay: 2000
-      });
+      const toast = new bootstrap.Toast(toastEl, { delay: 2000 });
       toast.show();
     })
     .catch(() => {
@@ -568,16 +823,13 @@ function copyAdminSurveyLink() {
       toastEl.classList.add('text-bg-danger');
       toastBody.textContent = 'Gagal menyalin link survei.';
 
-      const toast = new bootstrap.Toast(toastEl, {
-        delay: 2500
-      });
+      const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
       toast.show();
     });
 }
 
 function printAdminQrOnly() {
   const surveyUrl = "{{ route('masyarakat.survei') }}";
-
   const printWindow = window.open('', '_blank', 'width=800,height=600');
 
   printWindow.document.write(`
