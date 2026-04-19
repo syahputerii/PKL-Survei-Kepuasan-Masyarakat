@@ -11,6 +11,8 @@
     $heroPath = public_path('images/hero-skm.jpg');
     $hasHeroImg = file_exists($heroPath);
     $heroBg = asset('images/hero-skm.jpg');
+
+    $today = now()->format('Y-m-d');
 @endphp
 
 <div class="sa-dashboard-v2 sa-dashboard-v2-compact">
@@ -270,12 +272,12 @@
                         <div class="row g-3 align-items-end">
                             <div class="col-12 col-lg-3">
                                 <label for="saReportStartDate" class="form-label fw-semibold">Tanggal Awal</label>
-                                <input type="date" id="saReportStartDate" class="form-control">
+                                <input type="date" id="saReportStartDate" class="form-control" max="{{ $today }}">
                             </div>
 
                             <div class="col-12 col-lg-3">
                                 <label for="saReportEndDate" class="form-label fw-semibold">Tanggal Akhir</label>
-                                <input type="date" id="saReportEndDate" class="form-control">
+                                <input type="date" id="saReportEndDate" class="form-control" max="{{ $today }}">
                             </div>
 
                             <div class="col-12 col-md-4 col-lg-2">
@@ -478,6 +480,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeController = null;
     let latestRequestId = 0;
 
+    // Tambahan: tanggal hari ini untuk pembatasan tanggal laporan
+    const today = '{{ $today }}';
+
     function formatDateTime(value) {
         if (!value) return '-';
 
@@ -491,29 +496,56 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showAlertModal(message, type = 'warning') {
-    if (!saAlertModal) {
-        alert(message);
-        return;
+        if (!saAlertModal) {
+            alert(message);
+            return;
+        }
+
+        if (saAlertModalText) {
+            saAlertModalText.textContent = message;
+        }
+
+        if (saAlertModalIcon) {
+            saAlertModalIcon.className = 'bi';
+
+            if (type === 'error') {
+                saAlertModalIcon.classList.add('bi-x-circle-fill', 'text-danger');
+            } else if (type === 'success') {
+                saAlertModalIcon.classList.add('bi-check-circle-fill', 'text-success');
+            } else {
+                saAlertModalIcon.classList.add('bi-exclamation-triangle-fill', 'text-warning');
+            }
+        }
+
+        saAlertModal.show();
     }
 
-    if (saAlertModalText) {
-        saAlertModalText.textContent = message;
-    }
+    function setDateMaxLimit() {
+        if (reportStartDateEl) {
+            reportStartDateEl.setAttribute('max', today);
+        }
 
-    if (saAlertModalIcon) {
-        saAlertModalIcon.className = 'bi';
-
-        if (type === 'error') {
-            saAlertModalIcon.classList.add('bi-x-circle-fill', 'text-danger');
-        } else if (type === 'success') {
-            saAlertModalIcon.classList.add('bi-check-circle-fill', 'text-success');
-        } else {
-            saAlertModalIcon.classList.add('bi-exclamation-triangle-fill', 'text-warning');
+        if (reportEndDateEl) {
+            reportEndDateEl.setAttribute('max', today);
         }
     }
 
-    saAlertModal.show();
-}
+    function validateFutureDate(inputEl, label) {
+        if (!inputEl) return true;
+
+        const value = inputEl.value?.trim() || '';
+
+        if (!value) return true;
+
+        if (value > today) {
+            inputEl.value = '';
+            showAlertModal(`${label} tidak boleh melebihi tanggal hari ini.`, 'warning');
+            inputEl.focus();
+            return false;
+        }
+
+        return true;
+    }
 
     function renderEmptyState(containerId, message) {
         const box = document.getElementById(containerId);
@@ -1136,6 +1168,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadDashboard();
     loadPublicSetting();
+    setDateMaxLimit();
+
+    reportStartDateEl?.addEventListener('change', () => {
+        validateFutureDate(reportStartDateEl, 'Tanggal awal');
+    });
+
+    reportEndDateEl?.addEventListener('change', () => {
+        validateFutureDate(reportEndDateEl, 'Tanggal akhir');
+    });
 
     periodeSelect?.addEventListener('change', () => {
         const periode = periodeSelect.value;
@@ -1153,6 +1194,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (reportStartDateEl) reportStartDateEl.value = '';
         if (reportEndDateEl) reportEndDateEl.value = '';
         if (exportFormat) exportFormat.value = 'pdf';
+        setDateMaxLimit();
     });
 
     exportBtn?.addEventListener('click', async () => {
@@ -1168,6 +1210,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!endDate) {
             showAlertModal('Tanggal akhir wajib diisi.', 'warning');
+            reportEndDateEl?.focus();
+            return;
+        }
+
+        if (startDate > today) {
+            showAlertModal('Tanggal awal tidak boleh melebihi tanggal hari ini.', 'warning');
+            reportStartDateEl.value = '';
+            reportStartDateEl?.focus();
+            return;
+        }
+
+        if (endDate > today) {
+            showAlertModal('Tanggal akhir tidak boleh melebihi tanggal hari ini.', 'warning');
+            reportEndDateEl.value = '';
             reportEndDateEl?.focus();
             return;
         }
