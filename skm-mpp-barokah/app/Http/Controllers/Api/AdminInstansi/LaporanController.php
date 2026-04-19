@@ -432,8 +432,18 @@ class LaporanController extends Controller
     {
         $request->validate([
             'format'     => ['required', 'in:pdf,xlsx,csv'],
-            'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
+            'start_date' => ['required', 'date', 'before_or_equal:today'],
+            'end_date'   => ['required', 'date', 'after_or_equal:start_date', 'before_or_equal:today'],
+        ], [
+            'format.required'            => 'Format file wajib dipilih.',
+            'format.in'                  => 'Format file tidak valid.',
+            'start_date.required'        => 'Tanggal awal wajib diisi.',
+            'start_date.date'            => 'Tanggal awal tidak valid.',
+            'start_date.before_or_equal' => 'Tanggal awal tidak boleh melebihi hari ini.',
+            'end_date.required'          => 'Tanggal akhir wajib diisi.',
+            'end_date.date'              => 'Tanggal akhir tidak valid.',
+            'end_date.after_or_equal'    => 'Rentang tanggal tidak valid. Tanggal akhir harus sama atau setelah tanggal awal.',
+            'end_date.before_or_equal'   => 'Tanggal akhir tidak boleh melebihi hari ini.',
         ]);
 
         $admin = $this->getAdminInstansi();

@@ -33,32 +33,57 @@ class PenerimaController extends Controller
 
         $isInstansiAktif = strtolower((string) ($instansi->status ?? '')) === 'aktif';
 
-        // Hanya layanan milik instansi admin
         $services = Layanan::where('id_instansi', $idInstansi)
             ->orderBy('nama_layanan')
             ->get(['id_layanan', 'nama_layanan']);
 
-        // Hanya penerima milik instansi admin
+        $request->validate([
+            'status'     => ['nullable', 'string'],
+            'start_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'end_date'   => ['nullable', 'date', 'after_or_equal:start_date', 'before_or_equal:today'],
+        ], [
+            'start_date.date'              => 'Tanggal mulai tidak valid.',
+            'start_date.before_or_equal'   => 'Tanggal mulai tidak boleh melebihi hari ini.',
+            'end_date.date'                => 'Tanggal akhir tidak valid.',
+            'end_date.after_or_equal'      => 'Rentang tanggal tidak valid. Tanggal akhir harus sama atau setelah tanggal mulai.',
+            'end_date.before_or_equal'     => 'Tanggal akhir tidak boleh melebihi hari ini.',
+        ]);
+
         $query = PenerimaSurvei::query()
             ->join('layanan', 'penerima_survei.id_layanan', '=', 'layanan.id_layanan')
             ->where('layanan.id_instansi', $idInstansi)
             ->select('penerima_survei.*');
 
-        if ($request->filled('status') && $request->status !== 'Semua') {
-            $status = $request->status;
+        $hasAnyFilter =
+            $request->filled('status') ||
+            $request->filled('start_date') ||
+            $request->filled('end_date');
 
-            if (in_array($status, ['queued', 'sending', 'failed'], true)) {
-                $query->where('penerima_survei.send_status', $status);
-            } else {
-                $query->where('penerima_survei.status', $status);
+        if ($hasAnyFilter) {
+            $request->validate([
+                'start_date' => ['required', 'date', 'before_or_equal:today'],
+                'end_date'   => ['required', 'date', 'after_or_equal:start_date', 'before_or_equal:today'],
+            ], [
+                'start_date.required'        => 'Tanggal mulai wajib diisi.',
+                'start_date.date'            => 'Tanggal mulai tidak valid.',
+                'start_date.before_or_equal' => 'Tanggal mulai tidak boleh melebihi hari ini.',
+                'end_date.required'          => 'Tanggal akhir wajib diisi.',
+                'end_date.date'              => 'Tanggal akhir tidak valid.',
+                'end_date.after_or_equal'    => 'Rentang tanggal tidak valid. Tanggal akhir harus sama atau setelah tanggal mulai.',
+                'end_date.before_or_equal'   => 'Tanggal akhir tidak boleh melebihi hari ini.',
+            ]);
+
+            if ($request->filled('status') && $request->status !== 'Semua') {
+                $status = $request->status;
+
+                if (in_array($status, ['queued', 'sending', 'failed'], true)) {
+                    $query->where('penerima_survei.send_status', $status);
+                } else {
+                    $query->where('penerima_survei.status', $status);
+                }
             }
-        }
 
-        if ($request->filled('start_date')) {
             $query->whereDate('penerima_survei.created_at', '>=', $request->start_date);
-        }
-
-        if ($request->filled('end_date')) {
             $query->whereDate('penerima_survei.created_at', '<=', $request->end_date);
         }
 
@@ -140,13 +165,17 @@ class PenerimaController extends Controller
 
         $data = $request->validate([
             'name'    => ['required', 'string', 'max:100'],
-            'wa'      => ['required', 'string', 'max:20'],
+            'wa'      => ['required', 'string', 'max:20', 'regex:/^62[0-9]{8,15}$/'],
             'service' => ['required', 'integer'],
+        ], [
+            'name.required'    => 'Nama wajib diisi.',
+            'wa.required'      => 'Nomor WhatsApp wajib diisi.',
+            'wa.regex'         => 'Format nomor WhatsApp tidak valid. Gunakan format 62xxxxxxxxxx.',
+            'service.required' => 'Jenis layanan wajib dipilih.',
         ]);
 
-        $phone = $this->normalizePhone($data['wa']);
+        $phone = $data['wa'];
 
-        // Pastikan layanan milik instansi admin
         $layanan = Layanan::where('id_layanan', $data['service'])
             ->where('id_instansi', $idInstansi)
             ->first();
@@ -265,14 +294,6 @@ class PenerimaController extends Controller
 
     private function normalizePhone(string $phone): string
     {
-        $p = preg_replace('/\D+/', '', $phone);
-
-        if (str_starts_with($p, '08')) {
-            $p = '62' . substr($p, 1);
-        } elseif (str_starts_with($p, '8')) {
-            $p = '62' . $p;
-        }
-
-        return $p;
+        return preg_replace('/\D+/', '', $phone);
     }
 }
