@@ -96,6 +96,8 @@
                                         name="pendidikan"
                                         id="pendidikan">
                                     <option value="" selected disabled>Pilih pendidikan terakhir</option>
+                                    <option value="SMA/Sederajat">SD/Sederajat</option>
+                                    <option value="SMA/Sederajat">SMP/Sederajat</option>
                                     <option value="SMA/Sederajat">SMA/Sederajat</option>
                                     <option value="D3">D3</option>
                                     <option value="S1">S1</option>
