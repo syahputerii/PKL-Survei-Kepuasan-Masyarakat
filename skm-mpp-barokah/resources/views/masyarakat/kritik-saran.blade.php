@@ -307,8 +307,26 @@ document.addEventListener('DOMContentLoaded', async function () {
             sessionStorage.removeItem('saran');
         }
 
+        let jawabanJson = [];
+        const jawabanSession = sessionStorage.getItem('jawaban');
+
+        if (jawabanSession) {
+            try {
+                jawabanJson = JSON.parse(jawabanSession);
+            } catch (e) {
+                jawabanJson = [];
+            }
+        }
+
         return await saveDraft({
             last_step: 4,
+            id_instansi: sessionStorage.getItem('id_instansi')
+                ? Number(sessionStorage.getItem('id_instansi'))
+                : null,
+            id_layanan: sessionStorage.getItem('id_layanan')
+                ? Number(sessionStorage.getItem('id_layanan'))
+                : null,
+            jawaban_json: jawabanJson,
             ikm_keseluruhan: ikmKeseluruhan,
             kritik: kritikValue,
             saran: saranValue

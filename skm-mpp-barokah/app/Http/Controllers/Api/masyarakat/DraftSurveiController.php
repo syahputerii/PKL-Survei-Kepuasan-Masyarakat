@@ -69,60 +69,61 @@ class DraftSurveiController extends Controller
             'draft_token' => $request->draft_token
         ]);
 
-        $currentStoredStep = max(1, (int) ($draft->last_step ?? 1));
-        $newStep = $request->filled('last_step')
-            ? max(1, (int) $request->last_step)
-            : $currentStoredStep;
+        if ($request->exists('last_step')) {
+            $draft->last_step = max(1, (int) $request->input('last_step'));
+        } elseif (!$draft->exists) {
+            $draft->last_step = 1;
+        } else {
+            $draft->last_step = max(1, (int) ($draft->last_step ?? 1));
+        }
 
-        $draft->last_step = max($currentStoredStep, $newStep);
+        if ($request->exists('nama_lengkap')) {
+            $draft->nama_lengkap = $request->input('nama_lengkap');
+        }
 
-        $draft->nama_lengkap = $request->has('nama_lengkap')
-            ? $request->nama_lengkap
-            : $draft->nama_lengkap;
+        if ($request->exists('usia')) {
+            $draft->usia = $request->input('usia');
+        }
 
-        $draft->usia = $request->has('usia')
-            ? $request->usia
-            : $draft->usia;
+        if ($request->exists('jenis_kelamin')) {
+            $draft->jenis_kelamin = $request->input('jenis_kelamin');
+        }
 
-        $draft->jenis_kelamin = $request->has('jenis_kelamin')
-            ? $request->jenis_kelamin
-            : $draft->jenis_kelamin;
+        if ($request->exists('pendidikan_terakhir')) {
+            $draft->pendidikan_terakhir = $request->input('pendidikan_terakhir');
+        }
 
-        $draft->pendidikan_terakhir = $request->has('pendidikan_terakhir')
-            ? $request->pendidikan_terakhir
-            : $draft->pendidikan_terakhir;
+        if ($request->exists('pekerjaan')) {
+            $draft->pekerjaan = $request->input('pekerjaan');
+        }
 
-        $draft->pekerjaan = $request->has('pekerjaan')
-            ? $request->pekerjaan
-            : $draft->pekerjaan;
+        if ($request->exists('alamat')) {
+            $draft->alamat = $request->input('alamat');
+        }
 
-        $draft->alamat = $request->has('alamat')
-            ? $request->alamat
-            : $draft->alamat;
+        if ($request->exists('id_instansi')) {
+            $draft->id_instansi = $request->input('id_instansi');
+        }
 
-        $draft->id_instansi = $request->has('id_instansi')
-            ? $request->id_instansi
-            : $draft->id_instansi;
+        if ($request->exists('id_layanan')) {
+            $draft->id_layanan = $request->input('id_layanan');
+        }
 
-        $draft->id_layanan = $request->has('id_layanan')
-            ? $request->id_layanan
-            : $draft->id_layanan;
+        if ($request->exists('jawaban_json')) {
+            $draft->jawaban_json = $request->input('jawaban_json', []);
+        }
 
-        $draft->jawaban_json = $request->has('jawaban_json')
-            ? $request->jawaban_json
-            : $draft->jawaban_json;
+        if ($request->exists('ikm_keseluruhan')) {
+            $draft->ikm_keseluruhan = $request->input('ikm_keseluruhan');
+        }
 
-        $draft->ikm_keseluruhan = $request->has('ikm_keseluruhan')
-            ? $request->ikm_keseluruhan
-            : $draft->ikm_keseluruhan;
+        if ($request->exists('kritik')) {
+            $draft->kritik = $request->input('kritik');
+        }
 
-        $draft->kritik = $request->has('kritik')
-            ? $request->kritik
-            : $draft->kritik;
-
-        $draft->saran = $request->has('saran')
-            ? $request->saran
-            : $draft->saran;
+        if ($request->exists('saran')) {
+            $draft->saran = $request->input('saran');
+        }
 
         $draft->expired_at = now()->addDays(7);
         $draft->save();

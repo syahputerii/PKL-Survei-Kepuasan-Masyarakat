@@ -217,73 +217,41 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (result && result.success && result.data) {
                 const d = result.data;
 
-                const sessionInstansiId = sessionStorage.getItem('id_instansi');
-                const draftInstansiId = d.id_instansi ? String(d.id_instansi) : null;
-
-                instansiId = d.id_instansi ?? sessionInstansiId;
+                instansiId = d.id_instansi ?? null;
                 instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
 
                 if (d.id_instansi) {
-                    sessionStorage.setItem('id_instansi', d.id_instansi);
+                    sessionStorage.setItem('id_instansi', String(d.id_instansi));
+                } else {
+                    sessionStorage.removeItem('id_instansi');
                 }
 
-                if (
-                    sessionInstansiId &&
-                    draftInstansiId &&
-                    sessionInstansiId !== draftInstansiId
-                ) {
-                    clearSurveyStepSessionOnly();
-                    jawabanDraft = [];
+                if (d.id_layanan) {
+                    sessionStorage.setItem('id_layanan', String(d.id_layanan));
                 } else {
-                    if (d.id_layanan) {
-                        sessionStorage.setItem('id_layanan', d.id_layanan);
-                    } else {
-                        sessionStorage.removeItem('id_layanan');
-                    }
+                    sessionStorage.removeItem('id_layanan');
+                }
 
-                    if (d.jawaban_json && Array.isArray(d.jawaban_json)) {
-                        jawabanDraft = d.jawaban_json;
-                        sessionStorage.setItem('jawaban', JSON.stringify(jawabanDraft));
-                    } else {
-                        const jawabanSession = sessionStorage.getItem('jawaban');
-                        if (jawabanSession) {
-                            try {
-                                jawabanDraft = JSON.parse(jawabanSession);
-                            } catch (e) {
-                                jawabanDraft = [];
-                            }
-                        } else {
-                            jawabanDraft = [];
-                        }
-                    }
+                if (Array.isArray(d.jawaban_json)) {
+                    jawabanDraft = d.jawaban_json;
+                    sessionStorage.setItem('jawaban', JSON.stringify(jawabanDraft));
+                } else {
+                    jawabanDraft = [];
+                    sessionStorage.removeItem('jawaban');
                 }
             } else {
                 instansiId = sessionStorage.getItem('id_instansi');
                 instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
-
-                const jawabanSession = sessionStorage.getItem('jawaban');
-                if (jawabanSession) {
-                    try {
-                        jawabanDraft = JSON.parse(jawabanSession);
-                    } catch (e) {
-                        jawabanDraft = [];
-                    }
-                }
+                jawabanDraft = [];
+                clearSurveyStepSessionOnly();
             }
         } catch (error) {
             console.error('Gagal load draft', error);
 
             instansiId = sessionStorage.getItem('id_instansi');
             instansiNama = sessionStorage.getItem('nama_instansi') ?? '-';
-
-            const jawabanSession = sessionStorage.getItem('jawaban');
-            if (jawabanSession) {
-                try {
-                    jawabanDraft = JSON.parse(jawabanSession);
-                } catch (e) {
-                    jawabanDraft = [];
-                }
-            }
+            jawabanDraft = [];
+            clearSurveyStepSessionOnly();
         }
 
         namaInstansiEl.innerText = instansiNama ?? '-';
@@ -364,36 +332,36 @@ document.addEventListener('DOMContentLoaded', async function () {
             const nilaiExisting = jawabanExisting ? Number(jawabanExisting.nilai) : 0;
 
             container.insertAdjacentHTML('beforeend', `
-    <div class="card survey-card survey-question-card">
-        <div class="survey-card-body survey-question-body">
-            <div class="survey-question-top">
-                <div class="survey-question-number">Pertanyaan ${index + 1}</div>
-            </div>
+                <div class="card survey-card survey-question-card">
+                    <div class="survey-card-body survey-question-body">
+                        <div class="survey-question-top">
+                            <div class="survey-question-number">Pertanyaan ${index + 1}</div>
+                        </div>
 
-            <div class="survey-question-text">
-                ${index + 1}. ${q.teks} <span class="question-required-star">*</span>
-            </div>
+                        <div class="survey-question-text">
+                            ${index + 1}. ${q.teks} <span class="question-required-star">*</span>
+                        </div>
 
-            <div class="survey-rating-row">
-                <div class="star-rating" data-id="${q.id_pertanyaan}" aria-label="Penilaian bintang">
-                    ${[1,2,3,4,5].map(v =>
-                        `<button type="button" class="survey-star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}" title="${v} bintang" aria-label="${v} bintang">★</button>`
-                    ).join('')}
+                        <div class="survey-rating-row">
+                            <div class="star-rating" data-id="${q.id_pertanyaan}" aria-label="Penilaian bintang">
+                                ${[1,2,3,4,5].map(v =>
+                                    `<button type="button" class="survey-star ${v <= nilaiExisting ? 'active' : ''}" data-value="${v}" title="${v} bintang" aria-label="${v} bintang">★</button>`
+                                ).join('')}
+                            </div>
+
+                            <div class="${getRatingClass(nilaiExisting)}" data-rating-badge="${q.id_pertanyaan}">
+                                ${getRatingText(nilaiExisting)}
+                            </div>
+                        </div>
+
+                        <input
+                            type="hidden"
+                            class="rating-input"
+                            data-id="${q.id_pertanyaan}"
+                            value="${nilaiExisting}">
+                    </div>
                 </div>
-
-                <div class="${getRatingClass(nilaiExisting)}" data-rating-badge="${q.id_pertanyaan}">
-                    ${getRatingText(nilaiExisting)}
-                </div>
-            </div>
-
-            <input
-                type="hidden"
-                class="rating-input"
-                data-id="${q.id_pertanyaan}"
-                value="${nilaiExisting}">
-        </div>
-    </div>
-`);
+            `);
         });
 
         initStars();
@@ -415,11 +383,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         sessionStorage.setItem('jawaban', JSON.stringify(jawaban));
 
         if (instansiId) {
-            sessionStorage.setItem('id_instansi', instansiId);
+            sessionStorage.setItem('id_instansi', String(instansiId));
         }
 
         if (layananSelect.value) {
-            sessionStorage.setItem('id_layanan', layananSelect.value);
+            sessionStorage.setItem('id_layanan', String(layananSelect.value));
         } else {
             sessionStorage.removeItem('id_layanan');
         }
