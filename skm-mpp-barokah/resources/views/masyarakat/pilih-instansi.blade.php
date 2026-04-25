@@ -82,6 +82,14 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
+    function clearSurveyStepSession() {
+        sessionStorage.removeItem('id_layanan');
+        sessionStorage.removeItem('jawaban');
+        sessionStorage.removeItem('ikm_keseluruhan');
+        sessionStorage.removeItem('kritik');
+        sessionStorage.removeItem('saran');
+    }
+
     surveyChannel.onmessage = function (event) {
         const currentDraftToken = getDraftToken();
 
@@ -102,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             if (result && result.success && result.data && result.data.id_instansi) {
                 selectedInstansiId = Number(result.data.id_instansi);
-                sessionStorage.setItem('id_instansi', result.data.id_instansi);
+                sessionStorage.setItem('id_instansi', String(result.data.id_instansi));
             } else {
                 const sessionInstansi = sessionStorage.getItem('id_instansi');
                 selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
@@ -284,31 +292,26 @@ document.addEventListener('DOMContentLoaded', async function () {
                     Number(selectedInstansiId) !== Number(idInstansi);
 
                 try {
+                    let payload = {
+                        last_step: 3,
+                        id_instansi: idInstansi
+                    };
+
                     if (isInstansiChanged) {
-                        sessionStorage.removeItem('id_layanan');
-                        sessionStorage.removeItem('jawaban');
-                        sessionStorage.removeItem('ikm_keseluruhan');
-                        sessionStorage.removeItem('kritik');
-                        sessionStorage.removeItem('saran');
+                        clearSurveyStepSession();
+
+                        payload = {
+                            last_step: 3,
+                            id_instansi: idInstansi,
+                            id_layanan: null,
+                            jawaban_json: [],
+                            ikm_keseluruhan: null,
+                            kritik: null,
+                            saran: null
+                        };
                     }
 
-                    const result = await saveDraft({
-                        last_step: 3,
-                        id_instansi: idInstansi,
-                        id_layanan: isInstansiChanged
-                            ? null
-                            : (sessionStorage.getItem('id_layanan')
-                                ? Number(sessionStorage.getItem('id_layanan'))
-                                : null),
-                        jawaban_json: isInstansiChanged
-                            ? []
-                            : (sessionStorage.getItem('jawaban')
-                                ? JSON.parse(sessionStorage.getItem('jawaban'))
-                                : []),
-                        ikm_keseluruhan: isInstansiChanged ? null : undefined,
-                        kritik: isInstansiChanged ? null : undefined,
-                        saran: isInstansiChanged ? null : undefined
-                    });
+                    const result = await saveDraft(payload);
 
                     if (!result) {
                         return;
@@ -321,15 +324,11 @@ document.addEventListener('DOMContentLoaded', async function () {
 
                     selectedInstansiId = idInstansi;
 
-                    sessionStorage.setItem('id_instansi', idInstansi);
+                    sessionStorage.setItem('id_instansi', String(idInstansi));
                     sessionStorage.setItem('nama_instansi', namaInstansi);
 
                     if (isInstansiChanged) {
-                        sessionStorage.removeItem('id_layanan');
-                        sessionStorage.removeItem('jawaban');
-                        sessionStorage.removeItem('ikm_keseluruhan');
-                        sessionStorage.removeItem('kritik');
-                        sessionStorage.removeItem('saran');
+                        clearSurveyStepSession();
                     }
 
                     window.location.href = "{{ route('masyarakat.survei') }}";
