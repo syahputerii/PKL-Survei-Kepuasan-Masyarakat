@@ -181,6 +181,7 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
     return redirect()->route('admin-instansi.dashboard')
         ->with('status', 'Email berhasil diverifikasi.');
 })->middleware(['signed'])->name('verification.verify');
+
 /*
 |--------------------------------------------------------------------------
 | Masyarakat
@@ -192,11 +193,19 @@ Route::name('masyarakat.')->group(function () {
         ->name('dashboard');
 
     Route::post('/mulai-survei', function () {
+        /*
+            Ketika masyarakat mulai survei dari halaman/link default,
+            hapus semua penanda auto-select instansi dari QR/WhatsApp.
+            Tujuannya agar masyarakat memilih instansi secara manual.
+        */
         session()->forget([
+            'qr_auto_select_instansi',
             'qr_id_instansi',
             'qr_nama_instansi',
-            'qr_from_scan',
+            'qr_source',
 
+            // key lama, boleh tetap dihapus untuk membersihkan sisa session sebelumnya
+            'qr_from_scan',
             'qr_instansi_id',
             'qr_instansi_active',
         ]);
@@ -210,6 +219,7 @@ Route::name('masyarakat.')->group(function () {
     })->name('mulai-survei');
 
     Route::get('/survey/instansi/{id_instansi}', [SurveiController::class, 'scanInstansi'])
+        ->whereNumber('id_instansi')
         ->name('scan-instansi');
 
     Route::get('/data-responden', [DataRespondenController::class, 'index'])

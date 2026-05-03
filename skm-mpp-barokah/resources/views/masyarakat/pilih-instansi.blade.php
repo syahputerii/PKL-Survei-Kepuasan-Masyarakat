@@ -4,13 +4,37 @@
 
 @php
     /*
-        Data QR dibuat sekali pakai.
-        Setelah halaman ini dibuka, session QR akan otomatis dibersihkan oleh pull().
-        Tujuannya agar ketika user membuka link biasa, instansi tidak tetap otomatis terpilih dari QR lama.
+        Data auto select dibuat sekali pakai.
+
+        Auto select digunakan untuk:
+        1. QR Code admin instansi.
+        2. Link WhatsApp admin instansi.
+
+        Setelah halaman ini dibuka, session auto select akan otomatis dibersihkan oleh pull().
+        Tujuannya agar ketika user membuka link biasa, instansi tidak tetap otomatis terpilih
+        dari QR atau WhatsApp lama.
     */
-    $qrAutoSelectInstansi = session()->pull('qr_auto_select_instansi', session()->has('qr_id_instansi'));
-    $qrIdInstansi = $qrAutoSelectInstansi ? session()->pull('qr_id_instansi') : null;
-    $qrNamaInstansi = $qrAutoSelectInstansi ? session()->pull('qr_nama_instansi') : null;
+    $autoSelectInstansi = session()->pull('qr_auto_select_instansi', session()->has('qr_id_instansi'));
+
+    $autoSelectIdInstansi = $autoSelectInstansi
+        ? session()->pull('qr_id_instansi')
+        : null;
+
+    $autoSelectNamaInstansi = $autoSelectInstansi
+        ? session()->pull('qr_nama_instansi')
+        : null;
+
+    /*
+        Sumber auto select.
+        Nilai yang disarankan dari controller:
+        - qr_admin_instansi
+        - whatsapp_admin_instansi
+
+        Jika belum ada session sumber, maka fallback dianggap dari QR agar kode lama tetap aman.
+    */
+    $autoSelectSource = $autoSelectInstansi
+        ? session()->pull('qr_source', session()->pull('qr_from_scan', true) ? 'qr_admin_instansi' : null)
+        : null;
 @endphp
 
 @section('content')
@@ -83,16 +107,18 @@ document.addEventListener('DOMContentLoaded', async function () {
     const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
     const SURVEI_URL = "{{ route('masyarakat.survei') }}";
 
-    const QR_INSTANSI_ACTIVE = @json((bool) $qrAutoSelectInstansi);
-    const QR_INSTANSI_ID = @json($qrIdInstansi);
-    const QR_NAMA_INSTANSI = @json($qrNamaInstansi);
+    const AUTO_SELECT_ACTIVE = @json((bool) $autoSelectInstansi);
+    const AUTO_SELECT_INSTANSI_ID = @json($autoSelectIdInstansi);
+    const AUTO_SELECT_NAMA_INSTANSI = @json($autoSelectNamaInstansi);
+    const AUTO_SELECT_SOURCE = @json($autoSelectSource);
 
     const CHANNEL_NAME = 'survey_draft_channel';
     const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
 
     let instansiData = [];
     let selectedInstansiId = null;
-    let selectedFromQr = false;
+    let selectedFromAutoLink = false;
+    let selectedAutoSource = null;
 
     function forceRedirectToDashboard(message) {
         showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
@@ -131,7 +157,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     };
 
-    async function saveQrInstansiToDraft(idInstansi, namaInstansi, existingDraftData = null) {
+    async function saveAutoSelectInstansiToDraft(idInstansi, namaInstansi, source, existingDraftData = null) {
         if (!idInstansi) {
             return;
         }
@@ -168,11 +194,12 @@ document.addEventListener('DOMContentLoaded', async function () {
                 await saveDraft(payload);
             }
         } catch (err) {
-            console.error('Gagal menyimpan instansi dari QR ke draft', err);
+            console.error('Gagal menyimpan instansi dari link otomatis ke draft', err);
         }
 
         selectedInstansiId = Number(idInstansi);
-        selectedFromQr = true;
+        selectedFromAutoLink = true;
+        selectedAutoSource = source || 'qr_admin_instansi';
 
         sessionStorage.setItem('id_instansi', String(idInstansi));
 
@@ -190,28 +217,53 @@ document.addEventListener('DOMContentLoaded', async function () {
             const result = await loadDraft();
             const draftData = result && result.success && result.data ? result.data : null;
 
-            if (QR_INSTANSI_ACTIVE && QR_INSTANSI_ID) {
-                await saveQrInstansiToDraft(QR_INSTANSI_ID, QR_NAMA_INSTANSI, draftData);
+            /*
+                Prioritas 1:
+                Jika halaman ini dibuka dari link khusus admin instansi,
+                baik QR Code maupun WhatsApp, maka instansi dari link tersebut
+                dipakai dan disimpan ke draft.
+            */
+            if (AUTO_SELECT_ACTIVE && AUTO_SELECT_INSTANSI_ID) {
+                await saveAutoSelectInstansiToDraft(
+                    AUTO_SELECT_INSTANSI_ID,
+                    AUTO_SELECT_NAMA_INSTANSI,
+                    AUTO_SELECT_SOURCE,
+                    draftData
+                );
                 return;
             }
 
+            /*
+                Prioritas 2:
+                Jika bukan dari QR/WhatsApp, gunakan draft yang benar-benar tersimpan di server.
+            */
             if (draftData && draftData.id_instansi) {
                 selectedInstansiId = Number(draftData.id_instansi);
-                selectedFromQr = false;
+                selectedFromAutoLink = false;
+                selectedAutoSource = null;
 
                 sessionStorage.setItem('id_instansi', String(draftData.id_instansi));
                 return;
             }
 
+            /*
+                Prioritas 3:
+                Fallback sessionStorage hanya dipakai jika masih ada draft token.
+                Ini menjaga fitur draft tetap ada, tetapi mencegah sisa pilihan QR/WhatsApp lama
+                ikut terbawa saat user membuka link survei biasa.
+            */
             if (hasActiveDraftToken()) {
                 const sessionInstansi = sessionStorage.getItem('id_instansi');
+
                 selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
-                selectedFromQr = false;
+                selectedFromAutoLink = false;
+                selectedAutoSource = null;
                 return;
             }
 
             selectedInstansiId = null;
-            selectedFromQr = false;
+            selectedFromAutoLink = false;
+            selectedAutoSource = null;
 
             sessionStorage.removeItem('id_instansi');
             sessionStorage.removeItem('nama_instansi');
@@ -219,20 +271,28 @@ document.addEventListener('DOMContentLoaded', async function () {
         } catch (err) {
             console.error('Gagal memuat draft instansi', err);
 
-            if (QR_INSTANSI_ACTIVE && QR_INSTANSI_ID) {
-                await saveQrInstansiToDraft(QR_INSTANSI_ID, QR_NAMA_INSTANSI, null);
+            if (AUTO_SELECT_ACTIVE && AUTO_SELECT_INSTANSI_ID) {
+                await saveAutoSelectInstansiToDraft(
+                    AUTO_SELECT_INSTANSI_ID,
+                    AUTO_SELECT_NAMA_INSTANSI,
+                    AUTO_SELECT_SOURCE,
+                    null
+                );
                 return;
             }
 
             if (hasActiveDraftToken()) {
                 const sessionInstansi = sessionStorage.getItem('id_instansi');
+
                 selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
-                selectedFromQr = false;
+                selectedFromAutoLink = false;
+                selectedAutoSource = null;
                 return;
             }
 
             selectedInstansiId = null;
-            selectedFromQr = false;
+            selectedFromAutoLink = false;
+            selectedAutoSource = null;
 
             sessionStorage.removeItem('id_instansi');
             sessionStorage.removeItem('nama_instansi');
@@ -240,39 +300,39 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     async function loadInstansi() {
-    try {
-        const res = await fetch('/api/instansi', {
-            credentials: 'same-origin'
-        });
+        try {
+            const res = await fetch('/api/instansi', {
+                credentials: 'same-origin'
+            });
 
-        if (!res.ok) {
-            throw new Error('Server error: ' + res.status);
+            if (!res.ok) {
+                throw new Error('Server error: ' + res.status);
+            }
+
+            const json = await res.json();
+
+            if (!json.success) {
+                alert('Gagal memuat data instansi');
+                return;
+            }
+
+            instansiData = json.data || [];
+
+            /*
+                Jangan di-sort berdasarkan instansi terpilih.
+                Biarkan urutan tetap sesuai urutan default dari API/database.
+                Jadi jika instansi awalnya nomor 2, tetap nomor 2.
+            */
+
+            totalEl.textContent = json.total ?? instansiData.length;
+
+            renderTable(instansiData);
+
+        } catch (err) {
+            console.error(err);
+            alert('Error memuat instansi');
         }
-
-        const json = await res.json();
-
-        if (!json.success) {
-            alert('Gagal memuat data instansi');
-            return;
-        }
-
-        instansiData = json.data || [];
-
-        /*
-            Jangan di-sort berdasarkan instansi terpilih.
-            Biarkan urutan tetap sesuai urutan default dari API/database.
-            Jadi jika Bank Kalsel awalnya nomor 2, tetap nomor 2.
-        */
-
-        totalEl.textContent = json.total ?? instansiData.length;
-
-        renderTable(instansiData);
-
-    } catch (err) {
-        console.error(err);
-        alert('Error memuat instansi');
     }
-}
 
     function isMobileView() {
         return window.innerWidth <= 767.98;
@@ -291,8 +351,16 @@ document.addEventListener('DOMContentLoaded', async function () {
             return '';
         }
 
-        if (selectedFromQr) {
-            return '<div class="instansi-selected-note">Instansi dari QR Code</div>';
+        if (selectedFromAutoLink) {
+            if (selectedAutoSource === 'whatsapp_admin_instansi') {
+                return '<div class="instansi-selected-note">Instansi dari link WhatsApp</div>';
+            }
+
+            if (selectedAutoSource === 'qr_admin_instansi') {
+                return '<div class="instansi-selected-note">Instansi dari QR Code</div>';
+            }
+
+            return '<div class="instansi-selected-note">Instansi dari link survei</div>';
         }
 
         return '<div class="instansi-selected-note">Instansi terpilih sebelumnya</div>';
@@ -303,7 +371,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             return 'Isi Survei';
         }
 
-        if (selectedFromQr) {
+        if (selectedFromAutoLink) {
             return 'Lanjutkan Survei';
         }
 
@@ -473,7 +541,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                     }
 
                     selectedInstansiId = idInstansi;
-                    selectedFromQr = false;
+                    selectedFromAutoLink = false;
+                    selectedAutoSource = null;
 
                     sessionStorage.setItem('id_instansi', String(idInstansi));
                     sessionStorage.setItem('nama_instansi', namaInstansi);
@@ -502,8 +571,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
 
     let resizeTimer;
+
     window.addEventListener('resize', function () {
         clearTimeout(resizeTimer);
+
         resizeTimer = setTimeout(() => {
             renderTable(getFilteredInstansi());
         }, 150);
