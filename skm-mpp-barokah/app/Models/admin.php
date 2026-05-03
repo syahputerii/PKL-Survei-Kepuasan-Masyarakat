@@ -6,11 +6,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Instansi;
 
 class Admin extends Authenticatable implements MustVerifyEmail
 {
-    use Notifiable, MustVerifyEmailTrait;
+    use Notifiable, MustVerifyEmailTrait, SoftDeletes;
 
     protected $table = 'admin';
 
@@ -26,6 +27,8 @@ class Admin extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
+        'restored_at' => 'datetime',
     ];
 
     protected $fillable = [
@@ -37,6 +40,9 @@ class Admin extends Authenticatable implements MustVerifyEmail
         'status',
         'id_instansi',
         'email_verified_at',
+        'deleted_by',
+        'restored_at',
+        'restored_by',
     ];
 
     protected $hidden = [

@@ -17,12 +17,13 @@ class PertanyaanControllerSA extends Controller
 
         $q = DB::table('pertanyaan as p')
             ->leftJoin('kategori_pertanyaan as k', 'k.id_kategori', '=', 'p.id_kategori')
+            ->whereNull('p.deleted_at')
             ->select([
                 'p.id_pertanyaan',
                 'p.teks_pertanyaan',
                 'p.jenis_jawaban',
                 'p.id_kategori',
-                'p.urutan',        // ✅ ambil kolom urutan
+                'p.urutan',
                 'p.created_at',
                 'p.updated_at',
                 'k.nama_kategori',
@@ -36,12 +37,14 @@ class PertanyaanControllerSA extends Controller
             });
         }
 
-        // ✅ urutkan berdasarkan urutan (drag-drop)
         $q->orderBy('p.urutan', 'asc')
           ->orderBy('p.id_pertanyaan', 'asc');
 
         $paginator = $q->paginate($perPage);
-        $lastUpdated = DB::table('pertanyaan')->max('updated_at');
+
+        $lastUpdated = DB::table('pertanyaan')
+            ->whereNull('deleted_at')
+            ->max('updated_at');
 
         $data = collect($paginator->items())->map(function ($row) {
             return [
@@ -80,12 +83,13 @@ class PertanyaanControllerSA extends Controller
                 'p.teks_pertanyaan',
                 'p.jenis_jawaban',
                 'p.id_kategori',
-                'p.urutan',        // ✅ optional: ambil urutan juga
+                'p.urutan',
                 'p.created_at',
                 'p.updated_at',
                 'k.nama_kategori',
             ])
             ->where('p.id_pertanyaan', $id)
+            ->whereNull('p.deleted_at')
             ->first();
 
         if (!$row) {
@@ -137,15 +141,17 @@ class PertanyaanControllerSA extends Controller
             $idKategori = $kategori->id_kategori;
         }
 
-        // ✅ urutan otomatis: taruh di paling bawah
-        $nextUrutan = (int) DB::table('pertanyaan')->max('urutan');
+        $nextUrutan = (int) DB::table('pertanyaan')
+            ->whereNull('deleted_at')
+            ->max('urutan');
+
         $nextUrutan = $nextUrutan + 1;
 
         $idPertanyaan = DB::table('pertanyaan')->insertGetId([
             'teks_pertanyaan' => $validated['teks_pertanyaan'],
             'id_kategori'     => $idKategori,
             'jenis_jawaban'   => $validated['jenis_jawaban'],
-            'urutan'          => $nextUrutan,  // ✅ simpan urutan
+            'urutan'          => $nextUrutan,
             'created_at'      => now(),
             'updated_at'      => now(),
         ]);
@@ -166,8 +172,14 @@ class PertanyaanControllerSA extends Controller
             'jenis_jawaban'   => ['required', 'string', Rule::in(['skala_1_5', 'isian_singkat', 'pilihan_ganda'])],
         ]);
 
-        $exists = DB::table('pertanyaan')->where('id_pertanyaan', $id)->exists();
-        if (!$exists) return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+        $exists = DB::table('pertanyaan')
+            ->where('id_pertanyaan', $id)
+            ->whereNull('deleted_at')
+            ->exists();
+
+        if (!$exists) {
+            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+        }
 
         $kategori = DB::table('kategori_pertanyaan')
             ->whereRaw('LOWER(nama_kategori) = ?', [strtolower($validated['kategori'])])
@@ -183,22 +195,37 @@ class PertanyaanControllerSA extends Controller
             $idKategori = $kategori->id_kategori;
         }
 
-        DB::table('pertanyaan')->where('id_pertanyaan', $id)->update([
-            'teks_pertanyaan' => $validated['teks_pertanyaan'],
-            'id_kategori'     => $idKategori,
-            'jenis_jawaban'   => $validated['jenis_jawaban'],
-            'updated_at'      => now(),
-        ]);
+        DB::table('pertanyaan')
+            ->where('id_pertanyaan', $id)
+            ->whereNull('deleted_at')
+            ->update([
+                'teks_pertanyaan' => $validated['teks_pertanyaan'],
+                'id_kategori'     => $idKategori,
+                'jenis_jawaban'   => $validated['jenis_jawaban'],
+                'updated_at'      => now(),
+            ]);
 
         return response()->json(['message' => 'Pertanyaan berhasil diperbarui.']);
     }
 
     public function destroy($id)
     {
-        $deleted = DB::table('pertanyaan')->where('id_pertanyaan', $id)->delete();
-        if (!$deleted) return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+        $deleted = DB::table('pertanyaan')
+            ->where('id_pertanyaan', $id)
+            ->whereNull('deleted_at')
+            ->update([
+                'deleted_at' => now(),
+                'deleted_by' => auth()->id(),
+                'updated_at' => now(),
+            ]);
 
-        return response()->json(['message' => 'Pertanyaan berhasil dihapus.']);
+        if (!$deleted) {
+            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+        }
+
+        return response()->json([
+            'message' => 'Pertanyaan berhasil dipindahkan ke Tempat Sampah.'
+        ]);
     }
 
     // ✅ endpoint untuk simpan urutan drag-drop
@@ -216,6 +243,7 @@ class PertanyaanControllerSA extends Controller
 
                 DB::table('pertanyaan')
                     ->where('id_pertanyaan', $it['id_pertanyaan'])
+                    ->whereNull('deleted_at')
                     ->update([
                         'urutan' => (int) $it['urutan'],
                         'updated_at' => now(),

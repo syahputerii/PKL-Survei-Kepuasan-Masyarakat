@@ -347,7 +347,7 @@
 
             <div class="modal-body pt-2">
                 <div class="alert alert-warning border-0 rounded-4 mb-0">
-                    Anda yakin ingin menghapus instansi ini? Tindakan ini tidak dapat dibatalkan.
+                    Anda yakin ingin menghapus instansi ini?
                 </div>
             </div>
 
