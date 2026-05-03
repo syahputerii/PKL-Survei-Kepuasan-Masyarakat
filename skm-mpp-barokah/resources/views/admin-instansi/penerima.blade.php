@@ -14,22 +14,34 @@
     Jika admin punya id_instansi, QR diarahkan ke route scan instansi.
     Query src=qr_admin_instansi digunakan sebagai penanda bahwa link berasal dari QR admin instansi.
   */
-  $adminInstansiSurveyUrl = $adminInstansiId
+  $adminInstansiQrUrl = $adminInstansiId
     ? route('masyarakat.scan-instansi', [
         'id_instansi' => $adminInstansiId,
         'src' => 'qr_admin_instansi',
       ])
     : route('masyarakat.dashboard');
 
+  /*
+    Link WhatsApp Admin Instansi.
+    Jika admin punya id_instansi, link WhatsApp diarahkan ke route scan instansi.
+    Query src=whatsapp_admin_instansi digunakan sebagai penanda bahwa link berasal dari pesan WhatsApp admin instansi.
+  */
+  $adminInstansiWhatsappUrl = $adminInstansiId
+    ? route('masyarakat.scan-instansi', [
+        'id_instansi' => $adminInstansiId,
+        'src' => 'whatsapp_admin_instansi',
+      ])
+    : route('masyarakat.dashboard');
+
   $adminInstansiQrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
       ->size(220)
       ->margin(2)
-      ->generate($adminInstansiSurveyUrl);
+      ->generate($adminInstansiQrUrl);
 
   $adminInstansiQrSvgPrint = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
       ->size(300)
       ->margin(2)
-      ->generate($adminInstansiSurveyUrl);
+      ->generate($adminInstansiQrUrl);
 @endphp
 
 @section('content')
@@ -361,7 +373,7 @@
               </div>
             </div>
 
-            <input type="hidden" name="survey_url" id="surveyUrlHidden" value="{{ $adminInstansiSurveyUrl }}">
+            <input type="hidden" name="survey_url" id="surveyUrlHidden" value="{{ $adminInstansiWhatsappUrl }}">
           </div>
         </div>
 
@@ -395,7 +407,7 @@
         </div>
 
         <p class="text-muted small mb-3" id="adminInstansiSurveyLink">
-          {{ $adminInstansiSurveyUrl }}
+          {{ $adminInstansiQrUrl }}
         </p>
 
         <div class="d-flex flex-wrap justify-content-center gap-2">
@@ -858,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function copyAdminSurveyLink() {
-  const surveyUrl = @json($adminInstansiSurveyUrl);
+  const surveyUrl = @json($adminInstansiQrUrl);
   const toastEl = document.getElementById('adminQrToast');
   const toastBody = toastEl.querySelector('.toast-body');
 
@@ -882,7 +894,7 @@ function copyAdminSurveyLink() {
 }
 
 function printAdminQrOnly() {
-  const surveyUrl = @json($adminInstansiSurveyUrl);
+  const surveyUrl = @json($adminInstansiQrUrl);
   const qrSvg = @json($adminInstansiQrSvgPrint);
 
   const printWindow = window.open('', '_blank', 'width=800,height=600');

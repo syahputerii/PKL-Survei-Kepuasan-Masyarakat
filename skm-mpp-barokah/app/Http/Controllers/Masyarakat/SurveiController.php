@@ -28,7 +28,7 @@ class SurveiController extends Controller
         if (!$instansi) {
             return redirect()
                 ->route('masyarakat.dashboard')
-                ->with('error', 'Instansi dari QR Code tidak ditemukan.');
+                ->with('error', 'Instansi dari link survei tidak ditemukan.');
         }
 
         if (
@@ -37,8 +37,10 @@ class SurveiController extends Controller
         ) {
             return redirect()
                 ->route('masyarakat.dashboard')
-                ->with('error', 'Instansi dari QR Code sedang tidak aktif.');
+                ->with('error', 'Instansi dari link survei sedang tidak aktif.');
         }
+
+        $source = $request->query('src', 'qr_admin_instansi');
 
         session([
             'masyarakat_flow_started' => true,
@@ -47,6 +49,8 @@ class SurveiController extends Controller
             'qr_auto_select_instansi' => true,
             'qr_id_instansi' => (int) $instansi->id_instansi,
             'qr_nama_instansi' => $instansi->nama_instansi ?? null,
+
+            'qr_source' => $source,
         ]);
 
         return redirect()->route('masyarakat.data-responden');
