@@ -118,9 +118,21 @@ return [
     |
     */
 
-    'maintenance' => [
+       'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Trash Retention Days
+    |--------------------------------------------------------------------------
+    |
+    | Batas hari data disimpan di Arsip Data Terhapus sebelum dihapus permanen
+    | secara otomatis oleh scheduler.
+    |
+    */
+
+    'trash_retention_days' => env('TRASH_RETENTION_DAYS', 30),
 
 ];

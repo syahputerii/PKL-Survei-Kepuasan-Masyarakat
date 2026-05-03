@@ -52,6 +52,13 @@
             <span class="sa-menu-text">Manajemen Pengguna</span>
         </a>
 
+        {{-- Menu Tempat Sampah / Soft Delete --}}
+        <a href="{{ route('superadmin.tempat-sampah') }}"
+           class="sa-menu-item {{ request()->routeIs('superadmin.tempat-sampah*') ? 'active' : '' }}">
+            <span class="sa-menu-ic" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+            <span class="sa-menu-text">Arsip Data Terhapus</span>
+        </a>
+
         {{-- Logout (panggil modal, bukan submit langsung) --}}
         <form id="logoutFormSuper" method="POST" action="{{ route('logout.super_admin') }}" class="m-0 p-0">
             @csrf

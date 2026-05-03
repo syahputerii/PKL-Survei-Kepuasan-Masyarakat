@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PenerimaSurvei extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'penerima_survei';
 
     protected $primaryKey = 'id_penerima';
@@ -26,6 +29,9 @@ class PenerimaSurvei extends Model
         'status',
         'send_status',
         'id_layanan',
+        'deleted_by',
+        'restored_at',
+        'restored_by',
     ];
 
     protected $casts = [
@@ -34,6 +40,8 @@ class PenerimaSurvei extends Model
         'tanggal_isi'   => 'datetime',
         'created_at'    => 'datetime',
         'updated_at'    => 'datetime',
+        'deleted_at'    => 'datetime',
+        'restored_at'   => 'datetime',
     ];
 
     public function layanan(): BelongsTo

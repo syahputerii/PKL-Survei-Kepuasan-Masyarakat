@@ -26,6 +26,7 @@ use App\Http\Controllers\SuperAdmin\SuperDashboardController;
 use App\Http\Controllers\SuperAdmin\InstansiController;
 use App\Http\Controllers\SuperAdmin\PertanyaanController;
 use App\Http\Controllers\SuperAdmin\PenggunaController;
+use App\Http\Controllers\SuperAdmin\TempatSampahController;
 
 use App\Http\Controllers\Api\Masyarakat\DashboardController as ApiMasyarakatDashboard;
 use App\Http\Controllers\Api\Masyarakat\RespondenController as ApiMasyarakatResponden;
@@ -41,6 +42,7 @@ use App\Http\Controllers\Api\SuperAdmin\LayananControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\PertanyaanControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\PenggunaControllerSA;
 use App\Http\Controllers\Api\SuperAdmin\LaporanControllerSA;
+use App\Http\Controllers\Api\SuperAdmin\TempatSampahControllerSA;
 
 use App\Http\Controllers\Api\AdminInstansi\DashboardControllerIns;
 use App\Http\Controllers\Api\AdminInstansi\LaporanController as ApiLaporanIns;
@@ -229,6 +231,7 @@ Route::prefix('super-admin')
         Route::get('/instansi', [InstansiController::class, 'index'])->name('instansi');
         Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan');
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
+        Route::get('/tempat-sampah', [TempatSampahController::class, 'index'])->name('tempat-sampah');
 
         Route::get('/qr-survei/preview', [QrSurveyController::class, 'preview'])->name('qr.preview');
         Route::get('/qr-survei/download', [QrSurveyController::class, 'download'])->name('qr.download');
@@ -338,6 +341,9 @@ Route::prefix('api/super-admin')
         Route::delete('/pengguna/{id}', [PenggunaControllerSA::class, 'destroy']);
         Route::patch('/pengguna/{id}/toggle-status', [PenggunaControllerSA::class, 'toggleStatus']);
         Route::post('/pengguna/{id}/reset-password', [PenggunaControllerSA::class, 'resetPassword']);
+        Route::get('/tempat-sampah', [TempatSampahControllerSA::class, 'index']);
+        Route::post('/tempat-sampah/{jenis}/{id}/restore', [TempatSampahControllerSA::class, 'restore']);
+        Route::delete('/tempat-sampah/{jenis}/{id}/force-delete', [TempatSampahControllerSA::class, 'forceDelete']);
     });
 
 /*

@@ -88,6 +88,17 @@ class PenggunaControllerSA extends Controller
             $base->addSelect(DB::raw("'aktif' as status"));
         }
 
+        /*
+        =========================
+        FILTER SOFT DELETE
+        =========================
+        Admin yang sudah masuk Tempat Sampah
+        tidak ditampilkan pada tabel utama.
+        */
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $base->whereNull("{$this->tableAdmin}.deleted_at");
+        }
+
         if ($q !== '') {
             $tableInstansi = $this->instansiTable();
             $colNama = $this->instansiNameColumn();
@@ -133,15 +144,27 @@ class PenggunaControllerSA extends Controller
         $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
 
         $q = DB::table($this->tableAdmin)
-            ->where("{$this->tableAdmin}.{$this->pkAdmin}", $id)
-            ->select([
-                "{$this->tableAdmin}.{$this->pkAdmin} as id",
-                "{$this->tableAdmin}.nama_lengkap",
-                "{$this->tableAdmin}.username",
-                "{$this->tableAdmin}.email",
-                "{$this->tableAdmin}.created_at",
-                "{$this->tableAdmin}.updated_at",
-            ]);
+            ->where("{$this->tableAdmin}.{$this->pkAdmin}", $id);
+
+        /*
+        =========================
+        FILTER SOFT DELETE
+        =========================
+        Detail hanya bisa dibuka jika admin
+        belum masuk Tempat Sampah.
+        */
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $q->whereNull("{$this->tableAdmin}.deleted_at");
+        }
+
+        $q->select([
+            "{$this->tableAdmin}.{$this->pkAdmin} as id",
+            "{$this->tableAdmin}.nama_lengkap",
+            "{$this->tableAdmin}.username",
+            "{$this->tableAdmin}.email",
+            "{$this->tableAdmin}.created_at",
+            "{$this->tableAdmin}.updated_at",
+        ]);
 
         if ($hasRole) {
             $q->addSelect("{$this->tableAdmin}.role");
@@ -199,6 +222,7 @@ class PenggunaControllerSA extends Controller
 
         $rows = DB::table($table)
             ->select('id_instansi', $col . ' as nama_instansi')
+            ->when(Schema::hasColumn($table, 'deleted_at'), fn ($qq) => $qq->whereNull('deleted_at'))
             ->when($q !== '', fn ($qq) => $qq->where($col, 'like', "%{$q}%"))
             ->orderBy($col)
             ->get();
@@ -306,110 +330,130 @@ class PenggunaControllerSA extends Controller
      * Update tabel admin
      */
     public function update(Request $request, $id)
-{
-    if (!Schema::hasTable($this->tableAdmin)) {
-        return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
-    }
+    {
+        if (!Schema::hasTable($this->tableAdmin)) {
+            return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
+        }
 
-    $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
-    if (!$admin) {
-        return response()->json(['message' => 'Admin tidak ditemukan'], 404);
-    }
+        $adminQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
 
-    $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
-    $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
-    $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
+        /*
+        =========================
+        FILTER SOFT DELETE
+        =========================
+        Admin yang sudah masuk Tempat Sampah
+        tidak boleh diedit.
+        */
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $adminQuery->whereNull('deleted_at');
+        }
 
-    /**
-     * Jika super_admin:
-     * hanya password yang boleh diubah
-     */
-    if ($this->isSuperAdminRow($admin)) {
-        $validated = $request->validate([
-            'kata_sandi' => ['required', 'string', 'min:6'],
-        ]);
+        $admin = $adminQuery->first();
 
-        DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update([
-            'kata_sandi' => Hash::make($validated['kata_sandi']),
-            'updated_at' => now(),
-        ]);
+        if (!$admin) {
+            return response()->json(['message' => 'Admin tidak ditemukan'], 404);
+        }
 
-        $currentSuperAdmin = Auth::guard('super_admin')->user();
-        $isOwnAccount = $currentSuperAdmin
-            && (string) $currentSuperAdmin->{$this->pkAdmin} === (string) $id;
+        $hasIdInstansi = Schema::hasColumn($this->tableAdmin, 'id_instansi');
+        $hasStatus     = Schema::hasColumn($this->tableAdmin, 'status');
+        $hasRole       = Schema::hasColumn($this->tableAdmin, 'role');
 
-        if ($isOwnAccount) {
-            Auth::guard('super_admin')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        /**
+         * Jika super_admin:
+         * hanya password yang boleh diubah
+         */
+        if ($this->isSuperAdminRow($admin)) {
+            $validated = $request->validate([
+                'kata_sandi' => ['required', 'string', 'min:6'],
+            ]);
+
+            DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update([
+                'kata_sandi' => Hash::make($validated['kata_sandi']),
+                'updated_at' => now(),
+            ]);
+
+            $currentSuperAdmin = Auth::guard('super_admin')->user();
+            $isOwnAccount = $currentSuperAdmin
+                && (string) $currentSuperAdmin->{$this->pkAdmin} === (string) $id;
+
+            if ($isOwnAccount) {
+                Auth::guard('super_admin')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return response()->json([
+                    'message' => 'Password Super Admin berhasil diperbarui. Silakan login kembali.',
+                    'data' => [
+                        'force_relogin' => true,
+                        'redirect_to' => route('login'),
+                    ],
+                ]);
+            }
 
             return response()->json([
-                'message' => 'Password Super Admin berhasil diperbarui. Silakan login kembali.',
+                'message' => 'Password Super Admin berhasil diperbarui.',
                 'data' => [
-                    'force_relogin' => true,
-                    'redirect_to' => route('login'),
+                    'force_relogin' => false,
                 ],
             ]);
         }
 
+        /**
+         * Jika admin_instansi:
+         * semua boleh diubah kecuali role
+         */
+        $rules = [
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'username'     => ['required', 'string', 'max:255', Rule::unique($this->tableAdmin, 'username')->ignore($id, $this->pkAdmin)],
+            'email'        => ['required', 'email', 'max:255', Rule::unique($this->tableAdmin, 'email')->ignore($id, $this->pkAdmin)],
+            'kata_sandi'   => ['nullable', 'string', 'min:6'],
+        ];
+
+        if ($hasIdInstansi) {
+            $rules['id_instansi'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
+        }
+
+        if ($hasStatus) {
+            $rules['status'] = ['required', 'string', Rule::in(['aktif', 'nonaktif'])];
+        }
+
+        $validated = $request->validate($rules);
+
+        $payload = [
+            'nama_lengkap' => $validated['nama_lengkap'],
+            'username'     => $validated['username'],
+            'email'        => $validated['email'],
+            'updated_at'   => now(),
+        ];
+
+        if (!empty($validated['kata_sandi'])) {
+            $payload['kata_sandi'] = Hash::make($validated['kata_sandi']);
+        }
+
+        if ($hasIdInstansi) {
+            $payload['id_instansi'] = (int) $validated['id_instansi'];
+        }
+
+        if ($hasStatus) {
+            $payload['status'] = $validated['status'];
+        }
+
+        if ($hasRole) {
+            $payload['role'] = 'admin_instansi';
+        }
+
+        $updateQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $updateQuery->whereNull('deleted_at');
+        }
+
+        $updateQuery->update($payload);
+
         return response()->json([
-            'message' => 'Password Super Admin berhasil diperbarui.',
-            'data' => [
-                'force_relogin' => false,
-            ],
+            'message' => 'Admin berhasil diupdate',
         ]);
     }
-
-    /**
-     * Jika admin_instansi:
-     * semua boleh diubah kecuali role
-     */
-    $rules = [
-        'nama_lengkap' => ['required', 'string', 'max:255'],
-        'username'     => ['required', 'string', 'max:255', Rule::unique($this->tableAdmin, 'username')->ignore($id, $this->pkAdmin)],
-        'email'        => ['required', 'email', 'max:255', Rule::unique($this->tableAdmin, 'email')->ignore($id, $this->pkAdmin)],
-        'kata_sandi'   => ['nullable', 'string', 'min:6'],
-    ];
-
-    if ($hasIdInstansi) {
-        $rules['id_instansi'] = ['required', 'integer', 'exists:' . $this->instansiTable() . ',id_instansi'];
-    }
-
-    if ($hasStatus) {
-        $rules['status'] = ['required', 'string', Rule::in(['aktif', 'nonaktif'])];
-    }
-
-    $validated = $request->validate($rules);
-
-    $payload = [
-        'nama_lengkap' => $validated['nama_lengkap'],
-        'username'     => $validated['username'],
-        'email'        => $validated['email'],
-        'updated_at'   => now(),
-    ];
-
-    if (!empty($validated['kata_sandi'])) {
-        $payload['kata_sandi'] = Hash::make($validated['kata_sandi']);
-    }
-
-    if ($hasIdInstansi) {
-        $payload['id_instansi'] = (int) $validated['id_instansi'];
-    }
-
-    if ($hasStatus) {
-        $payload['status'] = $validated['status'];
-    }
-
-    if ($hasRole) {
-        $payload['role'] = 'admin_instansi';
-    }
-
-    DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->update($payload);
-
-    return response()->json([
-        'message' => 'Admin berhasil diupdate',
-    ]);
-}
 
     /**
      * DELETE /api/super-admin/pengguna/{id}
@@ -421,7 +465,20 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
         }
 
-        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        $adminQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
+
+        /*
+        =========================
+        FILTER SOFT DELETE
+        =========================
+        Admin yang sudah dihapus tidak diproses lagi.
+        */
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $adminQuery->whereNull('deleted_at');
+        }
+
+        $admin = $adminQuery->first();
+
         if (!$admin) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
@@ -430,12 +487,42 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Super Admin tidak boleh dihapus.'], 403);
         }
 
-        $deleted = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->delete();
+        /*
+        =========================
+        SOFT DELETE ADMIN
+        =========================
+        Tidak menggunakan delete() agar data tidak hilang permanen.
+        Data dipindahkan ke Tempat Sampah.
+        */
+        $payload = [
+            'updated_at' => now(),
+        ];
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $payload['deleted_at'] = now();
+        }
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_by')) {
+            $payload['deleted_by'] = auth()->id();
+        }
+
+        if (Schema::hasColumn($this->tableAdmin, 'status')) {
+            $payload['status'] = 'nonaktif';
+        }
+
+        $deleteQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $deleteQuery->whereNull('deleted_at');
+        }
+
+        $deleted = $deleteQuery->update($payload);
+
         if (!$deleted) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
 
-        return response()->json(['message' => 'Admin berhasil dihapus']);
+        return response()->json(['message' => 'Admin berhasil dipindahkan ke Tempat Sampah']);
     }
 
     /**
@@ -454,7 +541,14 @@ class PenggunaControllerSA extends Controller
             ], 422);
         }
 
-        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        $adminQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $adminQuery->whereNull('deleted_at');
+        }
+
+        $admin = $adminQuery->first();
+
         if (!$admin) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
@@ -495,7 +589,14 @@ class PenggunaControllerSA extends Controller
             ], 422);
         }
 
-        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        $adminQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $adminQuery->whereNull('deleted_at');
+        }
+
+        $admin = $adminQuery->first();
+
         if (!$admin) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }
@@ -536,7 +637,14 @@ class PenggunaControllerSA extends Controller
             return response()->json(['message' => 'Tabel admin tidak ditemukan.'], 500);
         }
 
-        $admin = DB::table($this->tableAdmin)->where($this->pkAdmin, $id)->first();
+        $adminQuery = DB::table($this->tableAdmin)->where($this->pkAdmin, $id);
+
+        if (Schema::hasColumn($this->tableAdmin, 'deleted_at')) {
+            $adminQuery->whereNull('deleted_at');
+        }
+
+        $admin = $adminQuery->first();
+
         if (!$admin) {
             return response()->json(['message' => 'Admin tidak ditemukan'], 404);
         }

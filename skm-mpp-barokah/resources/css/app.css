@@ -11837,3 +11837,901 @@ main .container {
         word-break: break-word;
     }
 }
+/* =========================================================
+   TEMPAT SAMPAH / ARSIP DATA TERHAPUS
+   Disamakan alignment-nya dengan halaman lain
+   ========================================================= */
+
+.sa-trash-page {
+    padding-top: 14px !important;
+    padding-bottom: 28px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Samakan semua blok utama agar tidak menjorok terlalu ke kanan */
+.sa-trash-page > .card,
+.sa-trash-page > .row,
+.sa-trash-page > .sa-page-hero {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* HERO */
+.sa-trash-page .sa-page-hero {
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    margin-bottom: 18px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+.sa-trash-page .sa-trash-hero {
+    background: linear-gradient(
+        90deg,
+        #2f63e9 0%,
+        #2c7eea 52%,
+        #43c3df 100%
+    ) !important;
+    min-height: 115px !important;
+}
+
+.sa-trash-page .sa-page-hero .card-body {
+    padding: 22px 28px !important;
+}
+
+.sa-trash-page .sa-page-hero-inner {
+    min-height: 70px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+}
+
+.sa-trash-page .sa-page-hero-left {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
+
+.sa-trash-page .sa-page-hero-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: fit-content !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    margin-bottom: 10px !important;
+}
+
+.sa-trash-page .sa-page-hero-title {
+    margin: 0 0 6px 0 !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: #ffffff !important;
+}
+
+.sa-trash-page .sa-page-hero-subtitle {
+    max-width: 780px !important;
+    margin: 0 !important;
+    font-size: 0.95rem !important;
+    line-height: 1.6 !important;
+    color: rgba(255, 255, 255, 0.94) !important;
+}
+
+.sa-trash-page .sa-page-hero-right {
+    flex-shrink: 0 !important;
+}
+
+.sa-trash-page .sa-page-hero-action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 42px !important;
+    padding: 10px 18px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    font-size: 0.94rem !important;
+    font-weight: 700 !important;
+}
+
+.sa-trash-page .sa-page-hero-action-btn:hover,
+.sa-trash-page .sa-page-hero-action-btn:focus {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+
+/* STAT CARD */
+.sa-trash-page .sa-stat-card {
+    border-radius: 18px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+}
+
+.sa-trash-page .sa-stat-card .card-body {
+    padding: 18px 20px !important;
+}
+
+.sa-trash-page .sa-stat-icon {
+    width: 58px !important;
+    height: 58px !important;
+    border-radius: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.25rem !important;
+    flex-shrink: 0 !important;
+}
+
+.sa-trash-page .sa-stat-label {
+    font-size: 0.9rem !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    margin-bottom: 4px !important;
+}
+
+.sa-trash-page .sa-stat-value {
+    font-size: 1.6rem !important;
+    line-height: 1 !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+}
+
+/* FILTER CARD */
+.sa-trash-page .card {
+    border-radius: 20px !important;
+}
+
+.sa-trash-page .sa-search-form {
+    min-width: 280px !important;
+    max-width: 420px !important;
+    width: 100% !important;
+}
+
+.sa-trash-page .sa-search-form .input-group-text {
+    border-radius: 16px 0 0 16px !important;
+    border-color: #dbe2ea !important;
+    min-height: 46px !important;
+}
+
+.sa-trash-page .sa-search-form .form-control {
+    border-radius: 0 16px 16px 0 !important;
+    min-height: 46px !important;
+    border-color: #dbe2ea !important;
+    box-shadow: none !important;
+}
+
+.sa-trash-page .sa-search-form .form-control:focus {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* TAB */
+.sa-trash-page .sa-tab-wrapper {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+}
+
+.sa-trash-page .sa-tab-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 46px !important;
+    padding: 10px 18px !important;
+    border-radius: 16px !important;
+    text-decoration: none !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border: 1px solid #dbeafe !important;
+    transition: all 0.2s ease !important;
+}
+
+.sa-trash-page .sa-tab-btn:hover {
+    color: #1d4ed8 !important;
+    background: #dbeafe !important;
+}
+
+.sa-trash-page .sa-tab-btn.active {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18) !important;
+}
+
+/* TABLE */
+.sa-trash-page .sa-trash-table thead th {
+    background: #f8fafc !important;
+    color: #64748b !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    white-space: nowrap !important;
+    padding: 14px 14px !important;
+}
+
+.sa-trash-page .sa-trash-table tbody td {
+    vertical-align: middle !important;
+    border-color: #eef2f7 !important;
+    padding: 14px !important;
+}
+
+.sa-trash-page .sa-trash-table tbody tr:hover {
+    background: #fafcff !important;
+}
+
+/* TOMBOL AKSI */
+.sa-trash-page .sa-col-action {
+    width: 72px !important;
+    min-width: 72px !important;
+}
+
+.sa-trash-page .sa-action-toggle {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid #dbe3ef !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+}
+
+.sa-trash-page .sa-action-toggle:hover,
+.sa-trash-page .sa-action-toggle:focus,
+.sa-trash-page .sa-action-toggle.show {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+.sa-trash-page .sa-action-menu {
+    min-width: 190px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 16px !important;
+    padding: 8px !important;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12) !important;
+}
+
+.sa-trash-page .sa-action-menu .dropdown-item {
+    display: flex !important;
+    align-items: center !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    font-size: 0.95rem !important;
+    font-weight: 500 !important;
+}
+
+.sa-trash-page .sa-action-menu .dropdown-item:hover {
+    background: #f8fafc !important;
+}
+
+.sa-trash-page .sa-action-menu .dropdown-item.text-danger:hover {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+}
+
+/* EMPTY */
+.sa-trash-page .sa-empty-state {
+    padding: 24px 12px !important;
+}
+
+.sa-trash-page .sa-empty-icon {
+    width: 68px !important;
+    height: 68px !important;
+    border-radius: 20px !important;
+    margin: 0 auto !important;
+    background: #eff6ff !important;
+    color: #2563eb !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.7rem !important;
+}
+
+/* RESPONSIVE */
+@media (max-width: 991.98px) {
+    .sa-trash-page {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-top: 12px !important;
+    }
+
+    .sa-trash-page .sa-page-hero .card-body {
+        padding: 18px !important;
+    }
+
+    .sa-trash-page .sa-page-hero-inner {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        min-height: auto !important;
+    }
+
+    .sa-trash-page .sa-page-hero-title {
+        font-size: 1.15rem !important;
+    }
+
+    .sa-trash-page .sa-page-hero-right {
+        width: 100% !important;
+    }
+
+    .sa-trash-page .sa-page-hero-action-btn {
+        width: 100% !important;
+    }
+}
+/* =========================================================
+   TRASH MODAL / POPUP KONFIRMASI
+   Dibuat lebih kecil dan lebih rapat
+========================================================= */
+
+.sa-trash-confirm-modal {
+    max-width: 380px !important;
+    width: 380px !important;
+}
+
+.sa-trash-confirm-modal .modal-content {
+    position: relative;
+    border: 0;
+    border-radius: 22px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.sa-trash-confirm-body {
+    padding: 24px 28px 24px;
+}
+
+.sa-trash-confirm-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.sa-trash-confirm-close:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.sa-trash-confirm-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.sa-trash-confirm-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 14px;
+    line-height: 1.35;
+}
+
+.sa-trash-confirm-message {
+    border-radius: 18px;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.sa-trash-confirm-message-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.sa-trash-confirm-message-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.sa-trash-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.sa-trash-btn-cancel,
+.sa-trash-btn-success,
+.sa-trash-btn-danger {
+    border: none;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 10px 20px;
+    min-width: 108px;
+    transition: all 0.2s ease;
+}
+
+.sa-trash-btn-cancel {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #dbe2ea;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.sa-trash-btn-cancel:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.sa-trash-btn-success {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 22px rgba(34, 197, 94, 0.22);
+}
+
+.sa-trash-btn-success:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(34, 197, 94, 0.26);
+}
+
+.sa-trash-btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 22px rgba(239, 68, 68, 0.22);
+}
+
+.sa-trash-btn-danger:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(239, 68, 68, 0.26);
+}
+
+@media (max-width: 576px) {
+    .sa-trash-confirm-modal {
+        max-width: calc(100% - 24px);
+        margin: 0 auto;
+    }
+
+    .sa-trash-confirm-body {
+        padding: 20px 18px 20px;
+    }
+
+    .sa-trash-confirm-title {
+        font-size: 1rem;
+    }
+
+    .sa-trash-confirm-message {
+        padding: 12px 14px;
+        font-size: 0.92rem;
+    }
+
+    .sa-trash-confirm-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .sa-trash-btn-cancel,
+    .sa-trash-btn-success,
+    .sa-trash-btn-danger {
+        width: 100%;
+        min-width: 100%;
+    }
+}
+/* ==========================================================================
+   FINAL OVERRIDE - MODAL ARSIP DATA TERHAPUS LEBIH KECIL & RAPAT
+   Tempel PALING BAWAH app.css
+   ========================================================================== */
+
+.sa-trash-confirm-modal {
+    max-width: 420px !important;
+    width: 420px !important;
+}
+
+.sa-trash-confirm-modal .modal-content {
+    border-radius: 18px !important;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18) !important;
+}
+
+.sa-trash-confirm-body {
+    padding: 18px 22px 18px !important;
+}
+
+.sa-trash-confirm-close {
+    top: 12px !important;
+    right: 12px !important;
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 0.8rem !important;
+}
+
+.sa-trash-confirm-label {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.08em !important;
+    margin-bottom: 6px !important;
+}
+
+.sa-trash-confirm-title {
+    font-size: 1rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 12px !important;
+}
+
+.sa-trash-confirm-message {
+    border-radius: 14px !important;
+    padding: 11px 14px !important;
+    font-size: 0.86rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 16px !important;
+}
+
+.sa-trash-confirm-actions {
+    gap: 8px !important;
+    margin-top: 0 !important;
+}
+
+.sa-trash-btn-cancel,
+.sa-trash-btn-success,
+.sa-trash-btn-danger {
+    min-width: auto !important;
+    padding: 8px 16px !important;
+    font-size: 0.84rem !important;
+    border-radius: 999px !important;
+    min-height: 36px !important;
+    line-height: 1.15 !important;
+}
+
+.sa-trash-btn-success,
+.sa-trash-btn-danger {
+    min-width: 120px !important;
+}
+
+.sa-trash-btn-cancel {
+    min-width: 78px !important;
+}
+
+/* Backdrop jangan terlalu gelap */
+.modal-backdrop.show {
+    opacity: 0.48 !important;
+}
+
+/* Responsive HP */
+@media (max-width: 576px) {
+    .sa-trash-confirm-modal {
+        width: auto !important;
+        max-width: calc(100% - 32px) !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .sa-trash-confirm-body {
+        padding: 16px 16px 16px !important;
+    }
+
+    .sa-trash-confirm-title {
+        font-size: 0.96rem !important;
+    }
+
+    .sa-trash-confirm-message {
+        padding: 10px 12px !important;
+        font-size: 0.82rem !important;
+    }
+
+    .sa-trash-confirm-actions {
+        flex-direction: row !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+    }
+
+    .sa-trash-btn-cancel,
+    .sa-trash-btn-success,
+    .sa-trash-btn-danger {
+        width: auto !important;
+        min-width: auto !important;
+        padding: 8px 13px !important;
+        font-size: 0.8rem !important;
+    }
+
+    .sa-trash-btn-success,
+    .sa-trash-btn-danger {
+        min-width: 105px !important;
+    }
+}
+/* ==========================================================================
+   FINAL OVERRIDE - ALIGNMENT ARSIP DATA TERHAPUS
+   Samakan jarak kiri-kanan dengan halaman Manajemen Pengguna
+   ========================================================================== */
+
+.sa-main main .container-fluid.sa-trash-page {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 18px !important;
+}
+
+/* Jarak antar section tetap rapi */
+.sa-trash-page .sa-page-hero,
+.sa-trash-page .row,
+.sa-trash-page > .card,
+.sa-trash-page > #trashAlert {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Hero dibuat sama lebar penuh seperti halaman lain */
+.sa-trash-page .sa-page-hero {
+    width: 100% !important;
+}
+
+/* Statistik jangan terlalu mepet ke hero */
+.sa-trash-page .row.g-3.mb-4 {
+    margin-top: 0 !important;
+}
+
+/* Card filter dan tabel full mengikuti container */
+.sa-trash-page > .card {
+    width: 100% !important;
+}
+
+/* Jika masih terasa terlalu turun, kecilkan jarak atas */
+.sa-trash-page {
+    margin-top: 0 !important;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .sa-main main .container-fluid.sa-trash-page {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        padding-top: 14px !important;
+    }
+}
+/* ==========================================================================
+   FINAL OVERRIDE - COMPACT ARSIP DATA TERHAPUS
+   Kecilkan card statistik dan panel filter Data Terhapus
+   ========================================================================== */
+
+/* Jarak antar section lebih rapat */
+.sa-trash-page .row.g-3.mb-4 {
+    margin-bottom: 16px !important;
+}
+
+.sa-trash-page .card.border-0.shadow-sm.mb-4 {
+    margin-bottom: 16px !important;
+}
+
+/* STAT CARD: Total Instansi, Total Layanan, dll */
+.sa-trash-page .sa-stat-card {
+    border-radius: 14px !important;
+    min-height: 78px !important;
+}
+
+.sa-trash-page .sa-stat-card .card-body {
+    padding: 12px 16px !important;
+}
+
+.sa-trash-page .sa-stat-card .d-flex {
+    gap: 12px !important;
+}
+
+.sa-trash-page .sa-stat-icon {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 14px !important;
+    font-size: 1rem !important;
+}
+
+.sa-trash-page .sa-stat-label {
+    font-size: 0.82rem !important;
+    margin-bottom: 2px !important;
+    line-height: 1.2 !important;
+}
+
+.sa-trash-page .sa-stat-value {
+    font-size: 1.32rem !important;
+    line-height: 1.1 !important;
+}
+
+/* PANEL DATA TERHAPUS */
+.sa-trash-page .card:has(#trashSearchInput) {
+    border-radius: 16px !important;
+}
+
+.sa-trash-page .card:has(#trashSearchInput) .card-body {
+    padding: 16px 18px !important;
+}
+
+/* Judul Data Terhapus */
+.sa-trash-page .card:has(#trashSearchInput) h5 {
+    font-size: 1rem !important;
+    margin-bottom: 4px !important;
+}
+
+.sa-trash-page .card:has(#trashSearchInput) .text-muted {
+    font-size: 0.84rem !important;
+}
+
+/* Search dibuat lebih kecil */
+.sa-trash-page .sa-search-form {
+    max-width: 380px !important;
+}
+
+.sa-trash-page .sa-search-form .input-group-text,
+.sa-trash-page .sa-search-form .form-control {
+    min-height: 40px !important;
+}
+
+.sa-trash-page .sa-search-form .form-control {
+    font-size: 0.86rem !important;
+}
+
+/* Tab Instansi, Layanan, Pertanyaan, Pengguna dibuat lebih kecil */
+.sa-trash-page .sa-tab-wrapper {
+    gap: 8px !important;
+}
+
+.sa-trash-page .sa-tab-btn {
+    min-height: 38px !important;
+    padding: 8px 14px !important;
+    border-radius: 13px !important;
+    font-size: 0.86rem !important;
+}
+
+/* TABEL CARD juga dibuat sedikit lebih rapat */
+.sa-trash-page > .card:last-child {
+    border-radius: 16px !important;
+}
+
+.sa-trash-page > .card:last-child .px-4.py-3 {
+    padding: 14px 18px !important;
+}
+
+.sa-trash-page > .card:last-child h5 {
+    font-size: 1rem !important;
+}
+
+.sa-trash-page > .card:last-child small {
+    font-size: 0.82rem !important;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .sa-trash-page .sa-stat-card .card-body {
+        padding: 12px 14px !important;
+    }
+
+    .sa-trash-page .sa-stat-icon {
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    .sa-trash-page .sa-stat-value {
+        font-size: 1.2rem !important;
+    }
+
+    .sa-trash-page .card:has(#trashSearchInput) .card-body {
+        padding: 14px !important;
+    }
+
+    .sa-trash-page .sa-search-form {
+        max-width: 100% !important;
+    }
+}
+/* ==========================================================================
+   FINAL FIX - ARSIP DATA TERHAPUS MOBILE TABLE SCROLL
+   Tempel paling bawah app.css
+   ========================================================================== */
+
+@media (max-width: 767.98px) {
+    /* Jangan biarkan wrapper memotong tabel */
+    .sa-trash-page .table-responsive {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0 0 16px 16px;
+    }
+
+    /* Tabel diberi lebar minimum agar kolom detail tetap utuh */
+    .sa-trash-page .sa-trash-table {
+        width: max-content !important;
+        min-width: 760px !important;
+        table-layout: auto !important;
+        margin-bottom: 0 !important;
+    }
+
+    .sa-trash-page .sa-trash-table thead,
+    .sa-trash-page .sa-trash-table tbody,
+    .sa-trash-page .sa-trash-table tr {
+        width: auto !important;
+    }
+
+    .sa-trash-page .sa-trash-table th,
+    .sa-trash-page .sa-trash-table td {
+        white-space: nowrap !important;
+        font-size: 0.82rem !important;
+        padding: 0.72rem 0.8rem !important;
+        vertical-align: middle !important;
+    }
+
+    /* Kolom nama boleh turun baris agar tidak terlalu panjang */
+    .sa-trash-page .sa-trash-table th:first-child,
+    .sa-trash-page .sa-trash-table td:first-child {
+        white-space: normal !important;
+        min-width: 170px !important;
+        max-width: 210px !important;
+    }
+
+    /* Kolom tanggal dan aksi tetap rapi */
+    .sa-trash-page .sa-trash-table th:last-child,
+    .sa-trash-page .sa-trash-table td:last-child {
+        position: sticky;
+        right: 0;
+        background: #ffffff !important;
+        z-index: 2;
+        box-shadow: -6px 0 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .sa-trash-page .sa-trash-table thead th:last-child {
+        background: #f8fafc !important;
+        z-index: 3;
+    }
+
+    /* Supaya card tabel tidak terlihat kepotong */
+    .sa-trash-page > .card:last-child {
+        overflow: hidden !important;
+    }
+
+    /* Tambahkan petunjuk visual scroll */
+    .sa-trash-page .table-responsive::after {
+        content: "Geser tabel ke samping untuk melihat semua data";
+        display: block;
+        padding: 8px 14px 10px;
+        font-size: 0.72rem;
+        color: #64748b;
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+    }
+}
+
+/* Lebar minimum berbeda untuk setiap tab */
+@media (max-width: 767.98px) {
+    .sa-trash-page[data-active-tab="instansi"] .sa-trash-table {
+        min-width: 760px !important;
+    }
+
+    .sa-trash-page[data-active-tab="layanan"] .sa-trash-table {
+        min-width: 720px !important;
+    }
+
+    .sa-trash-page[data-active-tab="pertanyaan"] .sa-trash-table {
+        min-width: 900px !important;
+    }
+
+    .sa-trash-page[data-active-tab="pengguna"] .sa-trash-table {
+        min-width: 960px !important;
+    }
+}

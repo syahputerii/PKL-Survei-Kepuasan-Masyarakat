@@ -16,8 +16,12 @@ class InstansiControllerSA extends Controller
     public function index()
     {
         $data = DB::table('instansi as i')
-            ->leftJoin('layanan as l', 'i.id_instansi', '=', 'l.id_instansi')
+            ->leftJoin('layanan as l', function ($join) {
+                $join->on('i.id_instansi', '=', 'l.id_instansi')
+                    ->whereNull('l.deleted_at');
+            })
             ->leftJoin('survei as s', 'i.id_instansi', '=', 's.id_instansi')
+            ->whereNull('i.deleted_at')
             ->select(
                 'i.id_instansi',
                 'i.nama_instansi',
@@ -115,14 +119,22 @@ class InstansiControllerSA extends Controller
             'status' => 'required|in:aktif,nonaktif'
         ]);
 
-        DB::table('instansi')
+        $updated = DB::table('instansi')
             ->where('id_instansi', $id)
+            ->whereNull('deleted_at')
             ->update([
                 'nama_instansi' => $request->nama_instansi,
                 'singkatan' => $request->singkatan,
                 'status' => $request->status,
                 'updated_at' => now()
             ]);
+
+        if (!$updated) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Instansi tidak ditemukan atau sudah dihapus'
+            ], 404);
+        }
 
         return response()->json([
             'success' => true,
@@ -138,13 +150,60 @@ class InstansiControllerSA extends Controller
     */
     public function destroy($id)
     {
-        DB::table('instansi')
-            ->where('id_instansi', $id)
-            ->delete();
+        DB::beginTransaction();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Instansi berhasil dihapus'
-        ]);
+        try {
+
+            $deleted = DB::table('instansi')
+                ->where('id_instansi', $id)
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => now(),
+                    'deleted_by' => auth()->id(),
+                    'updated_at' => now()
+                ]);
+
+            if (!$deleted) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Instansi tidak ditemukan atau sudah dihapus'
+                ], 404);
+            }
+
+            /*
+            =========================
+            SOFT DELETE LAYANAN TERKAIT
+            =========================
+            Jika instansi dipindahkan ke Tempat Sampah,
+            layanan yang berada di dalam instansi tersebut
+            juga ikut dipindahkan ke Tempat Sampah.
+            */
+            DB::table('layanan')
+                ->where('id_instansi', $id)
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => now(),
+                    'deleted_by' => auth()->id(),
+                    'updated_at' => now()
+                ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Instansi berhasil dipindahkan ke Tempat Sampah'
+            ]);
+
+        } catch (\Throwable $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 }

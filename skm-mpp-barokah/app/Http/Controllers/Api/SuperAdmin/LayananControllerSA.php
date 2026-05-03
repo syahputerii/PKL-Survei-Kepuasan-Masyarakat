@@ -17,6 +17,7 @@ class LayananControllerSA extends Controller
     {
         $data = DB::table('layanan')
             ->where('id_instansi', $id)
+            ->whereNull('deleted_at')
             ->orderBy('nama_layanan')
             ->get();
 
@@ -56,14 +57,29 @@ class LayananControllerSA extends Controller
     */
     public function update(Request $request, $id)
     {
-        DB::table('layanan')
+        $request->validate([
+            'nama_layanan' => 'required|string|max:255'
+        ]);
+
+        $updated = DB::table('layanan')
             ->where('id_layanan', $id)
+            ->whereNull('deleted_at')
             ->update([
                 'nama_layanan' => $request->nama_layanan,
                 'updated_at' => now()
             ]);
 
-        return response()->json(['success' => true]);
+        if (!$updated) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Layanan tidak ditemukan atau sudah dihapus'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Layanan berhasil diupdate'
+        ]);
     }
 
 
@@ -74,10 +90,25 @@ class LayananControllerSA extends Controller
     */
     public function destroy($id)
     {
-        DB::table('layanan')
+        $deleted = DB::table('layanan')
             ->where('id_layanan', $id)
-            ->delete();
+            ->whereNull('deleted_at')
+            ->update([
+                'deleted_at' => now(),
+                'deleted_by' => auth()->id(),
+                'updated_at' => now()
+            ]);
 
-        return response()->json(['success' => true]);
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Layanan tidak ditemukan atau sudah dihapus'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Layanan berhasil dipindahkan ke Tempat Sampah'
+        ]);
     }
 }
