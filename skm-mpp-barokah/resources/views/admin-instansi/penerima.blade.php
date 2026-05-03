@@ -2,6 +2,36 @@
 @section('title', 'Daftar Penerima - Admin Instansi')
 @section('page_title', 'Daftar Penerima')
 
+@php
+  $adminInstansi = auth('admin_instansi')->user();
+
+  $adminInstansiId = $adminInstansi && $adminInstansi->id_instansi
+      ? $adminInstansi->id_instansi
+      : null;
+
+  /*
+    Link QR Admin Instansi.
+    Jika admin punya id_instansi, QR diarahkan ke route scan instansi.
+    Query src=qr_admin_instansi digunakan sebagai penanda bahwa link berasal dari QR admin instansi.
+  */
+  $adminInstansiSurveyUrl = $adminInstansiId
+    ? route('masyarakat.scan-instansi', [
+        'id_instansi' => $adminInstansiId,
+        'src' => 'qr_admin_instansi',
+      ])
+    : route('masyarakat.dashboard');
+
+  $adminInstansiQrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+      ->size(220)
+      ->margin(2)
+      ->generate($adminInstansiSurveyUrl);
+
+  $adminInstansiQrSvgPrint = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+      ->size(300)
+      ->margin(2)
+      ->generate($adminInstansiSurveyUrl);
+@endphp
+
 @section('content')
 <div class="container-fluid px-0 ai-recipient-page">
   <div class="row g-3">
@@ -120,6 +150,7 @@
                   Memfilter...
                 </span>
               </button>
+
               <a class="btn btn-reset w-100" href="{{ route('admin-instansi.penerima') }}">
                 Reset
               </a>
@@ -155,6 +186,7 @@
             <div>
               <div class="section-title">Data Penerima Survei</div>
             </div>
+
             <span class="badge-soft-dark">
               <i class="bi bi-table"></i> Total Data: {{ count($recipients) }}
             </span>
@@ -172,6 +204,7 @@
                   <th style="min-width:140px;">Tanggal Isi</th>
                 </tr>
               </thead>
+
               <tbody>
                 @php
                   $map = [
@@ -191,15 +224,18 @@
                         <div class="recipient-avatar">
                           {{ strtoupper(substr($r['name'], 0, 1)) }}
                         </div>
+
                         <div class="recipient-meta">
                           <div class="fw-bold">{{ $r['name'] }}</div>
                           <small>Penerima survei</small>
                         </div>
                       </div>
                     </td>
+
                     <td>{{ $r['wa'] }}</td>
                     <td>{{ $r['service'] }}</td>
                     <td>{{ $r['sent_at'] ?? '-' }}</td>
+
                     <td>
                       @php
                         $statusClass = match($r['status']) {
@@ -232,6 +268,7 @@
                         {{ $map[$r['status']] ?? $r['status'] }}
                       </span>
                     </td>
+
                     <td>{{ $r['filled_at'] ?? '-' }}</td>
                   </tr>
                 @empty
@@ -254,6 +291,7 @@
 
       </div>
     </div>
+
   </div>
 </div>
 
@@ -323,12 +361,13 @@
               </div>
             </div>
 
-            <input type="hidden" name="survey_url" id="surveyUrlHidden" value="{{ $exampleSurveyUrl }}">
+            <input type="hidden" name="survey_url" id="surveyUrlHidden" value="{{ $adminInstansiSurveyUrl }}">
           </div>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+
           <button type="submit" class="btn btn-modal-submit" id="btnSubmitRecipient">
             <span class="btn-text">Simpan & Kirim</span>
             <span class="btn-loading d-none">
@@ -352,11 +391,11 @@
 
       <div class="modal-body text-center">
         <div class="mb-3 d-flex justify-content-center">
-          {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(2)->generate(route('masyarakat.survei')) !!}
+          {!! $adminInstansiQrSvg !!}
         </div>
 
         <p class="text-muted small mb-3" id="adminInstansiSurveyLink">
-          {{ route('masyarakat.survei') }}
+          {{ $adminInstansiSurveyUrl }}
         </p>
 
         <div class="d-flex flex-wrap justify-content-center gap-2">
@@ -383,7 +422,7 @@
 
         <div class="mt-3">
           <small class="text-muted">
-            Gunakan QR ini untuk membantu penerima mengakses survei dengan cepat.
+            QR ini mengarahkan masyarakat ke survei dengan instansi Anda otomatis tertandai.
           </small>
         </div>
       </div>
@@ -506,6 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function buildPreview(serviceName) {
     const layananText = serviceName ? `"${serviceName}"` : 'layanan yang dipilih';
+
     return `Halo!\n` +
       `Mohon bantu isi survei kepuasan untuk layanan ${layananText}.\n` +
       `Link survei: ${surveyUrl}\n` +
@@ -515,7 +555,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderPreview() {
     const selected = serviceSelect?.selectedOptions?.[0];
     const serviceName = selected ? selected.text : '';
-    if (waPreview) waPreview.value = buildPreview(serviceName);
+
+    if (waPreview) {
+      waPreview.value = buildPreview(serviceName);
+    }
   }
 
   function showAlert(type, msg) {
@@ -552,7 +595,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setFieldInvalid(input, errorEl, message) {
     if (!input) return;
+
     input.classList.add('is-invalid');
+
     if (errorEl) {
       errorEl.textContent = message;
       errorEl.classList.remove('d-none');
@@ -562,7 +607,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function clearFieldInvalid(input, errorEl) {
     if (!input) return;
+
     input.classList.remove('is-invalid');
+
     if (errorEl) {
       errorEl.classList.add('d-none');
       errorEl.classList.remove('d-block');
@@ -726,6 +773,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const text = await res.text();
       let data = {};
+
       try {
         data = JSON.parse(text);
       } catch (_) {}
@@ -753,21 +801,26 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert('danger', data.message || 'Proses gagal.');
           }
         }
+
         return;
       }
 
       showAlert('success', data.message || 'Penerima tersimpan dan pesan masuk antrean pengiriman.');
 
       const recipient = data.recipient;
+
       if (recipient) {
         const tbody = document.querySelector('#recipientsTable tbody');
         const emptyRow = document.getElementById('emptyRow');
 
-        if (emptyRow) emptyRow.remove();
+        if (emptyRow) {
+          emptyRow.remove();
+        }
 
         const initial = (recipient.name || 'P').trim().charAt(0).toUpperCase();
 
         const tr = document.createElement('tr');
+
         tr.innerHTML = `
           <td>
             <div class="recipient-name">
@@ -805,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function copyAdminSurveyLink() {
-  const surveyUrl = "{{ route('masyarakat.survei') }}";
+  const surveyUrl = @json($adminInstansiSurveyUrl);
   const toastEl = document.getElementById('adminQrToast');
   const toastBody = toastEl.querySelector('.toast-body');
 
@@ -829,7 +882,9 @@ function copyAdminSurveyLink() {
 }
 
 function printAdminQrOnly() {
-  const surveyUrl = "{{ route('masyarakat.survei') }}";
+  const surveyUrl = @json($adminInstansiSurveyUrl);
+  const qrSvg = @json($adminInstansiQrSvgPrint);
+
   const printWindow = window.open('', '_blank', 'width=800,height=600');
 
   printWindow.document.write(`
@@ -842,29 +897,45 @@ function printAdminQrOnly() {
             text-align: center;
             padding: 40px;
           }
+
           .wrapper {
             max-width: 500px;
             margin: 0 auto;
           }
+
           svg {
             width: 300px;
             height: auto;
             margin-bottom: 20px;
           }
+
           h2 {
             margin-bottom: 10px;
           }
+
           p {
             color: #555;
             word-break: break-all;
+            font-size: 13px;
+          }
+
+          .note {
+            margin-top: 12px;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
           }
         </style>
       </head>
+
       <body>
         <div class="wrapper">
           <h2>QR Survei Kepuasan Masyarakat</h2>
-          {!! str_replace(["\r", "\n"], '', \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(300)->margin(2)->generate(route('masyarakat.survei'))) !!}
+          ${qrSvg}
           <p>${surveyUrl}</p>
+          <div class="note">
+            QR ini mengarahkan responden ke survei dengan instansi otomatis tertandai.
+          </div>
         </div>
       </body>
     </html>
