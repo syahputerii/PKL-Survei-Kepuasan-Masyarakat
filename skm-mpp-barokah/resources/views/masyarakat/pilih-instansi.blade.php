@@ -2,6 +2,17 @@
 
 @section('title', 'Pilih Instansi')
 
+@php
+    /*
+        Data QR dibuat sekali pakai.
+        Setelah halaman ini dibuka, session QR akan otomatis dibersihkan oleh pull().
+        Tujuannya agar ketika user membuka link biasa, instansi tidak tetap otomatis terpilih dari QR lama.
+    */
+    $qrAutoSelectInstansi = session()->pull('qr_auto_select_instansi', session()->has('qr_id_instansi'));
+    $qrIdInstansi = $qrAutoSelectInstansi ? session()->pull('qr_id_instansi') : null;
+    $qrNamaInstansi = $qrAutoSelectInstansi ? session()->pull('qr_nama_instansi') : null;
+@endphp
+
 @section('content')
 <div class="instansi-page-modern">
     {{-- HERO --}}
@@ -70,11 +81,18 @@ document.addEventListener('DOMContentLoaded', async function () {
     const searchInput = document.getElementById('searchInstansi');
 
     const DASHBOARD_URL = "{{ route('masyarakat.dashboard') }}";
+    const SURVEI_URL = "{{ route('masyarakat.survei') }}";
+
+    const QR_INSTANSI_ACTIVE = @json((bool) $qrAutoSelectInstansi);
+    const QR_INSTANSI_ID = @json($qrIdInstansi);
+    const QR_NAMA_INSTANSI = @json($qrNamaInstansi);
+
     const CHANNEL_NAME = 'survey_draft_channel';
     const surveyChannel = new BroadcastChannel(CHANNEL_NAME);
 
     let instansiData = [];
     let selectedInstansiId = null;
+    let selectedFromQr = false;
 
     function forceRedirectToDashboard(message) {
         showSyncInfoModal(message || 'Draft sudah tidak dapat digunakan.', function () {
@@ -88,6 +106,15 @@ document.addEventListener('DOMContentLoaded', async function () {
         sessionStorage.removeItem('ikm_keseluruhan');
         sessionStorage.removeItem('kritik');
         sessionStorage.removeItem('saran');
+    }
+
+    function hasActiveDraftToken() {
+        if (typeof getDraftToken !== 'function') {
+            return false;
+        }
+
+        const token = getDraftToken();
+        return !!token;
     }
 
     surveyChannel.onmessage = function (event) {
@@ -104,51 +131,148 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     };
 
+    async function saveQrInstansiToDraft(idInstansi, namaInstansi, existingDraftData = null) {
+        if (!idInstansi) {
+            return;
+        }
+
+        const existingInstansi = existingDraftData && existingDraftData.id_instansi
+            ? Number(existingDraftData.id_instansi)
+            : null;
+
+        const isInstansiChanged =
+            existingInstansi !== null &&
+            Number(existingInstansi) !== Number(idInstansi);
+
+        let payload = {
+            last_step: 2,
+            id_instansi: Number(idInstansi)
+        };
+
+        if (isInstansiChanged) {
+            clearSurveyStepSession();
+
+            payload = {
+                last_step: 2,
+                id_instansi: Number(idInstansi),
+                id_layanan: null,
+                jawaban_json: [],
+                ikm_keseluruhan: null,
+                kritik: null,
+                saran: null
+            };
+        }
+
+        try {
+            if (typeof saveDraft === 'function') {
+                await saveDraft(payload);
+            }
+        } catch (err) {
+            console.error('Gagal menyimpan instansi dari QR ke draft', err);
+        }
+
+        selectedInstansiId = Number(idInstansi);
+        selectedFromQr = true;
+
+        sessionStorage.setItem('id_instansi', String(idInstansi));
+
+        if (namaInstansi) {
+            sessionStorage.setItem('nama_instansi', namaInstansi);
+        }
+
+        if (isInstansiChanged) {
+            clearSurveyStepSession();
+        }
+    }
+
     async function initDraftData() {
         try {
             const result = await loadDraft();
+            const draftData = result && result.success && result.data ? result.data : null;
 
-            if (result && result.success && result.data && result.data.id_instansi) {
-                selectedInstansiId = Number(result.data.id_instansi);
-                sessionStorage.setItem('id_instansi', String(result.data.id_instansi));
-            } else {
+            if (QR_INSTANSI_ACTIVE && QR_INSTANSI_ID) {
+                await saveQrInstansiToDraft(QR_INSTANSI_ID, QR_NAMA_INSTANSI, draftData);
+                return;
+            }
+
+            if (draftData && draftData.id_instansi) {
+                selectedInstansiId = Number(draftData.id_instansi);
+                selectedFromQr = false;
+
+                sessionStorage.setItem('id_instansi', String(draftData.id_instansi));
+                return;
+            }
+
+            if (hasActiveDraftToken()) {
                 const sessionInstansi = sessionStorage.getItem('id_instansi');
                 selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
+                selectedFromQr = false;
+                return;
             }
+
+            selectedInstansiId = null;
+            selectedFromQr = false;
+
+            sessionStorage.removeItem('id_instansi');
+            sessionStorage.removeItem('nama_instansi');
+
         } catch (err) {
             console.error('Gagal memuat draft instansi', err);
-            const sessionInstansi = sessionStorage.getItem('id_instansi');
-            selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
+
+            if (QR_INSTANSI_ACTIVE && QR_INSTANSI_ID) {
+                await saveQrInstansiToDraft(QR_INSTANSI_ID, QR_NAMA_INSTANSI, null);
+                return;
+            }
+
+            if (hasActiveDraftToken()) {
+                const sessionInstansi = sessionStorage.getItem('id_instansi');
+                selectedInstansiId = sessionInstansi ? Number(sessionInstansi) : null;
+                selectedFromQr = false;
+                return;
+            }
+
+            selectedInstansiId = null;
+            selectedFromQr = false;
+
+            sessionStorage.removeItem('id_instansi');
+            sessionStorage.removeItem('nama_instansi');
         }
     }
 
     async function loadInstansi() {
-        try {
-            const res = await fetch('/api/instansi', {
-                credentials: 'same-origin'
-            });
+    try {
+        const res = await fetch('/api/instansi', {
+            credentials: 'same-origin'
+        });
 
-            if (!res.ok) {
-                throw new Error('Server error: ' + res.status);
-            }
-
-            const json = await res.json();
-
-            if (!json.success) {
-                alert('Gagal memuat data instansi');
-                return;
-            }
-
-            instansiData = json.data;
-            totalEl.textContent = json.total;
-
-            renderTable(instansiData);
-
-        } catch (err) {
-            console.error(err);
-            alert('Error memuat instansi');
+        if (!res.ok) {
+            throw new Error('Server error: ' + res.status);
         }
+
+        const json = await res.json();
+
+        if (!json.success) {
+            alert('Gagal memuat data instansi');
+            return;
+        }
+
+        instansiData = json.data || [];
+
+        /*
+            Jangan di-sort berdasarkan instansi terpilih.
+            Biarkan urutan tetap sesuai urutan default dari API/database.
+            Jadi jika Bank Kalsel awalnya nomor 2, tetap nomor 2.
+        */
+
+        totalEl.textContent = json.total ?? instansiData.length;
+
+        renderTable(instansiData);
+
+    } catch (err) {
+        console.error(err);
+        alert('Error memuat instansi');
     }
+}
 
     function isMobileView() {
         return window.innerWidth <= 767.98;
@@ -160,6 +284,30 @@ document.addEventListener('DOMContentLoaded', async function () {
         return instansiData.filter(item =>
             (item.nama_instansi || '').toLowerCase().includes(keyword)
         );
+    }
+
+    function selectedNote(isSelected) {
+        if (!isSelected) {
+            return '';
+        }
+
+        if (selectedFromQr) {
+            return '<div class="instansi-selected-note">Instansi dari QR Code</div>';
+        }
+
+        return '<div class="instansi-selected-note">Instansi terpilih sebelumnya</div>';
+    }
+
+    function buttonLabel(isSelected) {
+        if (!isSelected) {
+            return 'Isi Survei';
+        }
+
+        if (selectedFromQr) {
+            return 'Lanjutkan Survei';
+        }
+
+        return 'Lanjut Isi Survei';
     }
 
     function renderTable(data) {
@@ -190,6 +338,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             const isSelected = selectedInstansiId === Number(item.id_instansi);
 
             const tr = document.createElement('tr');
+
             if (isSelected) {
                 tr.classList.add('instansi-row-selected');
             }
@@ -201,19 +350,19 @@ document.addEventListener('DOMContentLoaded', async function () {
 
                 <td>
                     <div class="instansi-name-cell">
-                        <div class="instansi-name-main">${item.nama_instansi}</div>
-                        ${isSelected ? '<div class="instansi-selected-note">Instansi terpilih sebelumnya</div>' : ''}
+                        <div class="instansi-name-main">${escapeHtml(item.nama_instansi)}</div>
+                        ${selectedNote(isSelected)}
                     </div>
                 </td>
 
                 <td>
                     <span class="badge-chip instansi-badge-chip">
-                        ${item.singkatan ?? '-'}
+                        ${escapeHtml(item.singkatan ?? '-')}
                     </span>
                 </td>
 
                 <td>
-                    <span class="instansi-service-count">${item.jenis_pelayanan}</span>
+                    <span class="instansi-service-count">${escapeHtml(item.jenis_pelayanan ?? '-')}</span>
                 </td>
 
                 <td class="text-center">
@@ -221,7 +370,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                             class="btn instansi-btn-survey"
                             data-id="${item.id_instansi}"
                             data-nama="${escapeHtml(item.nama_instansi)}">
-                        ${isSelected ? 'Lanjut Isi Survei' : 'Isi Survei'}
+                        ${buttonLabel(isSelected)}
                     </button>
                 </td>
             `;
@@ -235,6 +384,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             const isSelected = selectedInstansiId === Number(item.id_instansi);
 
             const tr = document.createElement('tr');
+
             if (isSelected) {
                 tr.classList.add('instansi-row-selected');
             }
@@ -248,8 +398,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                             <span class="instansi-row-number">${index + 1}</span>
 
                             <div class="instansi-name-cell flex-grow-1">
-                                <div class="instansi-name-main">${item.nama_instansi}</div>
-                                ${isSelected ? '<div class="instansi-selected-note">Instansi terpilih sebelumnya</div>' : ''}
+                                <div class="instansi-name-main">${escapeHtml(item.nama_instansi)}</div>
+                                ${selectedNote(isSelected)}
                             </div>
                         </div>
 
@@ -257,13 +407,13 @@ document.addEventListener('DOMContentLoaded', async function () {
                             <div class="instansi-mobile-meta-item">
                                 <span class="instansi-mobile-label">Singkatan</span>
                                 <span class="badge-chip instansi-badge-chip">
-                                    ${item.singkatan ?? '-'}
+                                    ${escapeHtml(item.singkatan ?? '-')}
                                 </span>
                             </div>
 
                             <div class="instansi-mobile-meta-item">
                                 <span class="instansi-mobile-label">Jenis Pelayanan</span>
-                                <span class="instansi-service-count">${item.jenis_pelayanan}</span>
+                                <span class="instansi-service-count">${escapeHtml(item.jenis_pelayanan ?? '-')}</span>
                             </div>
                         </div>
 
@@ -271,7 +421,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                                 class="btn instansi-btn-survey w-100 mt-2"
                                 data-id="${item.id_instansi}"
                                 data-nama="${escapeHtml(item.nama_instansi)}">
-                            ${isSelected ? 'Lanjut Isi Survei' : 'Isi Survei'}
+                            ${buttonLabel(isSelected)}
                         </button>
                     </div>
                 </td>
@@ -323,6 +473,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     }
 
                     selectedInstansiId = idInstansi;
+                    selectedFromQr = false;
 
                     sessionStorage.setItem('id_instansi', String(idInstansi));
                     sessionStorage.setItem('nama_instansi', namaInstansi);
@@ -331,7 +482,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                         clearSurveyStepSession();
                     }
 
-                    window.location.href = "{{ route('masyarakat.survei') }}";
+                    window.location.href = SURVEI_URL;
                 } catch (err) {
                     console.error(err);
                     alert('Terjadi kesalahan saat menyimpan pilihan instansi.');

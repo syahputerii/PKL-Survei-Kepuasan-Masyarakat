@@ -181,7 +181,6 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
     return redirect()->route('admin-instansi.dashboard')
         ->with('status', 'Email berhasil diverifikasi.');
 })->middleware(['signed'])->name('verification.verify');
-
 /*
 |--------------------------------------------------------------------------
 | Masyarakat
@@ -189,9 +188,19 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
 */
 
 Route::name('masyarakat.')->group(function () {
-    Route::get('/', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [MasyarakatDashboardController::class, 'index'])
+        ->name('dashboard');
 
     Route::post('/mulai-survei', function () {
+        session()->forget([
+            'qr_id_instansi',
+            'qr_nama_instansi',
+            'qr_from_scan',
+
+            'qr_instansi_id',
+            'qr_instansi_active',
+        ]);
+
         session([
             'masyarakat_flow_started' => true,
             'masyarakat_current_step' => 1,
@@ -199,6 +208,9 @@ Route::name('masyarakat.')->group(function () {
 
         return redirect()->route('masyarakat.data-responden');
     })->name('mulai-survei');
+
+    Route::get('/survey/instansi/{id_instansi}', [SurveiController::class, 'scanInstansi'])
+        ->name('scan-instansi');
 
     Route::get('/data-responden', [DataRespondenController::class, 'index'])
         ->middleware('masyarakat.step:data-responden')
